@@ -27,6 +27,16 @@ Solution and system architecture materials for Arjun Automation Studio.
 | Release 0.3 — Professional Design Workspace | Complete (new `src/design-editing/` workspace) | [RELEASE_0.3_PROFESSIONAL_DESIGN_WORKSPACE/](./RELEASE_0.3_PROFESSIONAL_DESIGN_WORKSPACE/) |
 | Release 0.4 — Unified Creative Project | Complete (new `src/unified-creative-project/`) | [RELEASE_0.4_UNIFIED_CREATIVE_PROJECT/](./RELEASE_0.4_UNIFIED_CREATIVE_PROJECT/) |
 | Release 0.5 — Creator Economy Foundation | Complete (new `src/creator-economy/`) | [RELEASE_0.5_CREATOR_ECONOMY_FOUNDATION/](./RELEASE_0.5_CREATOR_ECONOMY_FOUNDATION/) |
+| Sprint X.1 — Arjun Design Language (ADL) + Motion Language (AML) | Complete (experience architecture / visual & interaction standards documentation only) | [SPRINT_X1_ARJUN_DESIGN_MOTION_LANGUAGE/](./SPRINT_X1_ARJUN_DESIGN_MOTION_LANGUAGE/) |
+
+## Sprint X.1 quick links
+
+- [Overview](./SPRINT_X1_ARJUN_DESIGN_MOTION_LANGUAGE/README.md)
+- [Standards index (1–40)](./SPRINT_X1_ARJUN_DESIGN_MOTION_LANGUAGE/STANDARDS_INDEX.md)
+- [Studio identity](./SPRINT_X1_ARJUN_DESIGN_MOTION_LANGUAGE/STUDIO_IDENTITY.md)
+- [Quality reviews](./SPRINT_X1_ARJUN_DESIGN_MOTION_LANGUAGE/REVIEWS/)
+
+Sprint X.1 defines the permanent **Arjun Design Language (ADL)** and **Arjun Motion Language (AML)**—typography, color, space, elevation, surfaces, icons, grid, responsive, theme, accessibility, motion, component rules, and experience rules—for every future screen and workspace. Documentation/standards only; no UI implementation, no framework-specific code, no product version bump. Canonical over placeholder `design-system/` until implementation sprints map `adl.*` / `aml.*` tokens.
 
 ## Release 0.5 quick links
 
