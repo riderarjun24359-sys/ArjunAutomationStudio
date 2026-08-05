@@ -50,6 +50,12 @@ export function createWorkspaceVerification(): WorkspaceVerification {
         "feature flag video-editing.workspace enabled",
       );
 
+      check(
+        "feature-flag-v2",
+        workspace.kernel.featureFlags.isEnabled("video-editing.workspace.v2"),
+        "feature flag video-editing.workspace.v2 enabled",
+      );
+
       const session = workspace.timelineWorkspace.getSession();
       check(
         "session-open",

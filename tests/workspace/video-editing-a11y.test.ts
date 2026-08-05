@@ -35,6 +35,9 @@ describe("Video editing accessibility verification", () => {
     a11y.setPreference("reduceMotion", true);
     expect(a11y.getPreferences().keyboardNavigation).toBe(true);
     expect(a11y.getPreferences().reduceMotion).toBe(true);
+    // Sprint 19 — session wires high-contrast preference + theme
+    expect(a11y.getPreferences().highContrast).toBe(true);
+    expect(ve.shell.theme.get("ve-high-contrast")).toBeDefined();
 
     const order = a11y.getFocusOrder("ve-a11y");
     expect(order).toEqual([
@@ -73,5 +76,17 @@ describe("Video editing accessibility verification", () => {
     });
     await ve.shell.commands.execute(VIDEO_EDITING_COMMAND_IDS.autosaveNow);
     expect(announced.some((m) => /autosaved/i.test(m))).toBe(true);
+
+    // Sprint 19 — keyboard-first V2 commands announce
+    await ve.shell.commands.execute(VIDEO_EDITING_COMMAND_IDS.addMarker);
+    await ve.shell.commands.execute(VIDEO_EDITING_COMMAND_IDS.toggleFullscreen);
+    expect(
+      a11y
+        .listAnnouncements()
+        .some((a) => /marker|fullscreen|windowed/i.test(a.message)),
+    ).toBe(true);
+    expect(ve.shell.shortcuts.get("ve.frame-fwd")?.commandId).toBe(
+      VIDEO_EDITING_COMMAND_IDS.stepFrameForward,
+    );
   });
 });

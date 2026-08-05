@@ -21,6 +21,13 @@ Solution and system architecture materials for Arjun Automation Studio.
 | Sprint 16 — Creator Workflow Foundation | Absent as a full sprint; minimal scaffolding added for Sprint 17 (`src/creator-workflow/`) | — |
 | Sprint 17 — First End-to-End Creator Workflow | Complete (TypeScript e2e creator delivery orchestration) | [SPRINT_17_E2E_CREATOR_WORKFLOW/](./SPRINT_17_E2E_CREATOR_WORKFLOW/) |
 | Sprint 18 — Video Editing Workspace V1 | Complete (TypeScript headless video editing workspace) | [SPRINT_18_VIDEO_EDITING_WORKSPACE_V1/](./SPRINT_18_VIDEO_EDITING_WORKSPACE_V1/) |
+| Sprint 19 — Professional Video Editing Workspace V2 | Complete (extends Sprint 18 video-editing package) | [SPRINT_19_VIDEO_EDITING_WORKSPACE_V2/](./SPRINT_19_VIDEO_EDITING_WORKSPACE_V2/) |
+
+## Sprint 19 quick links
+
+- [Overview](./SPRINT_19_VIDEO_EDITING_WORKSPACE_V2/README.md)
+
+Sprint 19 extends the **Video Editing Workspace** into a professional V2 environment (multi-track lock/hide/color/folders, snapping/markers/ruler/minimap, slip/slide/roll, clip linking, nested sequences, preview fullscreen/loop/frame-step/rate, audio waveforms/meters/fades, crash recovery/auto-backup/session restore, proxy-aware performance, keyboard-first a11y). It **extends** `src/video-editing/` in place — no parallel editor package. Scope excludes Advanced VFX, Motion Graphics, AI Editing, Marketplace, Publishing, Cloud Rendering, multi-user edit sync, and Advanced Color Grading.
 
 ## Sprint 18 quick links
 

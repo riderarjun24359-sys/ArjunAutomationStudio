@@ -169,7 +169,7 @@ export type KernelEventMap = {
     timeMs: number;
   };
   "media.timeline.snapshot.imported": { timelineId: string };
-  /** Video Editing Workspace V1 (Sprint 18) */
+  /** Video Editing Workspace V1 (Sprint 18) + V2 (Sprint 19) */
   "video-editing.booted": { version: string };
   "video-editing.shutdown": { reason?: string };
   "video-editing.session.opened": {
@@ -183,6 +183,8 @@ export type KernelEventMap = {
     sessionId: string;
     timeMs: number;
     playing: boolean;
+    rate?: number;
+    loopEnabled?: boolean;
   };
   "video-editing.selection.changed": {
     sessionId: string;
@@ -220,9 +222,30 @@ export type KernelEventMap = {
     rightClipId: string;
     atMs: number;
   };
+  "video-editing.clip.slipped": {
+    sessionId: string;
+    clipId: string;
+    deltaMs: number;
+    inPointMs: number;
+    outPointMs: number;
+  };
+  "video-editing.clip.slid": {
+    sessionId: string;
+    clipId: string;
+    deltaMs: number;
+    startMs: number;
+  };
+  "video-editing.clip.rolled": {
+    sessionId: string;
+    leftClipId: string;
+    rightClipId: string;
+    editPointMs: number;
+    deltaMs: number;
+  };
   "video-editing.ripple-deleted": {
     sessionId: string;
     clipIds: readonly string[];
+    crossTrack?: boolean;
   };
   "video-editing.track.flags-changed": {
     sessionId: string;
@@ -230,6 +253,77 @@ export type KernelEventMap = {
     locked: boolean;
     muted: boolean;
     solo: boolean;
+    hidden: boolean;
+  };
+  "video-editing.track.color-changed": {
+    sessionId: string;
+    trackId: string;
+    color: string;
+  };
+  "video-editing.track-folders.changed": {
+    sessionId: string;
+    folderIds: readonly string[];
+  };
+  "video-editing.snapping.changed": {
+    sessionId: string;
+    enabled: boolean;
+    thresholdMs: number;
+  };
+  "video-editing.marker.added": {
+    sessionId: string;
+    markerId: string;
+    timeMs: number;
+  };
+  "video-editing.marker.removed": {
+    sessionId: string;
+    markerId: string;
+  };
+  "video-editing.clip-links.changed": {
+    sessionId: string;
+    groupIds: readonly string[];
+  };
+  "video-editing.nested.placed": {
+    sessionId: string;
+    clipId: string;
+    nestedTimelineId: string;
+  };
+  "video-editing.waveform.generated": {
+    sessionId: string;
+    mediaId: string;
+    peakCount: number;
+  };
+  "video-editing.audio.clip-changed": {
+    sessionId: string;
+    clipId: string;
+    volumeDb: number;
+    muted: boolean;
+  };
+  "video-editing.audio.track-changed": {
+    sessionId: string;
+    trackId: string;
+    volumeDb: number;
+    muted: boolean;
+  };
+  "video-editing.recovery.checkpoint": {
+    sessionId: string;
+    recoveryId: string;
+    kind: "crash" | "backup" | "session";
+  };
+  "video-editing.recovery.restored": {
+    sessionId: string;
+    recoveryId: string;
+    kind: "crash" | "backup" | "session";
+  };
+  "video-editing.proxy.ready": {
+    sessionId: string;
+    mediaId: string;
+    proxyMediaId: string;
+  };
+  "video-editing.cache.job": {
+    sessionId: string;
+    jobId: string;
+    kind: string;
+    status: string;
   };
   "video-editing.undo": { sessionId: string; commandId: string; label: string };
   "video-editing.redo": { sessionId: string; commandId: string; label: string };
@@ -243,6 +337,8 @@ export type KernelEventMap = {
     timeMs: number;
     frameIndex: number;
     sourceClipId?: string;
+    fullscreen?: boolean;
+    usingProxy?: boolean;
   };
   "video-editing.dirty.changed": { sessionId: string; dirty: boolean };
   /** Collaboration & Review Foundation (Sprint 15) */

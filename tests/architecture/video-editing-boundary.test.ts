@@ -19,7 +19,7 @@ const ALLOWED_TOP_LEVEL = new Set([
   "video-editing",
 ]);
 
-/** Forbidden product domains for Sprint 18 — V1 editing only */
+/** Forbidden product domains for Sprint 18/19 — professional editing only */
 const FORBIDDEN_PATH_FRAGMENTS = [
   "marketplace",
   "publishing",
@@ -88,6 +88,23 @@ const REQUIRED_MODULES = [
   "undo-redo",
   "autosave",
   "workspace-verification",
+  // Sprint 19
+  "snapping",
+  "markers",
+  "ruler",
+  "minimap",
+  "slip-edit",
+  "slide-edit",
+  "roll-edit",
+  "clip-linking",
+  "nested-sequences",
+  "track-folders",
+  "audio-waveforms",
+  "audio-meters",
+  "audio-controls",
+  "recovery",
+  "performance",
+  "keyboard-editing",
 ];
 
 function walk(dir: string): string[] {
@@ -104,7 +121,7 @@ function walk(dir: string): string[] {
   return out;
 }
 
-describe("Architecture verification — video editing workspace V1", () => {
+describe("Architecture verification — video editing workspace V1/V2", () => {
   it("allows video-editing under src/", () => {
     const top = readdirSync(SRC);
     for (const name of top) {
@@ -201,10 +218,11 @@ describe("Architecture verification — video editing workspace V1", () => {
     }
   });
 
-  it("documents V1 as headless editing without multi-user sync", () => {
+  it("documents V2 as headless editing without multi-user sync", () => {
     const root = join(VE, "video-editing-workspace.ts");
     const content = readFileSync(root, "utf8");
     expect(content).toMatch(/Headless professional editing/i);
     expect(content).toMatch(/no multi-user edit sync/i);
+    expect(content).toMatch(/video-editing\.workspace\.v2/);
   });
 });

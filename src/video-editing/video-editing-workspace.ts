@@ -8,9 +8,25 @@ import { createProjectAssetFoundation } from "../project-asset-foundation/founda
 import type { StudioShell } from "../workspace/studio-shell.js";
 import { createStudioShell } from "../workspace/studio-shell.js";
 import {
+  createAudioControls,
+  type AudioControls,
+} from "./audio-controls/audio-controls.js";
+import {
+  createAudioMeters,
+  type AudioMeters,
+} from "./audio-meters/audio-meters.js";
+import {
+  createWaveformService,
+  type WaveformService,
+} from "./audio-waveforms/audio-waveforms.js";
+import {
   createAutosaveStore,
   type AutosaveStore,
 } from "./autosave/autosave.js";
+import {
+  createClipLinkingService,
+  type ClipLinkingService,
+} from "./clip-linking/clip-linking.js";
 import {
   createClipManager,
   type ClipManager,
@@ -19,16 +35,69 @@ import {
   createInspectorPanelController,
   type InspectorPanelController,
 } from "./inspector-panel/inspector-panel.js";
+import {
+  createKeyboardEditing,
+  type KeyboardEditing,
+} from "./keyboard-editing/keyboard-editing.js";
+import {
+  createMarkersService,
+  type MarkersService,
+} from "./markers/markers.js";
 import { createMediaBin, type MediaBin } from "./media-bin/media-bin.js";
+import {
+  createTimelineMinimap,
+  type TimelineMinimap,
+} from "./minimap/minimap.js";
+import {
+  createNestedSequencesService,
+  type NestedSequencesService,
+} from "./nested-sequences/nested-sequences.js";
+import {
+  createBackgroundCache,
+  type BackgroundCache,
+} from "./performance/background-cache.js";
+import {
+  createMemoryOptimizer,
+  type MemoryOptimizer,
+} from "./performance/memory.js";
+import {
+  createProxyWorkflow,
+  type ProxyWorkflow,
+} from "./performance/proxy-workflow.js";
+import {
+  createTimelineOptimizer,
+  type TimelineOptimizer,
+} from "./performance/timeline-optimizer.js";
 import { createPlayhead, type Playhead } from "./playhead/playhead.js";
 import {
   createPreviewPanelController,
   type PreviewPanelController,
 } from "./preview-panel/preview-panel.js";
 import {
+  createRecoveryStore,
+  type RecoveryStore,
+} from "./recovery/recovery.js";
+import {
   createRippleDeleteTool,
   type RippleDeleteTool,
 } from "./ripple-delete/ripple-delete.js";
+import {
+  createRollEditTool,
+  type RollEditTool,
+} from "./roll-edit/roll-edit.js";
+import { createTimelineRuler, type TimelineRuler } from "./ruler/ruler.js";
+import {
+  createSlideEditTool,
+  type SlideEditTool,
+} from "./slide-edit/slide-edit.js";
+import {
+  createSlipEditTool,
+  type SlipEditTool,
+} from "./slip-edit/slip-edit.js";
+import {
+  createSnappingService,
+  type SnappingService,
+} from "./snapping/snapping.js";
 import {
   createSplitTool,
   type SplitTool,
@@ -38,6 +107,10 @@ import {
   type TimelineWorkspace,
   type TimelineWorkspaceSession,
 } from "./timeline-workspace/timeline-workspace.js";
+import {
+  createTrackFolderManager,
+  type TrackFolderManager,
+} from "./track-folders/track-folders.js";
 import {
   createTrackManager,
   type TrackManager,
@@ -75,6 +148,7 @@ export interface VideoEditingWorkspaceOptions {
   readonly collaboration?: CollaborationFoundation;
   readonly seedDefaults?: boolean;
   readonly autosaveIntervalMs?: number;
+  readonly backupIntervalMs?: number;
 }
 
 export interface OpenEditingSessionInput {
@@ -109,6 +183,26 @@ export interface VideoEditingWorkspace {
   readonly undoRedo: UndoRedoStack;
   readonly autosave: AutosaveStore;
   readonly verification: WorkspaceVerification;
+  /** Sprint 19 */
+  readonly snapping: SnappingService;
+  readonly markers: MarkersService;
+  readonly ruler: TimelineRuler;
+  readonly minimap: TimelineMinimap;
+  readonly slip: SlipEditTool;
+  readonly slide: SlideEditTool;
+  readonly roll: RollEditTool;
+  readonly clipLinking: ClipLinkingService;
+  readonly nestedSequences: NestedSequencesService;
+  readonly trackFolders: TrackFolderManager;
+  readonly waveforms: WaveformService;
+  readonly audio: AudioControls;
+  readonly meters: AudioMeters;
+  readonly recovery: RecoveryStore;
+  readonly optimizer: TimelineOptimizer;
+  readonly proxyWorkflow: ProxyWorkflow;
+  readonly backgroundCache: BackgroundCache;
+  readonly memory: MemoryOptimizer;
+  readonly keyboard: KeyboardEditing;
   boot(): void;
   shutdown(reason?: string): void;
   openSession(input: OpenEditingSessionInput): TimelineWorkspaceSession;
@@ -116,8 +210,9 @@ export interface VideoEditingWorkspace {
 }
 
 /**
- * Video Editing Workspace V1 — composition root (Sprint 18).
+ * Video Editing Workspace V2 — composition root (Sprint 18 + Sprint 19).
  * Headless professional editing engine + workspace shell wiring.
+ * Optional collaboration is read-only; no multi-user edit sync.
  */
 export function createVideoEditingWorkspace(
   options: VideoEditingWorkspaceOptions = {},
@@ -158,7 +253,10 @@ export function createVideoEditingWorkspace(
     timelineModel: mediaEngine.timeline,
   });
 
-  // Controllers created lazily-ish after session open; placeholders replaced on openSession
+  const ruler = createTimelineRuler();
+  const keyboard = createKeyboardEditing();
+  const memory = createMemoryOptimizer();
+
   let tracks!: TrackManager;
   let clips!: ClipManager;
   let playhead!: Playhead;
@@ -169,6 +267,22 @@ export function createVideoEditingWorkspace(
   let preview!: PreviewPanelController;
   let inspector!: InspectorPanelController;
   let autosave!: AutosaveStore;
+  let snapping!: SnappingService;
+  let markers!: MarkersService;
+  let minimap!: TimelineMinimap;
+  let slip!: SlipEditTool;
+  let slide!: SlideEditTool;
+  let roll!: RollEditTool;
+  let clipLinking!: ClipLinkingService;
+  let nestedSequences!: NestedSequencesService;
+  let trackFolders!: TrackFolderManager;
+  let waveforms!: WaveformService;
+  let audio!: AudioControls;
+  let meters!: AudioMeters;
+  let recovery!: RecoveryStore;
+  let optimizer!: TimelineOptimizer;
+  let proxyWorkflow!: ProxyWorkflow;
+  let backgroundCache!: BackgroundCache;
 
   const mediaBin = createMediaBin({
     mediaRegistry: mediaEngine.media,
@@ -199,10 +313,35 @@ export function createVideoEditingWorkspace(
         : {}),
     });
 
+    recovery = createRecoveryStore({
+      events,
+      timeline: mediaEngine.timeline,
+      timelineId: () => activeTimelineId,
+      sessionId: () => activeSessionId,
+      projectId: () => activeProjectId,
+      ...(options.backupIntervalMs !== undefined
+        ? { backupIntervalMs: options.backupIntervalMs }
+        : {}),
+    });
+
     tracks = createTrackManager({
       events,
       timeline: mediaEngine.timeline,
       timelineId: () => activeTimelineId,
+      sessionId: () => activeSessionId,
+      undoRedo,
+      markDirty,
+    });
+
+    trackFolders = createTrackFolderManager({
+      events,
+      sessionId: () => activeSessionId,
+      undoRedo,
+      markDirty,
+    });
+
+    clipLinking = createClipLinkingService({
+      events,
       sessionId: () => activeSessionId,
       undoRedo,
       markDirty,
@@ -230,6 +369,23 @@ export function createVideoEditingWorkspace(
     zoom = createZoomNavigation({
       events,
       sessionId: () => activeSessionId,
+    });
+
+    snapping = createSnappingService({
+      events,
+      timeline: mediaEngine.timeline,
+      timelineId: () => activeTimelineId,
+      sessionId: () => activeSessionId,
+    });
+
+    markers = createMarkersService({
+      events,
+      timeline: mediaEngine.timeline,
+      timelineId: () => activeTimelineId,
+      sessionId: () => activeSessionId,
+      tracks,
+      undoRedo,
+      markDirty,
     });
 
     trim = createTrimTool({
@@ -260,6 +416,80 @@ export function createVideoEditingWorkspace(
       tracks,
       undoRedo,
       markDirty,
+      resolveLinked: (ids) => {
+        const out = new Set<string>();
+        for (const id of ids) {
+          for (const linked of clipLinking.linkedWith(id)) {
+            out.add(linked);
+          }
+        }
+        return [...out];
+      },
+    });
+
+    slip = createSlipEditTool({
+      events,
+      timeline: mediaEngine.timeline,
+      timelineId: () => activeTimelineId,
+      sessionId: () => activeSessionId,
+      tracks,
+      undoRedo,
+      markDirty,
+    });
+
+    slide = createSlideEditTool({
+      events,
+      timeline: mediaEngine.timeline,
+      timelineId: () => activeTimelineId,
+      sessionId: () => activeSessionId,
+      tracks,
+      undoRedo,
+      markDirty,
+    });
+
+    roll = createRollEditTool({
+      events,
+      timeline: mediaEngine.timeline,
+      timelineId: () => activeTimelineId,
+      sessionId: () => activeSessionId,
+      tracks,
+      undoRedo,
+      markDirty,
+    });
+
+    nestedSequences = createNestedSequencesService({
+      events,
+      timeline: mediaEngine.timeline,
+      media: mediaEngine.media,
+      assets: foundation.assets,
+      projectId: () => activeProjectId,
+      timelineId: () => activeTimelineId,
+      sessionId: () => activeSessionId,
+      tracks,
+      undoRedo,
+      markDirty,
+    });
+
+    waveforms = createWaveformService({
+      events,
+      sessionId: () => activeSessionId,
+    });
+
+    audio = createAudioControls({
+      events,
+      sessionId: () => activeSessionId,
+      tracks,
+      undoRedo,
+      markDirty,
+    });
+
+    meters = createAudioMeters({ tracks, audio });
+
+    proxyWorkflow = createProxyWorkflow({
+      events,
+      sessionId: () => activeSessionId,
+      proxies: mediaEngine.proxies,
+      media: mediaEngine.media,
     });
 
     preview = createPreviewPanelController({
@@ -268,20 +498,45 @@ export function createVideoEditingWorkspace(
       timelineId: () => activeTimelineId,
       sessionId: () => activeSessionId,
     });
+    preview.setProxyResolver((mediaId) =>
+      proxyWorkflow.resolveProxyMediaId(mediaId),
+    );
 
     inspector = createInspectorPanelController({
       timeline: mediaEngine.timeline,
       tracks,
     });
 
+    minimap = createTimelineMinimap({
+      timeline: mediaEngine.timeline,
+      timelineId: () => activeTimelineId,
+      zoom,
+      playhead,
+    });
+
+    optimizer = createTimelineOptimizer({
+      timeline: mediaEngine.timeline,
+      timelineId: () => activeTimelineId,
+      tracks,
+    });
+
+    backgroundCache = createBackgroundCache({
+      events,
+      sessionId: () => activeSessionId,
+      waveforms,
+      optimizer,
+    });
+
     timelineWorkspace.bindControllers({ tracks, clips, playhead, zoom });
 
-    // Keep preview in sync with playhead seeks
     events.subscribe("video-editing.playhead.changed", (payload) => {
       if (payload.sessionId === activeSessionId) {
         preview.refresh(payload.timeMs);
+        minimap.refresh();
       }
     });
+
+    recovery.checkpoint("session", "session open");
   }
 
   function registerShellIntegration(workspaceId: string): void {
@@ -290,7 +545,7 @@ export function createVideoEditingWorkspace(
         id: workspaceId,
         name: "Video Editing",
         kind: "video-editing",
-        metadata: { sprint: "18" },
+        metadata: { sprint: "19" },
       });
     }
 
@@ -385,7 +640,26 @@ export function createVideoEditingWorkspace(
       VIDEO_EDITING_PANEL_IDS.inspector,
     ]);
 
+    // High contrast + keyboard-first prefs (Sprint 12 a11y + theme integration)
+    shell.accessibility.setPreference("keyboardNavigation", true);
+    shell.accessibility.setPreference("screenReaderHints", true);
+    shell.accessibility.setPreference("highContrast", true);
+    if (!shell.theme.get("ve-high-contrast")) {
+      shell.theme.register({
+        id: "ve-high-contrast",
+        name: "Video Editing High Contrast",
+        base: "high-contrast",
+        tokens: {
+          "bg.canvas": "#000000",
+          "fg.primary": "#FFFFFF",
+          "accent.edit": "#FFFF00",
+          "track.border": "#FFFFFF",
+        },
+      });
+    }
+
     registerCommands();
+    keyboard.applyDefaults(shell);
   }
 
   function registerCommands(): void {
@@ -404,11 +678,6 @@ export function createVideoEditingWorkspace(
           if (!sel) {
             return;
           }
-          const clip = clips.get(sel);
-          if (!clip) {
-            return;
-          }
-          // No-op trim nudge for command path when no UI args — announce only
           shell.accessibility.announce(`Trim ready for ${sel}`, "polite");
         },
       },
@@ -435,7 +704,7 @@ export function createVideoEditingWorkspace(
           if (sel.length === 0) {
             return;
           }
-          ripple.rippleDelete(sel);
+          ripple.rippleDelete(sel, { includeLinked: true });
           clips.clearSelection();
           shell.accessibility.announce("Ripple delete applied", "assertive");
         },
@@ -475,6 +744,199 @@ export function createVideoEditingWorkspace(
           shell.accessibility.announce("Timeline autosaved", "polite");
         },
       },
+      {
+        id: VIDEO_EDITING_COMMAND_IDS.slip,
+        title: "Slip Edit",
+        keywords: ["slip", "edit"],
+        handler: () => {
+          const sel = clips.getSelection().clipIds[0];
+          if (!sel) {
+            return;
+          }
+          slip.slip(sel, 100);
+          shell.accessibility.announce("Slip edit applied", "polite");
+        },
+      },
+      {
+        id: VIDEO_EDITING_COMMAND_IDS.slide,
+        title: "Slide Edit",
+        keywords: ["slide", "edit"],
+        handler: () => {
+          const sel = clips.getSelection().clipIds[0];
+          if (!sel) {
+            return;
+          }
+          slide.slide(sel, 100);
+          shell.accessibility.announce("Slide edit applied", "polite");
+        },
+      },
+      {
+        id: VIDEO_EDITING_COMMAND_IDS.roll,
+        title: "Roll Edit",
+        keywords: ["roll", "edit"],
+        handler: () => {
+          const sel = clips.getSelection().clipIds;
+          if (sel.length < 2) {
+            shell.accessibility.announce(
+              "Select two adjacent clips to roll",
+              "assertive",
+            );
+            return;
+          }
+          roll.roll(sel[0]!, sel[1]!, 100);
+          shell.accessibility.announce("Roll edit applied", "polite");
+        },
+      },
+      {
+        id: VIDEO_EDITING_COMMAND_IDS.linkClips,
+        title: "Link Clips",
+        keywords: ["link", "clips"],
+        handler: () => {
+          const sel = clips.getSelection().clipIds;
+          if (sel.length < 2) {
+            return;
+          }
+          clipLinking.link(sel);
+          shell.accessibility.announce("Clips linked", "polite");
+        },
+      },
+      {
+        id: VIDEO_EDITING_COMMAND_IDS.unlinkClips,
+        title: "Unlink Clips",
+        keywords: ["unlink", "clips"],
+        handler: () => {
+          const sel = clips.getSelection().clipIds;
+          clipLinking.unlink(sel);
+          shell.accessibility.announce("Clips unlinked", "polite");
+        },
+      },
+      {
+        id: VIDEO_EDITING_COMMAND_IDS.addMarker,
+        title: "Add Marker",
+        keywords: ["marker", "timeline"],
+        handler: () => {
+          const time = playhead.getState().timeMs;
+          const id = `mk-${Date.now()}`;
+          markers.add({ id, timeMs: time, label: "Marker" });
+          shell.accessibility.announce(`Marker added at ${time}ms`, "polite");
+        },
+      },
+      {
+        id: VIDEO_EDITING_COMMAND_IDS.toggleSnap,
+        title: "Toggle Snapping",
+        keywords: ["snap", "snapping"],
+        handler: () => {
+          const next = !snapping.isEnabled();
+          snapping.setEnabled(next);
+          shell.accessibility.announce(
+            next ? "Snapping on" : "Snapping off",
+            "polite",
+          );
+        },
+      },
+      {
+        id: VIDEO_EDITING_COMMAND_IDS.stepFrameForward,
+        title: "Step Frame Forward",
+        keywords: ["frame", "step", "forward"],
+        handler: () => {
+          const fr = preview.getState().frameRate;
+          playhead.stepFrames(1, fr);
+          shell.accessibility.announce("Frame forward", "polite");
+        },
+      },
+      {
+        id: VIDEO_EDITING_COMMAND_IDS.stepFrameBackward,
+        title: "Step Frame Backward",
+        keywords: ["frame", "step", "back"],
+        handler: () => {
+          const fr = preview.getState().frameRate;
+          playhead.stepFrames(-1, fr);
+          shell.accessibility.announce("Frame backward", "polite");
+        },
+      },
+      {
+        id: VIDEO_EDITING_COMMAND_IDS.toggleLoop,
+        title: "Toggle Loop Playback",
+        keywords: ["loop", "playback"],
+        handler: () => {
+          const ph = playhead.getState();
+          const next = !ph.loopEnabled;
+          const duration = timelineWorkspace.getSession()?.durationMs() ?? 0;
+          playhead.setLoop(next, 0, duration > 0 ? duration : 5000);
+          preview.setLoopEnabled(next);
+          shell.accessibility.announce(
+            next ? "Loop enabled" : "Loop disabled",
+            "polite",
+          );
+        },
+      },
+      {
+        id: VIDEO_EDITING_COMMAND_IDS.toggleFullscreen,
+        title: "Toggle Preview Fullscreen",
+        keywords: ["fullscreen", "preview"],
+        handler: () => {
+          preview.toggleFullscreen();
+          shell.accessibility.announce(
+            preview.getState().fullscreen
+              ? "Preview fullscreen"
+              : "Preview windowed",
+            "polite",
+          );
+        },
+      },
+      {
+        id: VIDEO_EDITING_COMMAND_IDS.toggleMute,
+        title: "Toggle Track Mute",
+        keywords: ["mute", "audio"],
+        handler: () => {
+          const trackId =
+            clips.getSelection().trackIds[0] ?? tracks.list()[0]?.id;
+          if (!trackId) {
+            return;
+          }
+          const t = tracks.get(trackId);
+          audio.muteTrack(trackId, !t?.flags.muted);
+          shell.accessibility.announce("Track mute toggled", "polite");
+        },
+      },
+      {
+        id: VIDEO_EDITING_COMMAND_IDS.toggleSolo,
+        title: "Toggle Track Solo",
+        keywords: ["solo", "audio"],
+        handler: () => {
+          const trackId =
+            clips.getSelection().trackIds[0] ?? tracks.list()[0]?.id;
+          if (!trackId) {
+            return;
+          }
+          const t = tracks.get(trackId);
+          audio.soloTrack(trackId, !t?.flags.solo);
+          shell.accessibility.announce("Track solo toggled", "polite");
+        },
+      },
+      {
+        id: VIDEO_EDITING_COMMAND_IDS.crashCheckpoint,
+        title: "Crash Recovery Checkpoint",
+        keywords: ["recovery", "checkpoint", "crash"],
+        handler: () => {
+          recovery.checkpoint("crash", "manual checkpoint");
+          shell.accessibility.announce("Crash checkpoint saved", "polite");
+        },
+      },
+      {
+        id: VIDEO_EDITING_COMMAND_IDS.restoreSession,
+        title: "Restore Last Session",
+        keywords: ["restore", "session", "recovery"],
+        handler: () => {
+          const latest = recovery.latest("session") ?? recovery.latest();
+          if (!latest) {
+            shell.accessibility.announce("No recovery snapshot", "assertive");
+            return;
+          }
+          recovery.restore(latest.snapshot.id);
+          shell.accessibility.announce("Session restored", "assertive");
+        },
+      },
     ];
 
     for (const cmd of cmds) {
@@ -488,40 +950,6 @@ export function createVideoEditingWorkspace(
         });
       }
     }
-
-    const shortcuts: Array<{ id: string; chord: string; commandId: string }> = [
-      {
-        id: "ve.split",
-        chord: "Ctrl+B",
-        commandId: VIDEO_EDITING_COMMAND_IDS.split,
-      },
-      {
-        id: "ve.ripple",
-        chord: "Shift+Delete",
-        commandId: VIDEO_EDITING_COMMAND_IDS.rippleDelete,
-      },
-      {
-        id: "ve.undo",
-        chord: "Ctrl+Z",
-        commandId: VIDEO_EDITING_COMMAND_IDS.undo,
-      },
-      {
-        id: "ve.redo",
-        chord: "Ctrl+Shift+Z",
-        commandId: VIDEO_EDITING_COMMAND_IDS.redo,
-      },
-      {
-        id: "ve.play",
-        chord: "Space",
-        commandId: VIDEO_EDITING_COMMAND_IDS.playPause,
-      },
-    ];
-
-    for (const s of shortcuts) {
-      if (!shell.shortcuts.get(s.id)) {
-        shell.shortcuts.bind(s);
-      }
-    }
   }
 
   function registerKernelIntegration(): void {
@@ -529,6 +957,13 @@ export function createVideoEditingWorkspace(
       kernel.featureFlags.define({
         key: "video-editing.workspace",
         description: "Video Editing Workspace V1 (Sprint 18)",
+        defaultEnabled: true,
+      });
+    }
+    if (!kernel.featureFlags.has("video-editing.workspace.v2")) {
+      kernel.featureFlags.define({
+        key: "video-editing.workspace.v2",
+        description: "Professional Video Editing Workspace V2 (Sprint 19)",
         defaultEnabled: true,
       });
     }
@@ -541,6 +976,9 @@ export function createVideoEditingWorkspace(
       [VIDEO_EDITING_SERVICE_IDS.mediaBin, () => mediaBin],
       [VIDEO_EDITING_SERVICE_IDS.undoRedo, () => undoRedo],
       [VIDEO_EDITING_SERVICE_IDS.verification, () => verification],
+      [VIDEO_EDITING_SERVICE_IDS.ruler, () => ruler],
+      [VIDEO_EDITING_SERVICE_IDS.keyboardEditing, () => keyboard],
+      [VIDEO_EDITING_SERVICE_IDS.memory, () => memory],
     ];
 
     for (const [id, factory] of registrations) {
@@ -561,6 +999,7 @@ export function createVideoEditingWorkspace(
           details: {
             lifecycle,
             sessionId: activeSessionId || undefined,
+            v2: kernel.featureFlags.isEnabled("video-editing.workspace.v2"),
           },
         };
       });
@@ -611,6 +1050,57 @@ export function createVideoEditingWorkspace(
       return autosave;
     },
     verification,
+    get snapping() {
+      return snapping;
+    },
+    get markers() {
+      return markers;
+    },
+    ruler,
+    get minimap() {
+      return minimap;
+    },
+    get slip() {
+      return slip;
+    },
+    get slide() {
+      return slide;
+    },
+    get roll() {
+      return roll;
+    },
+    get clipLinking() {
+      return clipLinking;
+    },
+    get nestedSequences() {
+      return nestedSequences;
+    },
+    get trackFolders() {
+      return trackFolders;
+    },
+    get waveforms() {
+      return waveforms;
+    },
+    get audio() {
+      return audio;
+    },
+    get meters() {
+      return meters;
+    },
+    get recovery() {
+      return recovery;
+    },
+    get optimizer() {
+      return optimizer;
+    },
+    get proxyWorkflow() {
+      return proxyWorkflow;
+    },
+    get backgroundCache() {
+      return backgroundCache;
+    },
+    memory,
+    keyboard,
 
     boot() {
       if (lifecycle === "booted") {
@@ -648,6 +1138,7 @@ export function createVideoEditingWorkspace(
         throw new Error("Video Editing Workspace is not booted");
       }
       if (timelineWorkspace.getSession()) {
+        recovery?.checkpoint("session", "shutdown");
         timelineWorkspace.close();
       }
       events.publish(
@@ -660,6 +1151,9 @@ export function createVideoEditingWorkspace(
     openSession(input) {
       if (lifecycle !== "booted") {
         throw new Error("Boot Video Editing Workspace before opening a session");
+      }
+      if (!kernel.featureFlags.isEnabled("video-editing.workspace.v2")) {
+        throw new Error("Feature flag video-editing.workspace.v2 is disabled");
       }
       const workspaceId = input.workspaceId ?? `ve-ws-${input.sessionId}`;
       registerShellIntegration(workspaceId);
@@ -680,15 +1174,28 @@ export function createVideoEditingWorkspace(
 
       if (input.createDefaultTracks !== false) {
         if (tracks.list().length === 0) {
-          tracks.addTrack({ id: `${session.timelineId}-V1`, name: "V1", kind: "video" });
-          tracks.addTrack({ id: `${session.timelineId}-A1`, name: "A1", kind: "audio" });
+          tracks.addTrack({
+            id: `${session.timelineId}-V1`,
+            name: "V1",
+            kind: "video",
+          });
+          tracks.addTrack({
+            id: `${session.timelineId}-A1`,
+            name: "A1",
+            kind: "audio",
+          });
         }
       }
 
       mediaBin.refresh(input.projectId);
       preview.refresh(0);
       inspector.refresh(clips.getSelection());
-      shell.accessibility.announce("Video editing session opened", "polite");
+      optimizer.rebuildIndex();
+      minimap.refresh();
+      shell.accessibility.announce(
+        "Professional video editing session opened",
+        "polite",
+      );
       return session;
     },
 
@@ -696,6 +1203,7 @@ export function createVideoEditingWorkspace(
       if (autosave?.isDirty()) {
         autosave.saveNow("session close");
       }
+      recovery?.checkpoint("session", "session close");
       timelineWorkspace.close();
       activeSessionId = "";
       activeTimelineId = "";
@@ -711,19 +1219,30 @@ function ensureEditingCapability(kernel: StudioKernel): void {
     .list()
     .some((m) => m.capabilities.some((c) => c.id === "video-editing-workspace"));
   if (has) {
+    const mod = kernel.modules.list().find((m) =>
+      m.capabilities.some((c) => c.id === "video-editing-workspace"),
+    );
+    if (mod && !mod.capabilities.some((c) => c.id === "video-editing-workspace-v2")) {
+      // Module already registered in V1 form — capability set is immutable; rely on feature flag.
+    }
     return;
   }
   if (!kernel.modules.has("M2")) {
     kernel.modules.register({
       id: "M2",
       name: "Video Editing Workspace",
-      role: "Timeline editing workspace V1",
+      role: "Timeline editing workspace V2",
       status: "kernel",
       capabilities: [
         {
           id: "video-editing-workspace",
           description:
             "Headless video editing workspace: tracks/clips/tools/panels (Sprint 18)",
+        },
+        {
+          id: "video-editing-workspace-v2",
+          description:
+            "Professional editing: multi-track, slip/slide/roll, audio, recovery, proxy (Sprint 19)",
         },
       ],
     });

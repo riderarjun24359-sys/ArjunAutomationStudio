@@ -1,4 +1,4 @@
-# Source — Studio Kernel + Workspace + Project & Asset + Media Engine + Collaboration + Creator E2E + Video Editing V1
+# Source — Studio Kernel + Workspace + Project & Asset + Media Engine + Collaboration + Creator E2E + Video Editing V2
 
 Application code for Arjun Automation Studio.
 
@@ -11,6 +11,7 @@ Application code for Arjun Automation Studio.
 - **Sprint 16** — *absent* as a full foundation; minimal scaffolding (`src/creator-workflow/`) added for Sprint 17
 - **Sprint 17** — End-to-End Creator Workflow (`src/creator-e2e-workflow/`)
 - **Sprint 18** — Video Editing Workspace V1 (`src/video-editing/`)
+- **Sprint 19** — Professional Video Editing Workspace V2 (extends `src/video-editing/`)
 
 ## Package
 
@@ -138,25 +139,27 @@ Application code for Arjun Automation Studio.
 | Deliverable Package | `creator-e2e-workflow/deliverable-package/` | Logical package manifest |
 | Health Monitor | `creator-e2e-workflow/workflow-health-monitor/` | Kernel health probes |
 
-## Video Editing Workspace V1 (Sprint 18)
+## Video Editing Workspace (Sprint 18 V1 + Sprint 19 V2)
 
 | Module | Path | Role |
 |--------|------|------|
 | Editing facade | `video-editing/video-editing-workspace.ts` | Composition root; boots shell + foundations |
 | Timeline Workspace | `video-editing/timeline-workspace/` | Session over Media Engine timeline document |
-| Track Manager | `video-editing/track-manager/` | Add/remove/reorder; lock/mute/solo |
+| Track Manager | `video-editing/track-manager/` | Tracks; lock/mute/solo/hide; colors |
+| Track Folders | `video-editing/track-folders/` | Organizational track grouping |
 | Clip Manager | `video-editing/clip-manager/` | Place/move/select clips |
-| Playhead | `video-editing/playhead/` | Logical clock seek/play/pause |
+| Playhead | `video-editing/playhead/` | Seek/play/pause/loop/rate/frame step |
 | Zoom & Navigation | `video-editing/zoom-navigation/` | Zoom + scroll window |
-| Trim Tool | `video-editing/trim-tool/` | Edit in/out |
-| Split Tool | `video-editing/split-tool/` | Split at playhead |
-| Ripple Delete | `video-editing/ripple-delete/` | Delete + close gaps |
-| Preview Panel | `video-editing/preview-panel/` | Stub preview controller |
-| Inspector Panel | `video-editing/inspector-panel/` | Selection properties |
-| Media Bin | `video-editing/media-bin/` | Project media listing |
-| Undo / Redo | `video-editing/undo-redo/` | Edit command stack |
-| Autosave | `video-editing/autosave/` | Dirty/periodic timeline save |
-| Workspace Verification | `video-editing/workspace-verification/` | Boot + invariant checks |
+| Snapping / Markers / Ruler / Minimap | `video-editing/snapping|markers|ruler|minimap/` | Timeline navigation aids |
+| Trim / Split / Ripple | `video-editing/trim-tool|split-tool|ripple-delete/` | Core edit tools |
+| Slip / Slide / Roll | `video-editing/slip-edit|slide-edit|roll-edit/` | Professional edit tools |
+| Clip Linking / Nested Sequences | `video-editing/clip-linking|nested-sequences/` | Grouping + timeline-as-clip |
+| Preview / Inspector / Media Bin | `video-editing/preview-panel|inspector-panel|media-bin/` | Panels |
+| Audio (waveforms/meters/controls) | `video-editing/audio-*` | Logical audio surfaces |
+| Recovery | `video-editing/recovery/` | Crash / backup / session restore |
+| Performance | `video-editing/performance/` | Optimizer, proxy workflow, cache, memory |
+| Keyboard Editing | `video-editing/keyboard-editing/` | Shortcuts + keyboard-first bindings |
+| Undo / Redo / Autosave / Verification | existing Sprint 18 modules | History + save + invariants |
 
 ### Usage
 
@@ -172,9 +175,14 @@ ve.openSession({
   projectId: "p1",
   timelineId: "tl1",
 });
+ve.snapping.setEnabled(true);
+ve.recovery.checkpoint("crash");
 ```
 
-See [`architecture/SPRINT_18_VIDEO_EDITING_WORKSPACE_V1/README.md`](../architecture/SPRINT_18_VIDEO_EDITING_WORKSPACE_V1/README.md).
+See:
+
+- [`architecture/SPRINT_18_VIDEO_EDITING_WORKSPACE_V1/README.md`](../architecture/SPRINT_18_VIDEO_EDITING_WORKSPACE_V1/README.md)
+- [`architecture/SPRINT_19_VIDEO_EDITING_WORKSPACE_V2/README.md`](../architecture/SPRINT_19_VIDEO_EDITING_WORKSPACE_V2/README.md)
 
 ## Explicitly out of scope (current package)
 
@@ -201,3 +209,4 @@ See also:
 - [`architecture/SPRINT_15_COLLABORATION_REVIEW_FOUNDATION/`](../architecture/SPRINT_15_COLLABORATION_REVIEW_FOUNDATION/)
 - [`architecture/SPRINT_17_E2E_CREATOR_WORKFLOW/`](../architecture/SPRINT_17_E2E_CREATOR_WORKFLOW/)
 - [`architecture/SPRINT_18_VIDEO_EDITING_WORKSPACE_V1/`](../architecture/SPRINT_18_VIDEO_EDITING_WORKSPACE_V1/)
+- [`architecture/SPRINT_19_VIDEO_EDITING_WORKSPACE_V2/`](../architecture/SPRINT_19_VIDEO_EDITING_WORKSPACE_V2/)

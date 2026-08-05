@@ -1,11 +1,11 @@
 /**
- * Shared Video Editing Workspace V1 types (Sprint 18).
+ * Shared Video Editing Workspace types (Sprint 18 + Sprint 19 V2).
  * Headless professional editing engine — no React UI, no VFX/AI/marketplace.
  */
 
 export type VideoEditingLifecycle = "created" | "booted" | "shutdown";
 
-export const VIDEO_EDITING_VERSION = "0.1.0";
+export const VIDEO_EDITING_VERSION = "0.2.0";
 
 export const VIDEO_EDITING_SERVICE_IDS = {
   workspace: "video-editing.workspace",
@@ -23,6 +23,25 @@ export const VIDEO_EDITING_SERVICE_IDS = {
   undoRedo: "video-editing.undo-redo",
   autosave: "video-editing.autosave",
   verification: "video-editing.verification",
+  snapping: "video-editing.snapping",
+  markers: "video-editing.markers",
+  ruler: "video-editing.ruler",
+  minimap: "video-editing.minimap",
+  slip: "video-editing.slip-edit",
+  slide: "video-editing.slide-edit",
+  roll: "video-editing.roll-edit",
+  clipLinking: "video-editing.clip-linking",
+  nestedSequences: "video-editing.nested-sequences",
+  trackFolders: "video-editing.track-folders",
+  waveforms: "video-editing.waveforms",
+  audioMeters: "video-editing.audio-meters",
+  audioControls: "video-editing.audio-controls",
+  recovery: "video-editing.recovery",
+  timelineOptimizer: "video-editing.timeline-optimizer",
+  proxyWorkflow: "video-editing.proxy-workflow",
+  backgroundCache: "video-editing.background-cache",
+  memory: "video-editing.memory",
+  keyboardEditing: "video-editing.keyboard-editing",
 } as const;
 
 export const VIDEO_EDITING_PANEL_IDS = {
@@ -40,12 +59,30 @@ export const VIDEO_EDITING_COMMAND_IDS = {
   redo: "video-editing.redo",
   playPause: "video-editing.play-pause",
   autosaveNow: "video-editing.autosave-now",
+  // Sprint 19
+  slip: "video-editing.slip",
+  slide: "video-editing.slide",
+  roll: "video-editing.roll",
+  linkClips: "video-editing.link-clips",
+  unlinkClips: "video-editing.unlink-clips",
+  addMarker: "video-editing.add-marker",
+  toggleSnap: "video-editing.toggle-snap",
+  stepFrameForward: "video-editing.step-frame-forward",
+  stepFrameBackward: "video-editing.step-frame-backward",
+  toggleLoop: "video-editing.toggle-loop",
+  toggleFullscreen: "video-editing.toggle-fullscreen",
+  toggleMute: "video-editing.toggle-mute",
+  toggleSolo: "video-editing.toggle-solo",
+  crashCheckpoint: "video-editing.crash-checkpoint",
+  restoreSession: "video-editing.restore-session",
 } as const;
 
 export interface TrackFlags {
   readonly locked: boolean;
   readonly muted: boolean;
   readonly solo: boolean;
+  /** Sprint 19 — hide track from timeline view (clips remain) */
+  readonly hidden: boolean;
 }
 
 export interface EditingSelection {
@@ -64,6 +101,10 @@ export interface PlayheadState {
   readonly timeMs: number;
   readonly playing: boolean;
   readonly rate: number;
+  /** Sprint 19 — loop region playback */
+  readonly loopEnabled: boolean;
+  readonly loopInMs: number;
+  readonly loopOutMs: number;
 }
 
 export interface PreviewState {
@@ -74,6 +115,12 @@ export interface PreviewState {
   readonly mediaId?: string;
   /** Stub renderer token — no real decode */
   readonly stubFrameUri: string;
+  /** Sprint 19 */
+  readonly fullscreen: boolean;
+  readonly loopEnabled: boolean;
+  readonly playbackRate: number;
+  readonly proxyMediaId?: string;
+  readonly usingProxy: boolean;
 }
 
 export interface InspectorState {
@@ -111,4 +158,62 @@ export interface VerificationReport {
   readonly ok: boolean;
   readonly findings: readonly VerificationFinding[];
   readonly checkedAt: Date;
+}
+
+/** Sprint 19 — track organizational folder */
+export interface TrackFolder {
+  readonly id: string;
+  readonly name: string;
+  readonly trackIds: readonly string[];
+  readonly collapsed: boolean;
+  readonly color?: string;
+}
+
+/** Sprint 19 — logical waveform peaks (stub DSP) */
+export interface WaveformPeaks {
+  readonly mediaId: string;
+  readonly sampleRateHz: number;
+  readonly peaksPerSecond: number;
+  readonly peaks: readonly number[];
+  readonly generatedAt: Date;
+}
+
+/** Sprint 19 — per-clip / per-track audio envelope */
+export interface AudioEnvelope {
+  readonly volumeDb: number;
+  readonly fadeInMs: number;
+  readonly fadeOutMs: number;
+  readonly muted: boolean;
+}
+
+/** Sprint 19 — recovery snapshot */
+export interface RecoverySnapshot {
+  readonly id: string;
+  readonly kind: "crash" | "backup" | "session";
+  readonly sessionId: string;
+  readonly projectId: string;
+  readonly timelineId: string;
+  readonly createdAt: Date;
+  readonly note?: string;
+}
+
+/** Sprint 19 — timeline minimap overview */
+export interface MinimapState {
+  readonly durationMs: number;
+  readonly viewStartMs: number;
+  readonly viewEndMs: number;
+  readonly playheadMs: number;
+  readonly clipSpans: readonly {
+    readonly clipId: string;
+    readonly trackId: string;
+    readonly startMs: number;
+    readonly endMs: number;
+  }[];
+}
+
+/** Sprint 19 — ruler tick */
+export interface RulerTick {
+  readonly timeMs: number;
+  readonly major: boolean;
+  readonly label: string;
 }
