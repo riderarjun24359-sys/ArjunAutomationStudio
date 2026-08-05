@@ -42,4 +42,6 @@ export const WORKSPACE_SERVICE_IDS = {
   preferences: "workspace.preferences",
   theme: "workspace.theme",
   accessibility: "workspace.accessibility",
+  dockLayout: "workspace.dock-layout",
+  statusBar: "workspace.status-bar",
 } as const;

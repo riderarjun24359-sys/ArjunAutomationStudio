@@ -55,6 +55,28 @@ export {
 } from "./docking-system/docking-system.js";
 
 export {
+  createResponsiveDockLayout,
+  DOCK_BREAKPOINTS,
+  type DockBreakpoint,
+  type DockBreakpointRange,
+  type DockLayoutSnapshot,
+  type DockRegionDefinition,
+  type DockRegionMode,
+  type DockRegionState,
+  type ResponsiveDockLayout,
+} from "./responsive-dock-layout/responsive-dock-layout.js";
+
+export {
+  createStatusBar,
+  type StatusBar,
+  type StatusBarAlign,
+  type StatusBarItem,
+  type StatusBarItemInput,
+  type StatusBarLevel,
+  type StatusBarSnapshot,
+} from "./status-bar/status-bar.js";
+
+export {
   createPanelManager,
   type PanelDefinition,
   type PanelInstance,
@@ -112,6 +134,22 @@ export {
   type ThemeManager,
   type ThemeTokenMap,
 } from "./theme-manager/theme-manager.js";
+
+export {
+  ADL_BASELINE_TOKEN_KEYS,
+  ADL_ROLE_TOKEN_KEYS,
+  ADL_THEMES,
+  ADL_THEME_IDS,
+  isAdlThemeId,
+  missingAdlRoleTokens,
+  registerAdlThemes,
+  resolveAdlTokens,
+  tokenToCssVariable,
+  type AdlRoleTokenKey,
+  type AdlThemeDefinition,
+  type AdlThemeId,
+  type AdlTokenResolution,
+} from "./theme-manager/adl-theme-tokens.js";
 
 export {
   createAccessibilityLayer,

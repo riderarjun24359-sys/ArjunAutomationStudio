@@ -28,6 +28,8 @@ export type KernelEventMap = {
   "workspace.closed": { workspaceId: string };
   "navigation.activated": { nodeId: string; regionId: string };
   "layout.changed": { workspaceId: string; reason: string };
+  "dock-layout.changed": { workspaceId: string; reason: string };
+  "status-bar.changed": { itemId: string; reason: string };
   "panel.opened": { panelId: string; workspaceId: string };
   "panel.closed": { panelId: string; workspaceId: string };
   "window.focused": { windowId: string };

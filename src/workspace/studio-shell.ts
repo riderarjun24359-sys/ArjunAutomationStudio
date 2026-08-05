@@ -48,6 +48,11 @@ import {
   type PreferencesSystem,
 } from "./preferences-system/preferences-system.js";
 import {
+  createResponsiveDockLayout,
+  type ResponsiveDockLayout,
+} from "./responsive-dock-layout/responsive-dock-layout.js";
+import { createStatusBar, type StatusBar } from "./status-bar/status-bar.js";
+import {
   createThemeManager,
   type ThemeManager,
 } from "./theme-manager/theme-manager.js";
@@ -80,6 +85,8 @@ export interface StudioShell {
   readonly multiWorkspace: MultiWorkspaceSupport;
   readonly layout: LayoutEngine;
   readonly docking: DockingSystem;
+  readonly dockLayout: ResponsiveDockLayout;
+  readonly statusBar: StatusBar;
   readonly panels: PanelManager;
   readonly windows: WindowManager;
   readonly commands: CommandPalette;
@@ -135,6 +142,13 @@ export function createStudioShell(
     preferences,
     events: kernel.events,
   });
+  const dockLayout = createResponsiveDockLayout({
+    docking,
+    panels,
+    preferences,
+    events: kernel.events,
+  });
+  const statusBar = createStatusBar({ events: kernel.events });
 
   let lifecycle: WorkspaceFrameworkLifecycle = "created";
 
@@ -149,6 +163,8 @@ export function createStudioShell(
     multiWorkspace,
     layout,
     docking,
+    dockLayout,
+    statusBar,
     panels,
     windows,
     commands,
@@ -229,6 +245,8 @@ function registerFrameworkServices(
     [WORKSPACE_SERVICE_IDS.multiWorkspace, () => shell.multiWorkspace],
     [WORKSPACE_SERVICE_IDS.layout, () => shell.layout],
     [WORKSPACE_SERVICE_IDS.docking, () => shell.docking],
+    [WORKSPACE_SERVICE_IDS.dockLayout, () => shell.dockLayout],
+    [WORKSPACE_SERVICE_IDS.statusBar, () => shell.statusBar],
     [WORKSPACE_SERVICE_IDS.panels, () => shell.panels],
     [WORKSPACE_SERVICE_IDS.windows, () => shell.windows],
     [WORKSPACE_SERVICE_IDS.commands, () => shell.commands],
@@ -255,6 +273,8 @@ function registerHealthProbes(kernel: StudioKernel, shell: StudioShell): void {
     ["multi-workspace", () => typeof shell.multiWorkspace.listOpen === "function"],
     ["layout-engine", () => typeof shell.layout.ensure === "function"],
     ["command-palette", () => typeof shell.commands.filter === "function"],
+    ["dock-layout", () => typeof shell.dockLayout.resolve === "function"],
+    ["status-bar", () => typeof shell.statusBar.snapshot === "function"],
     ["theme-manager", () => typeof shell.theme.list === "function"],
     ["accessibility-layer", () => typeof shell.accessibility.announce === "function"],
   ];
