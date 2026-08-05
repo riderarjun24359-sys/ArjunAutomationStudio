@@ -13,6 +13,7 @@
  * + Creator Experience Excellence (Sprint X.3)
  * + Project Olympus / Studio Unification (Sprint X.4)
  * + Project Phoenix Domain Platform V1.0 RC readiness (thin gate).
+ * + V1 Production Program (Product UI RC gate + vision flow + studio facade).
  * Sprint 11 is not present in this repository.
  * Sprint 16 full foundation was absent; minimal scaffolding was added for Sprint 17.
  */
@@ -32,3 +33,4 @@ export * from "./studio-intelligence/index.js";
 export * from "./creator-experience/index.js";
 export * from "./olympus/index.js";
 export * from "./phoenix/index.js";
+export * from "./v1-production/index.js";

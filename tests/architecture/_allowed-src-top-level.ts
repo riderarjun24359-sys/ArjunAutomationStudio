@@ -22,5 +22,6 @@ export const ALLOWED_SRC_TOP_LEVEL = Object.freeze(
     "creator-experience",
     "olympus",
     "phoenix",
+    "v1-production",
   ]),
 );

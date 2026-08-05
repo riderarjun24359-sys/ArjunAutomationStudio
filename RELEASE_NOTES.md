@@ -1,5 +1,23 @@
 # Release Notes ? Arjun Automation Studio
 
+## V1 Production Program (`1.0.0-rc.2`)
+
+See [`architecture/V1_PRODUCTION_PROGRAM/`](./architecture/V1_PRODUCTION_PROGRAM/).
+
+### Highlights
+
+- **Program A** - Forge Product UI (`apps/studio`, Vite + React + TS) with ADL/AML identity; all ten primary surfaces navigable
+- **Program B** - Professional editing vertical slices (video/audio/design `pro/` modules) with tests; UI adapters consume headless engines
+- **Program C** - Creator Hub, Marketplace, Portfolio, Analytics (simulated commerce only)
+- **Program D** - Organization management + advanced permissions composed with existing collab approvals/audit/teams
+- **Program E** - Quality gates, release plan, version `1.0.0-rc.2`; Phoenix harness/docs preserved
+- Vision flow Learn -> Grow wired in `createVisionFlow` + shell routes
+- Run UI: `npm run dev:studio`
+
+### Known limits
+
+GPU/realtime preview, device I/O, and payment gateways remain out of scope. Honest **RC** - not GA.
+
 ## Project Phoenix ? Domain Platform V1.0 RC (`1.0.0-rc.1`)
 
 See [`architecture/PROJECT_PHOENIX_V1_READINESS/`](./architecture/PROJECT_PHOENIX_V1_READINESS/).
@@ -12,12 +30,12 @@ See [`architecture/PROJECT_PHOENIX_V1_READINESS/`](./architecture/PROJECT_PHOENI
 - Memory/background: audio/design autosave revision caps; media queue terminal-job prune
 - SIL + creator-economy readiness tightened; Olympus marketplace payment absence derived
 - ADL baseline tokens aligned to Sprint X.1 vocabulary (contractual/headless)
-- **PRODUCT_READINESS:** Domain Platform V1.0 RC ? **Product UI V1 not claimed**
+- **PRODUCT_READINESS:** Domain Platform V1.0 RC ? Product UI addressed in `1.0.0-rc.2`
 - Score: **82/100** (see V1_READINESS_SCORE.md)
 
 ### Known limits
 
-Headless domain platform only; no React UI, no payment gateways, no LLM/cloud AI.
+Domain / headless orchestration RC; product UI ships separately in V1 Production Program.
 
 ## Project Olympus Sprint X.4 (0.5.3)
 

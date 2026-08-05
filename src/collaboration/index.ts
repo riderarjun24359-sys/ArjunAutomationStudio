@@ -142,3 +142,13 @@ export {
   type CollaborationHealthMonitor,
   type CollaborationHealthMonitorDeps,
 } from "./collaboration-health-monitor/collaboration-health-monitor.js";
+
+export {
+  createOrganizationManagement,
+  createAdvancedPermissions,
+  type OrganizationManagement,
+  type Organization,
+  type Department,
+  type AdvancedPermissions,
+  type PermissionGrant,
+} from "./enterprise/index.js";

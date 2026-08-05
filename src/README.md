@@ -20,13 +20,15 @@ Application code for Arjun Automation Studio.
 - **Phase X.2** — Studio Intelligence Layer (`src/studio-intelligence/`, version `0.5.1`)
 - **Sprint X.3** — Creator Experience Excellence (`src/creator-experience/`, version `0.5.2`)
 - **Sprint X.4** — Project Olympus (`src/olympus/`, version `0.5.3`)
-- **Project Phoenix** — Domain Platform V1.0 RC readiness (`src/phoenix/`, package `1.0.0-rc.1`)
+- **Project Phoenix** — Domain Platform V1.0 RC readiness (`src/phoenix/`, package cut `1.0.0-rc.1`)
+- **V1 Production Program** — Product UI RC (`src/v1-production/`, Forge app `apps/studio`, package `1.0.0-rc.2`)
 
 ## Package
 
 - **Name:** `@arjun-automation-studio/kernel`
-- **Version:** `1.0.0-rc.1` (Domain Platform V1.0 RC; product UI V1 not claimed)
-- **Entry:** `src/index.ts` → kernel + workspace + project-asset + media-engine + collaboration + creator-workflow + creator-e2e-workflow + video-editing + audio-editing + design-editing + unified-creative-project + creator-economy + studio-intelligence + creator-experience + olympus + phoenix public APIs
+- **Version:** `1.0.0-rc.2` (Product UI V1.0 RC + domain platform; Phoenix harness preserved)
+- **Entry:** `src/index.ts` → kernel + workspace + project-asset + media-engine + collaboration + creator-workflow + creator-e2e-workflow + video-editing + audio-editing + design-editing + unified-creative-project + creator-economy + studio-intelligence + creator-experience + olympus + phoenix + v1-production public APIs
+- **UI app:** `apps/studio` — `npm run dev:studio`
 - **Language:** TypeScript (strict)
 - **Tests:** Vitest (`tests/unit`, `tests/integration`, `tests/architecture`, `tests/workflow`, `tests/workspace`, `tests/e2e`)
 

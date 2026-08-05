@@ -178,3 +178,14 @@ export {
   type VerifiableAudioWorkspace,
   type WorkspaceVerification as AudioWorkspaceVerification,
 } from "./workspace-verification/workspace-verification.js";
+
+export {
+  createAdvancedMixer,
+  createAutomationCurvesService,
+  createAudioRestorationService,
+  createProfessionalMastering,
+  type AdvancedMixer,
+  type AutomationCurvesService,
+  type AudioRestorationService,
+  type ProfessionalMastering,
+} from "./pro/index.js";

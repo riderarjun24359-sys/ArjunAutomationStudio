@@ -281,3 +281,22 @@ export {
   createA11yPolish,
   type A11yPolish,
 } from "./accessibility/a11y-polish.js";
+
+export {
+  createColorWorkflow,
+  createScopeEngine,
+  createMulticamService,
+  createKeyframeEditor,
+  createMotionTrackingService,
+  createStabilizationService,
+  createSubtitleWorkflow,
+  createBatchRenderingService,
+  type ColorWorkflow,
+  type ScopeEngine,
+  type MulticamService,
+  type KeyframeEditor,
+  type MotionTrackingService,
+  type StabilizationService,
+  type SubtitleWorkflow,
+  type BatchRenderingService,
+} from "./pro/index.js";

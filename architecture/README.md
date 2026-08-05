@@ -32,6 +32,19 @@ Solution and system architecture materials for Arjun Automation Studio.
 | Sprint X.3 — Creator Experience Excellence | Complete (new `src/creator-experience/` headless experience orchestration) | [SPRINT_X3_CREATOR_EXPERIENCE_EXCELLENCE/](./SPRINT_X3_CREATOR_EXPERIENCE_EXCELLENCE/) |
 | Sprint X.4 — Project Olympus (Product Excellence) | Complete (new `src/olympus/` unification + audits) | [SPRINT_X4_PROJECT_OLYMPUS/](./SPRINT_X4_PROJECT_OLYMPUS/) |
 | Project Phoenix — Domain Platform V1.0 RC | Complete (readiness audit + thin `src/phoenix/` gate; no new major subsystems) | [PROJECT_PHOENIX_V1_READINESS/](./PROJECT_PHOENIX_V1_READINESS/) |
+| V1 Production Program — Product UI RC | Complete (Forge UI `apps/studio` + Programs A–E; `src/v1-production/`; version `1.0.0-rc.2`) | [V1_PRODUCTION_PROGRAM/](./V1_PRODUCTION_PROGRAM/) |
+
+## V1 Production Program quick links
+
+- [Overview](./V1_PRODUCTION_PROGRAM/README.md)
+- [Program A — Premium Native UI](./V1_PRODUCTION_PROGRAM/PROGRAM_A_PREMIUM_NATIVE_UI.md)
+- [Program B — Professional Editing](./V1_PRODUCTION_PROGRAM/PROGRAM_B_PROFESSIONAL_EDITING.md)
+- [Program C — Creator Platform](./V1_PRODUCTION_PROGRAM/PROGRAM_C_CREATOR_PLATFORM.md)
+- [Program D — Enterprise](./V1_PRODUCTION_PROGRAM/PROGRAM_D_ENTERPRISE.md)
+- [Program E — Launch Readiness](./V1_PRODUCTION_PROGRAM/PROGRAM_E_LAUNCH_READINESS.md)
+- [Quality gates](./V1_PRODUCTION_PROGRAM/QUALITY_GATES.md) · [Release plan](./V1_PRODUCTION_PROGRAM/RELEASE_PLAN.md)
+
+Run the Forge UI: `npm run dev:studio`.
 
 ## Project Phoenix quick links
 
@@ -43,7 +56,7 @@ Solution and system architecture materials for Arjun Automation Studio.
 - [Remaining risks](./PROJECT_PHOENIX_V1_READINESS/REMAINING_RISKS.md)
 - [Quality reviews](./PROJECT_PHOENIX_V1_READINESS/REVIEWS/)
 
-Project Phoenix is a **release-readiness** program: audit, dedupe, optimize, validate, and score the existing headless stack. Package version `1.0.0-rc.1`, flag `phoenix.v1.readiness`. Label: **Domain Platform V1.0 RC** (product UI V1 not claimed).
+Project Phoenix is a **release-readiness** program: audit, dedupe, optimize, validate, and score the existing headless stack. Package version at Phoenix cut `1.0.0-rc.1`, flag `phoenix.v1.readiness`. Label: **Domain Platform V1.0 RC**. Product UI ships in [V1 Production Program](./V1_PRODUCTION_PROGRAM/) (`1.0.0-rc.2`).
 
 ## Sprint X.4 quick links
 

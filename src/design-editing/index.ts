@@ -242,3 +242,12 @@ export {
   type VerifiableDesignWorkspace,
   type WorkspaceVerification as DesignWorkspaceVerification,
 } from "./workspace-verification/workspace-verification.js";
+
+export {
+  createAdvancedVectorEditing,
+  createDesignTokenService,
+  createResponsiveLayouts,
+  type AdvancedVectorEditing,
+  type DesignTokenService,
+  type ResponsiveLayouts,
+} from "./pro/index.js";

@@ -61,3 +61,5 @@ High-level phase themes appear in `docs/PRODUCT_SCOPE.md`. Detailed roadmap cont
 **Sprint X.4 — Project Olympus (Product Excellence Program)** adds [`src/olympus/`](../src/olympus/) with notes in [`architecture/SPRINT_X4_PROJECT_OLYMPUS/`](../architecture/SPRINT_X4_PROJECT_OLYMPUS/). Scope is unification adapters, UX policies, performance budgets, and runnable consistency/creator-journey audits that wire existing modules into one experience—not new major features, UI frameworks, or competing registries.
 
 **Project Phoenix — Domain Platform V1.0 RC** hardens the existing stack for release readiness (`architecture/PROJECT_PHOENIX_V1_READINESS/`, thin `src/phoenix/` gate). Scope is audit/dedupe/optimize/validate/score across programs 1–25—not new creative engines, payments, or product UI. Package `1.0.0-rc.1`; product UI V1 is not claimed.
+
+**V1 Production Program — Product UI RC (1.0.0-rc.2)** delivers the Forge app (apps/studio), Programs A–E docs under architecture/V1_PRODUCTION_PROGRAM/, and src/v1-production/ readiness. Extends Olympus + Phoenix; preserves Phoenix harness. Run with npm run dev:studio. Payments remain simulated.
