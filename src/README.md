@@ -1,4 +1,4 @@
-# Source — Studio Kernel + Workspace + Project & Asset Foundation
+# Source — Studio Kernel + Workspace + Project & Asset + Media Engine
 
 Application code for Arjun Automation Studio.
 
@@ -6,11 +6,12 @@ Application code for Arjun Automation Studio.
 - **Sprint 11** — *not present* in this repository
 - **Sprint 12** — Workspace Framework (`src/workspace/`)
 - **Sprint 13** — Project & Asset Foundation (`src/project-asset-foundation/`)
+- **Sprint 14** — Media Engine Foundation (`src/media-engine/`)
 
 ## Package
 
 - **Name:** `@arjun-automation-studio/kernel`
-- **Entry:** `src/index.ts` → kernel + workspace + project-asset public APIs
+- **Entry:** `src/index.ts` → kernel + workspace + project-asset + media-engine public APIs
 - **Language:** TypeScript (strict)
 - **Tests:** Vitest (`tests/unit`, `tests/integration`, `tests/architecture`)
 
@@ -70,26 +71,60 @@ Application code for Arjun Automation Studio.
 | Archive System | `project-asset-foundation/archive-system/` | Archive/restore |
 | Asset Health Monitor | `project-asset-foundation/asset-health-monitor/` | Kernel health probes |
 
+## Media Engine Foundation modules (Sprint 14)
+
+| Module | Path | Role |
+|--------|------|------|
+| Media Engine facade | `media-engine/media-engine.ts` | Composition root; boots on kernel (+ optional foundation) |
+| Media Registry | `media-engine/media-registry/` | Media items linked to asset IDs |
+| Media Pipeline Manager | `media-engine/media-pipeline-manager/` | Staged ingest pipeline orchestration |
+| Media Metadata Extraction | `media-engine/media-metadata-extraction/` | Pluggable stub extractor |
+| Thumbnail Generator | `media-engine/thumbnail-generator/` | Logical thumbnail artifact refs |
+| Preview Generator | `media-engine/preview-generator/` | Logical preview artifact refs |
+| Media Validation | `media-engine/media-validation/` | Format/codec/resolution checks |
+| Media Health Monitor | `media-engine/media-health-monitor/` | Kernel health probes |
+| Format Registry | `media-engine/format-registry/` | Known format catalog |
+| Codec Registry | `media-engine/codec-registry/` | Known codec catalog |
+| Resolution Manager | `media-engine/resolution-manager/` | Resolution profiles |
+| Timeline Data Model | `media-engine/timeline-data-model/` | Tracks/clips/markers — **model only, not an editor** |
+| Proxy Media Manager | `media-engine/proxy-media-manager/` | Proxy links / artifact refs |
+| Background Processing Queue | `media-engine/background-processing-queue/` | In-process async jobs |
+| Processing Status Monitor | `media-engine/processing-status-monitor/` | Job/pipeline status events |
+| Media Diagnostics | `media-engine/media-diagnostics/` | Diagnostic reports |
+
 ## Usage
 
 ```ts
 import {
-  createStudioShell,
   createProjectAssetFoundation,
+  createMediaEngine,
 } from "@arjun-automation-studio/kernel";
 
-const shell = createStudioShell();
-const foundation = createProjectAssetFoundation({ shell });
-foundation.boot();
+const foundation = createProjectAssetFoundation();
+const engine = createMediaEngine({ foundation });
+engine.boot();
 
-shell.workspaces.create({ id: "ws-1", name: "WS", kind: "project" });
 foundation.projects.create({ id: "p1", name: "Campaign" });
-foundation.workspaceProjects.link("ws-1", "p1");
+foundation.assets.register({
+  id: "a1",
+  projectId: "p1",
+  name: "Clip",
+  kind: "video",
+});
+engine.media.register({
+  id: "m1",
+  assetId: "a1",
+  kind: "video",
+  formatId: "fmt-mp4",
+  codecId: "codec-h264",
+  descriptor: { uri: "stub://clip.mp4", width: 1920, height: 1080 },
+});
+await engine.pipeline.run("default-ingest", "m1");
 ```
 
 ## Explicitly out of scope
 
-Editor, Timeline, Marketplace, Media processing pipelines, AI features, Rendering, Authentication, Business modules (billing), UI applications, Database, and real product media I/O.
+Video/Audio Editor UI, Rendering UI, Marketplace, Publishing, AI Editing, Effects, Transitions, Authentication, Business modules (billing), React/UI applications, Database, and real ffmpeg/native codec bindings.
 
 ## Commands
 
@@ -106,3 +141,4 @@ See also:
 - [`architecture/SPRINT_10_STUDIO_KERNEL/`](../architecture/SPRINT_10_STUDIO_KERNEL/)
 - [`architecture/SPRINT_12_WORKSPACE_FRAMEWORK/`](../architecture/SPRINT_12_WORKSPACE_FRAMEWORK/)
 - [`architecture/SPRINT_13_PROJECT_ASSET_FOUNDATION/`](../architecture/SPRINT_13_PROJECT_ASSET_FOUNDATION/)
+- [`architecture/SPRINT_14_MEDIA_ENGINE_FOUNDATION/`](../architecture/SPRINT_14_MEDIA_ENGINE_FOUNDATION/)

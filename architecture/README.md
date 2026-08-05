@@ -16,12 +16,19 @@ Solution and system architecture materials for Arjun Automation Studio.
 | Sprint 11 | Not present in repository | — |
 | Sprint 12 — Workspace Framework | Complete (TypeScript workspace framework implementation) | [SPRINT_12_WORKSPACE_FRAMEWORK/](./SPRINT_12_WORKSPACE_FRAMEWORK/) |
 | Sprint 13 — Project & Asset Foundation | Complete (TypeScript project & asset foundation implementation) | [SPRINT_13_PROJECT_ASSET_FOUNDATION/](./SPRINT_13_PROJECT_ASSET_FOUNDATION/) |
+| Sprint 14 — Media Engine Foundation | Complete (TypeScript media engine foundation implementation) | [SPRINT_14_MEDIA_ENGINE_FOUNDATION/](./SPRINT_14_MEDIA_ENGINE_FOUNDATION/) |
+
+## Sprint 14 quick links
+
+- [Overview](./SPRINT_14_MEDIA_ENGINE_FOUNDATION/README.md)
+
+Sprint 14 implements the **Media Engine Foundation** (media registry linked to assets, format/codec/resolution catalogs, validation, metadata/thumbnail/preview/proxy stubs, pipeline orchestration, background queue, status, diagnostics, health, and a timeline **data model only**) as headless TypeScript services. Scope excludes Video/Audio Editor, Rendering UI, Marketplace, Publishing, AI Editing, Effects, Transitions, Authentication, and billing. No real ffmpeg/native codecs.
 
 ## Sprint 13 quick links
 
 - [Overview](./SPRINT_13_PROJECT_ASSET_FOUNDATION/README.md)
 
-Sprint 13 implements the **Project & Asset Foundation** (projects, workspace–project links, folders, assets, metadata, tagging, search, versions, import/export queue stubs, recent/favorites/collections, archive, health) as headless TypeScript services on the Sprint 10 kernel and Sprint 12 workspace framework. Scope excludes Timeline, Editor, Marketplace, Media Processing, AI Editing, Rendering, Authentication, and billing.
+Sprint 13 implements the **Project & Asset Foundation** (projects, workspace–project links, folders, assets, metadata, tagging, search, versions, import/export queue stubs, recent/favorites/collections, archive, health) as headless TypeScript services on the Sprint 10 kernel and Sprint 12 workspace framework. Scope excludes Editor, Marketplace, AI Editing, Rendering, Authentication, and billing. Media Engine Foundation lands separately in Sprint 14.
 
 ## Sprint 12 quick links
 

@@ -96,6 +96,11 @@ export function seedCoreModulePlaceholders(registry: ModuleRegistry): void {
           description:
             "Projects, folders, assets, metadata, tags, search, versions, queues, favorites, collections, archive (Sprint 13)",
         },
+        {
+          id: "media-engine-foundation",
+          description:
+            "Media registry, pipeline, metadata/thumb/preview/proxy stubs, format/codec/resolution catalogs, timeline data model, queue/status/diagnostics/health (Sprint 14)",
+        },
       ],
     },
     {
@@ -121,6 +126,19 @@ export function seedCoreModulePlaceholders(registry: ModuleRegistry): void {
           id: "project-asset-foundation",
           description:
             "In-memory project & asset foundation services (Sprint 13)",
+        },
+      ],
+    },
+    {
+      id: "M6",
+      name: "Production Logistics",
+      role: "Media movement, proxies, processing orchestration adjacency",
+      status: "kernel",
+      capabilities: [
+        {
+          id: "media-engine-foundation",
+          description:
+            "Headless media engine foundation: registry, pipeline, proxies, timeline model (Sprint 14)",
         },
       ],
     },

@@ -2,7 +2,7 @@
   "name": "@arjun-automation-studio/kernel",
   "version": "0.1.0",
   "private": true,
-  "description": "Studio Kernel (Sprint 10) + Workspace Framework (Sprint 12) + Project & Asset Foundation (Sprint 13) for Arjun Automation Studio",
+  "description": "Studio Kernel (Sprint 10) + Workspace Framework (Sprint 12) + Project & Asset Foundation (Sprint 13) + Media Engine Foundation (Sprint 14) for Arjun Automation Studio",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

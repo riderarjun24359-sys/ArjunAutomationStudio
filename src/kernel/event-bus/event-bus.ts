@@ -81,6 +81,76 @@ export type KernelEventMap = {
   "collection.created": { collectionId: string };
   "collection.item.added": { collectionId: string; assetId: string };
   "collection.item.removed": { collectionId: string; assetId: string };
+  /** Media Engine Foundation (Sprint 14) */
+  "media-engine.booted": { version: string };
+  "media-engine.shutdown": { reason?: string };
+  "media.registered": { mediaId: string; assetId: string; kind: string };
+  "media.updated": { mediaId: string };
+  "media.metadata.extracted": { mediaId: string; source: string };
+  "media.thumbnail.generated": {
+    mediaId: string;
+    artifactId: string;
+    uri: string;
+  };
+  "media.preview.generated": {
+    mediaId: string;
+    artifactId: string;
+    uri: string;
+  };
+  "media.proxy.linked": {
+    linkId: string;
+    sourceMediaId: string;
+    proxyMediaId: string;
+  };
+  "media.proxy.generated": {
+    mediaId: string;
+    artifactId: string;
+    uri: string;
+  };
+  "media.job.queued": { jobId: string; kind: string };
+  "media.job.started": { jobId: string; kind: string };
+  "media.job.completed": { jobId: string; kind: string };
+  "media.job.failed": { jobId: string; kind: string; error: string };
+  "media.pipeline.started": {
+    pipelineRunId: string;
+    pipelineId: string;
+    mediaId: string;
+  };
+  "media.pipeline.stage": {
+    pipelineRunId: string;
+    stage: string;
+    mediaId: string;
+  };
+  "media.pipeline.completed": {
+    pipelineRunId: string;
+    pipelineId: string;
+    mediaId: string;
+  };
+  "media.pipeline.failed": {
+    pipelineRunId: string;
+    pipelineId: string;
+    mediaId: string;
+    error: string;
+  };
+  "media.status.updated": {
+    queued: number;
+    running: number;
+    failed: number;
+    stuck: number;
+  };
+  "media.timeline.created": { timelineId: string; projectId?: string };
+  "media.timeline.track.added": { timelineId: string; trackId: string };
+  "media.timeline.clip.added": {
+    timelineId: string;
+    trackId: string;
+    clipId: string;
+    mediaId: string;
+  };
+  "media.timeline.marker.added": {
+    timelineId: string;
+    markerId: string;
+    timeMs: number;
+  };
 };
 
 export type KernelEventType = keyof KernelEventMap;

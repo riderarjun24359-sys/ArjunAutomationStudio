@@ -12,6 +12,7 @@ const ALLOWED_TOP_LEVEL = new Set([
   "kernel",
   "workspace",
   "project-asset-foundation",
+  "media-engine",
 ]);
 
 const FORBIDDEN_PATH_FRAGMENTS = [
@@ -23,7 +24,6 @@ const FORBIDDEN_PATH_FRAGMENTS = [
   "authentication",
   "auth/",
   "media-processing",
-  "media-engine",
   "transcod",
   "ffmpeg",
   "ai/",
@@ -84,7 +84,7 @@ function walk(dir: string): string[] {
 }
 
 describe("Architecture verification — project & asset foundation", () => {
-  it("allows kernel + workspace + project-asset-foundation under src/", () => {
+  it("allows kernel + workspace + project-asset + media-engine under src/", () => {
     const top = readdirSync(SRC);
     for (const name of top) {
       expect(ALLOWED_TOP_LEVEL.has(name), `Unexpected src entry: ${name}`).toBe(
@@ -150,12 +150,11 @@ describe("Architecture verification — project & asset foundation", () => {
     }
   });
 
-  it("does not introduce timeline/editor/marketplace/media/ai/rendering domains under src/", () => {
+  it("does not introduce editor/marketplace/media-processing/AI/rendering product domains under src/", () => {
     const files = walk(SRC).filter((f) => f.endsWith(".ts"));
     for (const file of files) {
       const rel = relative(ROOT, file).replace(/\\/g, "/").toLowerCase();
       for (const fragment of [
-        "/timeline/",
         "/editor/",
         "/marketplace/",
         "/media-processing/",
@@ -165,6 +164,10 @@ describe("Architecture verification — project & asset foundation", () => {
         expect(rel.includes(fragment), `Forbidden domain path: ${rel}`).toBe(
           false,
         );
+      }
+      // Timeline product editor is forbidden; timeline-data-model under media-engine is allowed
+      if (rel.includes("/timeline/") && !rel.includes("/media-engine/")) {
+        expect.fail(`Forbidden timeline product path: ${rel}`);
       }
     }
   });
