@@ -19,6 +19,7 @@ const ALLOWED_TOP_LEVEL = new Set([
   "video-editing",
   "audio-editing",
   "design-editing",
+  "unified-creative-project",
 ]);
 
 /** Forbidden product domains for Sprint 18/19 — professional editing only */

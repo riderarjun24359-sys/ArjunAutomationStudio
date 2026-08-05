@@ -6,7 +6,8 @@
  * + End-to-End Creator Workflow (Sprint 17)
  * + Video Editing Workspace V1 (Sprint 18) / V2 / Release 0.1
  * + Professional Audio Workspace (Release 0.2)
- * + Professional Design Workspace (Release 0.3).
+ * + Professional Design Workspace (Release 0.3)
+ * + Unified Creative Project (Release 0.4).
  * Sprint 11 is not present in this repository.
  * Sprint 16 full foundation was absent; minimal scaffolding was added for Sprint 17.
  */
@@ -20,3 +21,4 @@ export * from "./creator-e2e-workflow/index.js";
 export * from "./video-editing/index.js";
 export * from "./audio-editing/index.js";
 export * from "./design-editing/index.js";
+export * from "./unified-creative-project/index.js";

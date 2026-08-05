@@ -1,5 +1,19 @@
 # Release Notes — Arjun Automation Studio
 
+## Unified Creative Project 0.4.0
+
+See the full notes at [`architecture/RELEASE_0.4_UNIFIED_CREATIVE_PROJECT/RELEASE_NOTES.md`](./architecture/RELEASE_0.4_UNIFIED_CREATIVE_PROJECT/RELEASE_NOTES.md).
+
+### Highlights
+
+- One project hosts Video, Audio, and Design workspaces with shared context
+- Shared assets (browser, links, dependencies, usage) + project dashboard/health
+- Global tasks, review/approval, unified export packages, completion analytics
+
+### Known beta limits
+
+Headless orchestration; logical export jobs; no realtime multi-user co-editing.
+
 ## Professional Design Workspace 0.3.0
 
 See the full notes at [`architecture/RELEASE_0.3_PROFESSIONAL_DESIGN_WORKSPACE/RELEASE_NOTES.md`](./architecture/RELEASE_0.3_PROFESSIONAL_DESIGN_WORKSPACE/RELEASE_NOTES.md).

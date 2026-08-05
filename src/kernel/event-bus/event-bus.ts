@@ -894,6 +894,36 @@ export type KernelEventMap = {
     assetCount: number;
     mediaCount: number;
   };
+  /** Unified Creative Project (Release 0.4) */
+  "unified.project.booted": { version: string };
+  "unified.project.shutdown": { reason?: string };
+  "unified.project.opened": { projectId: string; actorId: string };
+  "unified.milestone.created": { projectId: string; milestoneId: string };
+  "unified.milestone.status": { milestoneId: string; status: string };
+  "unified.deliverable.created": { projectId: string; deliverableId: string };
+  "unified.deliverable.status": { deliverableId: string; status: string };
+  "unified.timeline.event": { projectId: string; eventId: string };
+  "unified.calendar.event": { projectId: string; eventId: string };
+  "unified.shared-ref.published": {
+    projectId: string;
+    refId: string;
+    assetId: string;
+  };
+  "unified.asset.linked": {
+    projectId: string;
+    linkId: string;
+    assetId: string;
+  };
+  "unified.asset.dependency": { projectId: string; dependencyId: string };
+  "unified.asset.used": {
+    projectId: string;
+    assetId: string;
+    workspaceKind: string;
+  };
+  "unified.navigation.goto": { projectId: string; workspaceKind: string };
+  "unified.package.created": { projectId: string; packageId: string };
+  "unified.export.queued": { projectId: string; jobId: string };
+  "unified.export.completed": { projectId: string; jobId: string };
 };
 
 export type KernelEventType = keyof KernelEventMap;

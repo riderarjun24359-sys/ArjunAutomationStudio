@@ -24,6 +24,15 @@ Solution and system architecture materials for Arjun Automation Studio.
 | Sprint 19 — Professional Video Editing Workspace V2 | Complete (extends Sprint 18 video-editing package) | [SPRINT_19_VIDEO_EDITING_WORKSPACE_V2/](./SPRINT_19_VIDEO_EDITING_WORKSPACE_V2/) |
 | Release 0.1 — Professional Video Workspace Beta | Complete (hardens Sprint 18/19 video-editing package) | [RELEASE_0.1_PROFESSIONAL_VIDEO_WORKSPACE_BETA/](./RELEASE_0.1_PROFESSIONAL_VIDEO_WORKSPACE_BETA/) |
 | Release 0.2 — Professional Audio Workspace | Complete (new `src/audio-editing/` workspace) | [RELEASE_0.2_PROFESSIONAL_AUDIO_WORKSPACE/](./RELEASE_0.2_PROFESSIONAL_AUDIO_WORKSPACE/) |
+| Release 0.3 — Professional Design Workspace | Complete (new `src/design-editing/` workspace) | [RELEASE_0.3_PROFESSIONAL_DESIGN_WORKSPACE/](./RELEASE_0.3_PROFESSIONAL_DESIGN_WORKSPACE/) |
+| Release 0.4 — Unified Creative Project | Complete (new `src/unified-creative-project/`) | [RELEASE_0.4_UNIFIED_CREATIVE_PROJECT/](./RELEASE_0.4_UNIFIED_CREATIVE_PROJECT/) |
+
+## Release 0.4 quick links
+
+- [Overview](./RELEASE_0.4_UNIFIED_CREATIVE_PROJECT/README.md)
+- [Release notes](./RELEASE_0.4_UNIFIED_CREATIVE_PROJECT/RELEASE_NOTES.md)
+
+Release 0.4 adds the **Unified Creative Project** (`createUnifiedCreativeProject`) so Video, Audio, and Design workspaces operate inside one project with shared assets, workflow, export, and insights. Version `0.4.0`, flag `unified-creative-project.release.0.4`.
 
 ## Release 0.2 quick links
 
