@@ -9,7 +9,9 @@ export type WorkspaceKind =
   | "project"
   | "creator-channel"
   | "external-pocket"
-  | "automation-portfolio";
+  | "automation-portfolio"
+  /** Sprint 18 — Video Editing Workspace V1 */
+  | "video-editing";
 
 export type WorkspaceLifecycle = "active" | "paused" | "archived" | "offboarded";
 

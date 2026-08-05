@@ -20,6 +20,13 @@ Solution and system architecture materials for Arjun Automation Studio.
 | Sprint 15 — Collaboration & Review Foundation | Complete (TypeScript collaboration & review foundation implementation) | [SPRINT_15_COLLABORATION_REVIEW_FOUNDATION/](./SPRINT_15_COLLABORATION_REVIEW_FOUNDATION/) |
 | Sprint 16 — Creator Workflow Foundation | Absent as a full sprint; minimal scaffolding added for Sprint 17 (`src/creator-workflow/`) | — |
 | Sprint 17 — First End-to-End Creator Workflow | Complete (TypeScript e2e creator delivery orchestration) | [SPRINT_17_E2E_CREATOR_WORKFLOW/](./SPRINT_17_E2E_CREATOR_WORKFLOW/) |
+| Sprint 18 — Video Editing Workspace V1 | Complete (TypeScript headless video editing workspace) | [SPRINT_18_VIDEO_EDITING_WORKSPACE_V1/](./SPRINT_18_VIDEO_EDITING_WORKSPACE_V1/) |
+
+## Sprint 18 quick links
+
+- [Overview](./SPRINT_18_VIDEO_EDITING_WORKSPACE_V1/README.md)
+
+Sprint 18 implements the **Video Editing Workspace V1** (timeline session, tracks/clips, playhead, zoom, trim/split/ripple, preview/inspector/media bin, undo/redo, autosave, verification) as a headless editing engine wired to the Sprint 12 workspace shell. It **extends** the Sprint 14 timeline data model. Scope excludes Advanced VFX, Motion Graphics, AI Editing, Marketplace, Publishing, Cloud Rendering, multi-user edit sync, and Advanced Color Grading.
 
 ## Sprint 17 quick links
 

@@ -1,4 +1,4 @@
-# Source — Studio Kernel + Workspace + Project & Asset + Media Engine + Collaboration + Creator E2E Workflow
+# Source — Studio Kernel + Workspace + Project & Asset + Media Engine + Collaboration + Creator E2E + Video Editing V1
 
 Application code for Arjun Automation Studio.
 
@@ -10,13 +10,14 @@ Application code for Arjun Automation Studio.
 - **Sprint 15** — Collaboration & Review Foundation (`src/collaboration/`)
 - **Sprint 16** — *absent* as a full foundation; minimal scaffolding (`src/creator-workflow/`) added for Sprint 17
 - **Sprint 17** — End-to-End Creator Workflow (`src/creator-e2e-workflow/`)
+- **Sprint 18** — Video Editing Workspace V1 (`src/video-editing/`)
 
 ## Package
 
 - **Name:** `@arjun-automation-studio/kernel`
-- **Entry:** `src/index.ts` → kernel + workspace + project-asset + media-engine + collaboration + creator-workflow + creator-e2e-workflow public APIs
+- **Entry:** `src/index.ts` → kernel + workspace + project-asset + media-engine + collaboration + creator-workflow + creator-e2e-workflow + video-editing public APIs
 - **Language:** TypeScript (strict)
-- **Tests:** Vitest (`tests/unit`, `tests/integration`, `tests/architecture`, `tests/workflow`, `tests/e2e`)
+- **Tests:** Vitest (`tests/unit`, `tests/integration`, `tests/architecture`, `tests/workflow`, `tests/workspace`, `tests/e2e`)
 
 ## Kernel modules (Sprint 10)
 
@@ -89,7 +90,7 @@ Application code for Arjun Automation Studio.
 | Format Registry | `media-engine/format-registry/` | Known format catalog |
 | Codec Registry | `media-engine/codec-registry/` | Known codec catalog |
 | Resolution Manager | `media-engine/resolution-manager/` | Resolution profiles |
-| Timeline Data Model | `media-engine/timeline-data-model/` | Tracks/clips/markers — **model only, not an editor** |
+| Timeline Data Model | `media-engine/timeline-data-model/` | Tracks/clips/markers — **extended in Sprint 18 for edit ops; still not a UI editor** |
 | Proxy Media Manager | `media-engine/proxy-media-manager/` | Proxy links / artifact refs |
 | Background Processing Queue | `media-engine/background-processing-queue/` | In-process async jobs |
 | Processing Status Monitor | `media-engine/processing-status-monitor/` | Job/pipeline status events |
@@ -137,40 +138,47 @@ Application code for Arjun Automation Studio.
 | Deliverable Package | `creator-e2e-workflow/deliverable-package/` | Logical package manifest |
 | Health Monitor | `creator-e2e-workflow/workflow-health-monitor/` | Kernel health probes |
 
-### Reuse map
+## Video Editing Workspace V1 (Sprint 18)
 
-See [`architecture/SPRINT_17_E2E_CREATOR_WORKFLOW/README.md`](../architecture/SPRINT_17_E2E_CREATOR_WORKFLOW/README.md).
+| Module | Path | Role |
+|--------|------|------|
+| Editing facade | `video-editing/video-editing-workspace.ts` | Composition root; boots shell + foundations |
+| Timeline Workspace | `video-editing/timeline-workspace/` | Session over Media Engine timeline document |
+| Track Manager | `video-editing/track-manager/` | Add/remove/reorder; lock/mute/solo |
+| Clip Manager | `video-editing/clip-manager/` | Place/move/select clips |
+| Playhead | `video-editing/playhead/` | Logical clock seek/play/pause |
+| Zoom & Navigation | `video-editing/zoom-navigation/` | Zoom + scroll window |
+| Trim Tool | `video-editing/trim-tool/` | Edit in/out |
+| Split Tool | `video-editing/split-tool/` | Split at playhead |
+| Ripple Delete | `video-editing/ripple-delete/` | Delete + close gaps |
+| Preview Panel | `video-editing/preview-panel/` | Stub preview controller |
+| Inspector Panel | `video-editing/inspector-panel/` | Selection properties |
+| Media Bin | `video-editing/media-bin/` | Project media listing |
+| Undo / Redo | `video-editing/undo-redo/` | Edit command stack |
+| Autosave | `video-editing/autosave/` | Dirty/periodic timeline save |
+| Workspace Verification | `video-editing/workspace-verification/` | Boot + invariant checks |
 
-## Usage
+### Usage
 
 ```ts
-import { createCreatorE2EWorkflow } from "@arjun-automation-studio/kernel";
+import { createVideoEditingWorkspace } from "@arjun-automation-studio/kernel";
 
-const wf = createCreatorE2EWorkflow();
-wf.boot();
-
-const { snapshot } = wf.runner.runAll({
+const ve = createVideoEditingWorkspace();
+ve.boot();
+ve.foundation.projects.create({ id: "p1", name: "Cut" });
+ve.openSession({
+  sessionId: "s1",
+  workspaceId: "ve-1",
   projectId: "p1",
-  projectName: "Episode 01",
-  workspaceId: "ws-1",
-  media: [
-    {
-      assetId: "a1",
-      mediaId: "m1",
-      name: "Hero",
-      kind: "video",
-      formatId: "fmt-mp4",
-      uri: "mem://hero.mp4",
-    },
-  ],
-  review: { openedBy: "alice", reviewerId: "bob", autoApprove: true },
+  timelineId: "tl1",
 });
-// snapshot.status === "completed" after steps 1→10
 ```
 
-## Explicitly out of scope
+See [`architecture/SPRINT_18_VIDEO_EDITING_WORKSPACE_V1/README.md`](../architecture/SPRINT_18_VIDEO_EDITING_WORKSPACE_V1/README.md).
 
-Timeline Editing, Video Effects, Rendering Engine, Marketplace, Publishing, AI Editing, Authentication product, Business modules (billing), React/UI applications, Database, real websocket infra, and real ffmpeg/native codec bindings.
+## Explicitly out of scope (current package)
+
+Advanced VFX, Motion Graphics, AI Editing, Marketplace, Publishing, Cloud Rendering, multi-user edit sync, Advanced Color Grading, Authentication product, Business modules (billing), React/UI applications, Database, real websocket infra, and real ffmpeg/native codec bindings.
 
 ## Commands
 
@@ -192,3 +200,4 @@ See also:
 - [`architecture/SPRINT_14_MEDIA_ENGINE_FOUNDATION/`](../architecture/SPRINT_14_MEDIA_ENGINE_FOUNDATION/)
 - [`architecture/SPRINT_15_COLLABORATION_REVIEW_FOUNDATION/`](../architecture/SPRINT_15_COLLABORATION_REVIEW_FOUNDATION/)
 - [`architecture/SPRINT_17_E2E_CREATOR_WORKFLOW/`](../architecture/SPRINT_17_E2E_CREATOR_WORKFLOW/)
+- [`architecture/SPRINT_18_VIDEO_EDITING_WORKSPACE_V1/`](../architecture/SPRINT_18_VIDEO_EDITING_WORKSPACE_V1/)

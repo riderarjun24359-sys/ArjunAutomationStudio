@@ -139,18 +139,112 @@ export type KernelEventMap = {
     stuck: number;
   };
   "media.timeline.created": { timelineId: string; projectId?: string };
+  "media.timeline.updated": { timelineId: string };
   "media.timeline.track.added": { timelineId: string; trackId: string };
+  "media.timeline.track.updated": { timelineId: string; trackId: string };
+  "media.timeline.track.removed": { timelineId: string; trackId: string };
+  "media.timeline.tracks.reordered": {
+    timelineId: string;
+    trackIds: readonly string[];
+  };
   "media.timeline.clip.added": {
     timelineId: string;
     trackId: string;
     clipId: string;
     mediaId: string;
   };
+  "media.timeline.clip.updated": {
+    timelineId: string;
+    trackId: string;
+    clipId: string;
+  };
+  "media.timeline.clip.removed": {
+    timelineId: string;
+    trackId: string;
+    clipId: string;
+  };
   "media.timeline.marker.added": {
     timelineId: string;
     markerId: string;
     timeMs: number;
   };
+  "media.timeline.snapshot.imported": { timelineId: string };
+  /** Video Editing Workspace V1 (Sprint 18) */
+  "video-editing.booted": { version: string };
+  "video-editing.shutdown": { reason?: string };
+  "video-editing.session.opened": {
+    sessionId: string;
+    workspaceId: string;
+    timelineId: string;
+    projectId: string;
+  };
+  "video-editing.session.closed": { sessionId: string };
+  "video-editing.playhead.changed": {
+    sessionId: string;
+    timeMs: number;
+    playing: boolean;
+  };
+  "video-editing.selection.changed": {
+    sessionId: string;
+    clipIds: readonly string[];
+    trackIds: readonly string[];
+  };
+  "video-editing.zoom.changed": {
+    sessionId: string;
+    pixelsPerSecond: number;
+    viewStartMs: number;
+    viewEndMs: number;
+  };
+  "video-editing.clip.placed": {
+    sessionId: string;
+    clipId: string;
+    trackId: string;
+    mediaId: string;
+  };
+  "video-editing.clip.moved": {
+    sessionId: string;
+    clipId: string;
+    trackId: string;
+    startMs: number;
+  };
+  "video-editing.clip.trimmed": {
+    sessionId: string;
+    clipId: string;
+    inPointMs: number;
+    outPointMs: number;
+  };
+  "video-editing.clip.split": {
+    sessionId: string;
+    sourceClipId: string;
+    leftClipId: string;
+    rightClipId: string;
+    atMs: number;
+  };
+  "video-editing.ripple-deleted": {
+    sessionId: string;
+    clipIds: readonly string[];
+  };
+  "video-editing.track.flags-changed": {
+    sessionId: string;
+    trackId: string;
+    locked: boolean;
+    muted: boolean;
+    solo: boolean;
+  };
+  "video-editing.undo": { sessionId: string; commandId: string; label: string };
+  "video-editing.redo": { sessionId: string; commandId: string; label: string };
+  "video-editing.autosaved": {
+    sessionId: string;
+    timelineId: string;
+    revision: number;
+  };
+  "video-editing.preview.updated": {
+    sessionId: string;
+    timeMs: number;
+    frameIndex: number;
+    sourceClipId?: string;
+  };
+  "video-editing.dirty.changed": { sessionId: string; dirty: boolean };
   /** Collaboration & Review Foundation (Sprint 15) */
   "collaboration.booted": { version: string };
   "collaboration.shutdown": { reason?: string };

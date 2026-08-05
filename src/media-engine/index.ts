@@ -118,6 +118,10 @@ export {
   type CreateTrackInput,
   type TimelineDataModel,
   type TimelineDataModelDeps,
+  type TimelineDocumentSnapshot,
+  type UpdateClipInput,
+  type UpdateTimelineInput,
+  type UpdateTrackInput,
 } from "./timeline-data-model/timeline-data-model.js";
 
 export {

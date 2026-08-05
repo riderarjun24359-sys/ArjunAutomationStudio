@@ -111,6 +111,11 @@ export function seedCoreModulePlaceholders(registry: ModuleRegistry): void {
           description:
             "End-to-end creator delivery workflow orchestration: project → import → validate → organize → work queue → tasks → review readiness → deliverable package → export → archive (Sprint 17)",
         },
+        {
+          id: "video-editing-workspace",
+          description:
+            "Video Editing Workspace V1: timeline session, tracks/clips, trim/split/ripple, preview/inspector, undo/autosave (Sprint 18)",
+        },
       ],
     },
     {
