@@ -1,4 +1,4 @@
-# Source — Studio Kernel + Workspace + Project & Asset + Media Engine
+# Source — Studio Kernel + Workspace + Project & Asset + Media Engine + Collaboration
 
 Application code for Arjun Automation Studio.
 
@@ -7,11 +7,12 @@ Application code for Arjun Automation Studio.
 - **Sprint 12** — Workspace Framework (`src/workspace/`)
 - **Sprint 13** — Project & Asset Foundation (`src/project-asset-foundation/`)
 - **Sprint 14** — Media Engine Foundation (`src/media-engine/`)
+- **Sprint 15** — Collaboration & Review Foundation (`src/collaboration/`)
 
 ## Package
 
 - **Name:** `@arjun-automation-studio/kernel`
-- **Entry:** `src/index.ts` → kernel + workspace + project-asset + media-engine public APIs
+- **Entry:** `src/index.ts` → kernel + workspace + project-asset + media-engine + collaboration public APIs
 - **Language:** TypeScript (strict)
 - **Tests:** Vitest (`tests/unit`, `tests/integration`, `tests/architecture`)
 
@@ -92,39 +93,55 @@ Application code for Arjun Automation Studio.
 | Processing Status Monitor | `media-engine/processing-status-monitor/` | Job/pipeline status events |
 | Media Diagnostics | `media-engine/media-diagnostics/` | Diagnostic reports |
 
+## Collaboration & Review Foundation modules (Sprint 15)
+
+| Module | Path | Role |
+|--------|------|------|
+| Collaboration facade | `collaboration/collaboration-foundation.ts` | Composition root; boots on kernel (+ optional shell) |
+| Collaboration Registry | `collaboration/collaboration-registry/` | Workspace/project-scoped contexts |
+| Team Workspace Manager | `collaboration/team-workspace-manager/` | Membership (actorId + role) |
+| Role & Permission Layer | `collaboration/role-permission-layer/` | Role defs + permission checks |
+| Comment System | `collaboration/comment-system/` | Threaded comments on target refs |
+| Annotation Engine | `collaboration/annotation-engine/` | Structured annotations (data only) |
+| Review Sessions | `collaboration/review-sessions/` | Open/close review sessions |
+| Approval Workflow | `collaboration/approval-workflow/` | Submit/approve/reject/request-changes |
+| Task Assignment | `collaboration/task-assignment/` | Create/assign/complete tasks |
+| Activity Timeline | `collaboration/activity-timeline/` | Append-only activity feed |
+| Presence Service | `collaboration/presence-service/` | In-process presence + heartbeats |
+| Notification Routing | `collaboration/notification-routing/` | Event → notification intents |
+| Mention System | `collaboration/mention-system/` | Parse/store @mentions |
+| Review History | `collaboration/review-history/` | Review decision history |
+| Audit Trail | `collaboration/audit-trail/` | Permission-sensitive audit log |
+| Collaboration Health | `collaboration/collaboration-health-monitor/` | Kernel health probes |
+
 ## Usage
 
 ```ts
 import {
-  createProjectAssetFoundation,
-  createMediaEngine,
+  createStudioShell,
+  createCollaborationFoundation,
 } from "@arjun-automation-studio/kernel";
 
-const foundation = createProjectAssetFoundation();
-const engine = createMediaEngine({ foundation });
-engine.boot();
+const shell = createStudioShell();
+const collab = createCollaborationFoundation({ shell });
+collab.boot();
 
-foundation.projects.create({ id: "p1", name: "Campaign" });
-foundation.assets.register({
-  id: "a1",
-  projectId: "p1",
-  name: "Clip",
-  kind: "video",
+shell.workspaces.create({ id: "ws-1", name: "Studio", kind: "project" });
+collab.team.addMember({ workspaceId: "ws-1", actorId: "alice", role: "builder" });
+collab.team.addMember({ workspaceId: "ws-1", actorId: "bob", role: "reviewer" });
+
+const session = collab.reviewSessions.open({
+  title: "Cut review",
+  workspaceId: "ws-1",
+  openedBy: "alice",
+  targets: [{ kind: "version", id: "v1" }],
+  participants: ["bob"],
 });
-engine.media.register({
-  id: "m1",
-  assetId: "a1",
-  kind: "video",
-  formatId: "fmt-mp4",
-  codecId: "codec-h264",
-  descriptor: { uri: "stub://clip.mp4", width: 1920, height: 1080 },
-});
-await engine.pipeline.run("default-ingest", "m1");
 ```
 
 ## Explicitly out of scope
 
-Video/Audio Editor UI, Rendering UI, Marketplace, Publishing, AI Editing, Effects, Transitions, Authentication, Business modules (billing), React/UI applications, Database, and real ffmpeg/native codec bindings.
+Video/Audio Editor UI, Rendering UI, Marketplace, Publishing, AI Editing, Effects, Transitions, Authentication product, Business modules (billing), React/UI applications, Database, real websocket infra, and real ffmpeg/native codec bindings.
 
 ## Commands
 
@@ -142,3 +159,4 @@ See also:
 - [`architecture/SPRINT_12_WORKSPACE_FRAMEWORK/`](../architecture/SPRINT_12_WORKSPACE_FRAMEWORK/)
 - [`architecture/SPRINT_13_PROJECT_ASSET_FOUNDATION/`](../architecture/SPRINT_13_PROJECT_ASSET_FOUNDATION/)
 - [`architecture/SPRINT_14_MEDIA_ENGINE_FOUNDATION/`](../architecture/SPRINT_14_MEDIA_ENGINE_FOUNDATION/)
+- [`architecture/SPRINT_15_COLLABORATION_REVIEW_FOUNDATION/`](../architecture/SPRINT_15_COLLABORATION_REVIEW_FOUNDATION/)

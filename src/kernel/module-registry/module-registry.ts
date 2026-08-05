@@ -101,6 +101,11 @@ export function seedCoreModulePlaceholders(registry: ModuleRegistry): void {
           description:
             "Media registry, pipeline, metadata/thumb/preview/proxy stubs, format/codec/resolution catalogs, timeline data model, queue/status/diagnostics/health (Sprint 14)",
         },
+        {
+          id: "collaboration-review-foundation",
+          description:
+            "Team membership, roles/permissions, comments, annotations, review sessions, approvals, tasks, presence, notifications, mentions, history, audit, health (Sprint 15)",
+        },
       ],
     },
     {
@@ -113,6 +118,19 @@ export function seedCoreModulePlaceholders(registry: ModuleRegistry): void {
           id: "version-history-hooks",
           description:
             "Asset revision chain hooks (Sprint 13 Version History foundation)",
+        },
+      ],
+    },
+    {
+      id: "M3",
+      name: "Decision System",
+      role: "Owned review cycles, approval routing, decision rights",
+      status: "kernel",
+      capabilities: [
+        {
+          id: "collaboration-review-foundation",
+          description:
+            "Review sessions, approval workflow, comments/annotations, review history (Sprint 15)",
         },
       ],
     },
@@ -139,6 +157,19 @@ export function seedCoreModulePlaceholders(registry: ModuleRegistry): void {
           id: "media-engine-foundation",
           description:
             "Headless media engine foundation: registry, pipeline, proxies, timeline model (Sprint 14)",
+        },
+      ],
+    },
+    {
+      id: "M8",
+      name: "Collaboration Boundary",
+      role: "Team membership, roles, presence, external collaboration boundary hooks",
+      status: "kernel",
+      capabilities: [
+        {
+          id: "collaboration-review-foundation",
+          description:
+            "Team workspace membership, role/permission layer, presence, audit trail (Sprint 15)",
         },
       ],
     },

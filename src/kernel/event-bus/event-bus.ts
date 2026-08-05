@@ -151,6 +151,112 @@ export type KernelEventMap = {
     markerId: string;
     timeMs: number;
   };
+  /** Collaboration & Review Foundation (Sprint 15) */
+  "collaboration.booted": { version: string };
+  "collaboration.shutdown": { reason?: string };
+  "collaboration.context.registered": {
+    contextId: string;
+    workspaceId?: string;
+    projectId?: string;
+  };
+  "collaboration.member.added": {
+    workspaceId: string;
+    actorId: string;
+    role: string;
+  };
+  "collaboration.member.removed": {
+    workspaceId: string;
+    actorId: string;
+  };
+  "collaboration.member.role-changed": {
+    workspaceId: string;
+    actorId: string;
+    role: string;
+  };
+  "collaboration.comment.created": {
+    commentId: string;
+    authorId: string;
+    targetKind: string;
+    targetId: string;
+    parentId?: string;
+  };
+  "collaboration.comment.resolved": { commentId: string };
+  "collaboration.annotation.created": {
+    annotationId: string;
+    authorId: string;
+    targetKind: string;
+    targetId: string;
+    kind: string;
+  };
+  "collaboration.review-session.opened": {
+    sessionId: string;
+    workspaceId: string;
+    openedBy: string;
+    targetCount: number;
+  };
+  "collaboration.review-session.closed": {
+    sessionId: string;
+    closedBy?: string;
+  };
+  "collaboration.approval.created": {
+    approvalId: string;
+    sessionId: string;
+    createdBy: string;
+  };
+  "collaboration.approval.transitioned": {
+    approvalId: string;
+    sessionId: string;
+    from: string;
+    to: string;
+    actorId?: string;
+  };
+  "collaboration.task.created": {
+    taskId: string;
+    workspaceId: string;
+    createdBy: string;
+    assigneeId?: string;
+  };
+  "collaboration.task.assigned": {
+    taskId: string;
+    assigneeId: string;
+    assignedBy: string;
+  };
+  "collaboration.task.completed": {
+    taskId: string;
+    completedBy: string;
+  };
+  "collaboration.activity.appended": {
+    activityId: string;
+    type: string;
+  };
+  "collaboration.presence.updated": {
+    contextId: string;
+    actorId: string;
+    status: string;
+  };
+  "collaboration.notification.routed": {
+    intentId: string;
+    source: string;
+    workspaceId?: string;
+  };
+  "collaboration.mention.created": {
+    mentionId: string;
+    mentionedActorId: string;
+    sourceType: string;
+    sourceId: string;
+    mentionedBy: string;
+  };
+  "collaboration.review-history.recorded": {
+    historyId: string;
+    sessionId: string;
+    decision: string;
+  };
+  "collaboration.audit.recorded": {
+    auditId: string;
+    action: string;
+    actorId: string;
+    outcome: string;
+  };
 };
 
 export type KernelEventType = keyof KernelEventMap;

@@ -17,6 +17,13 @@ Solution and system architecture materials for Arjun Automation Studio.
 | Sprint 12 — Workspace Framework | Complete (TypeScript workspace framework implementation) | [SPRINT_12_WORKSPACE_FRAMEWORK/](./SPRINT_12_WORKSPACE_FRAMEWORK/) |
 | Sprint 13 — Project & Asset Foundation | Complete (TypeScript project & asset foundation implementation) | [SPRINT_13_PROJECT_ASSET_FOUNDATION/](./SPRINT_13_PROJECT_ASSET_FOUNDATION/) |
 | Sprint 14 — Media Engine Foundation | Complete (TypeScript media engine foundation implementation) | [SPRINT_14_MEDIA_ENGINE_FOUNDATION/](./SPRINT_14_MEDIA_ENGINE_FOUNDATION/) |
+| Sprint 15 — Collaboration & Review Foundation | Complete (TypeScript collaboration & review foundation implementation) | [SPRINT_15_COLLABORATION_REVIEW_FOUNDATION/](./SPRINT_15_COLLABORATION_REVIEW_FOUNDATION/) |
+
+## Sprint 15 quick links
+
+- [Overview](./SPRINT_15_COLLABORATION_REVIEW_FOUNDATION/README.md)
+
+Sprint 15 implements the **Collaboration & Review Foundation** (collaboration contexts, team membership, roles/permissions, comments, annotations, review sessions, approvals, tasks, activity, presence, notification routing, mentions, review history, audit, health) as headless TypeScript services. Scope excludes Editor, Rendering, Marketplace, Publishing, AI Editing, Effects, Authentication product, and billing. No real websocket infra.
 
 ## Sprint 14 quick links
 

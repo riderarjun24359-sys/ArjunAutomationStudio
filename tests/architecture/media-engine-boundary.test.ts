@@ -13,6 +13,7 @@ const ALLOWED_TOP_LEVEL = new Set([
   "workspace",
   "project-asset-foundation",
   "media-engine",
+  "collaboration",
 ]);
 
 const FORBIDDEN_PATH_FRAGMENTS = [
