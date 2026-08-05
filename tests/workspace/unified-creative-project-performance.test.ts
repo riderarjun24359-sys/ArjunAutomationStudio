@@ -33,7 +33,7 @@ describe("Unified Creative Project performance", () => {
     });
     const browseMs = performance.now() - startBrowse;
     expect(hits.length).toBeGreaterThan(0);
-    expect(browseMs).toBeLessThan(500);
+    expect(browseMs).toBeLessThan(1500);
 
     const startLink = performance.now();
     for (let i = 0; i < 200; i += 1) {

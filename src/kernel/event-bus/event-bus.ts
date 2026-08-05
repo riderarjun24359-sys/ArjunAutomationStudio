@@ -1018,6 +1018,78 @@ export type KernelEventMap = {
     suggestionId: string;
     sourceModule: string;
   };
+  /** Creator Experience Excellence (Sprint X.3) */
+  "creator-experience.booted": {
+    version: string;
+    moduleCount: number;
+    silLinked: boolean;
+  };
+  "creator-experience.shutdown": { reason?: string };
+  "creator-experience.tip.proposed": {
+    tipId: string;
+    domain: string;
+    sourceModule: string;
+  };
+  "creator-experience.tip.dismissed": {
+    tipId: string;
+    sourceModule: string;
+  };
+  "creator-experience.preset.applied": { presetId: string };
+  "creator-experience.preference.changed": { key: string; value: unknown };
+  "creator-experience.preference.profile": { profileId: string };
+  "creator-experience.keyboard.applied": { profileId: string };
+  "creator-experience.a11y.applied": { profileId: string };
+  "creator-experience.folders.applied": {
+    blueprintId: string;
+    projectId: string;
+  };
+  "creator-experience.checklist.created": {
+    checklistId: string;
+    projectId: string;
+  };
+  "creator-experience.checklist.toggled": {
+    checklistId: string;
+    itemId: string;
+  };
+  "creator-experience.project.setup": { projectId: string; folders: number };
+  "creator-experience.wizard.started": { projectId: string };
+  "creator-experience.wizard.step": { step: string };
+  "creator-experience.wizard.completed": { projectId: string };
+  "creator-experience.assets.organized": { count: number };
+  "creator-experience.dashboard.updated": { count: number };
+  "creator-experience.error.recover": { errorCode: string };
+  "creator-experience.success": { id: string; title: string };
+  "creator-experience.tour.started": { tourId: string };
+  "creator-experience.tour.completed": Record<string, never>;
+  "creator-experience.tour.step": { index: number };
+  "creator-experience.tour.skipped": Record<string, never>;
+  "creator-experience.sample.opened": { sampleId: string };
+  "creator-experience.first-run.started": Record<string, never>;
+  "creator-experience.first-run.advanced": { stepIndex: number };
+  "creator-experience.first-run.skipped": Record<string, never>;
+  "creator-experience.first-run.completed": Record<string, never>;
+  "creator-experience.tutorial.started": { lessonId: string };
+  "creator-experience.tutorial.completed": { lessonId: string };
+  "creator-experience.beginner.enabled": Record<string, never>;
+  "creator-experience.beginner.disabled": Record<string, never>;
+  "creator-experience.assistant.advised": { context: string };
+  "creator-experience.assistant.sil-ingested": { count: number };
+  "creator-experience.favorite.removed": { id: string };
+  "creator-experience.favorite.added": { id: string };
+  "creator-experience.help.opened": { id: string };
+  "creator-experience.command.invoked": { commandId: string };
+  "creator-experience.learning.enrolled": { pathId: string };
+  "creator-experience.learning.lesson-done": {
+    lessonId: string;
+    enrolled?: string;
+  };
+  "creator-experience.template.applied": { templateId: string };
+  "creator-experience.recent.recorded": { id: string };
+  "creator-experience.recent.opened": { id: string };
+  "creator-experience.workspace.switched": { kind: string };
+  /** Project Olympus (Sprint X.4) */
+  "olympus.booted": { version: string };
+  "olympus.shutdown": { reason?: string };
 };
 
 export type KernelEventType = keyof KernelEventMap;

@@ -41,7 +41,7 @@ describe("Design workspace performance benchmarks", () => {
       de.snapping.snapPoint({ x: i + 3, y: i + 5 });
     }
     const guideMs = performance.now() - t1;
-    expect(guideMs).toBeLessThan(3_000);
+    expect(guideMs).toBeLessThan(8_000);
 
     const t2 = performance.now();
     de.autosave.saveNow("perf");

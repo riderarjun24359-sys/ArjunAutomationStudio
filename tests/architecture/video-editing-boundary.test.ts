@@ -22,6 +22,8 @@ const ALLOWED_TOP_LEVEL = new Set([
   "unified-creative-project",
   "creator-economy",
   "studio-intelligence",
+  "creator-experience",
+  "olympus",
 ]);
 
 /** Forbidden product domains for Sprint 18/19 — professional editing only */

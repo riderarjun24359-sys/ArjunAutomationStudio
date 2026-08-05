@@ -29,6 +29,29 @@ Solution and system architecture materials for Arjun Automation Studio.
 | Release 0.5 — Creator Economy Foundation | Complete (new `src/creator-economy/`) | [RELEASE_0.5_CREATOR_ECONOMY_FOUNDATION/](./RELEASE_0.5_CREATOR_ECONOMY_FOUNDATION/) |
 | Sprint X.1 — Arjun Design Language (ADL) + Motion Language (AML) | Complete (experience architecture / visual & interaction standards documentation only) | [SPRINT_X1_ARJUN_DESIGN_MOTION_LANGUAGE/](./SPRINT_X1_ARJUN_DESIGN_MOTION_LANGUAGE/) |
 | Phase X.2 — Studio Intelligence Layer (SIL) | Complete (new `src/studio-intelligence/` deterministic orchestration intelligence) | [PHASE_X2_STUDIO_INTELLIGENCE_LAYER/](./PHASE_X2_STUDIO_INTELLIGENCE_LAYER/) |
+| Sprint X.3 — Creator Experience Excellence | Complete (new `src/creator-experience/` headless experience orchestration) | [SPRINT_X3_CREATOR_EXPERIENCE_EXCELLENCE/](./SPRINT_X3_CREATOR_EXPERIENCE_EXCELLENCE/) |
+| Sprint X.4 — Project Olympus (Product Excellence) | Complete (new `src/olympus/` unification + audits) | [SPRINT_X4_PROJECT_OLYMPUS/](./SPRINT_X4_PROJECT_OLYMPUS/) |
+
+## Sprint X.4 quick links
+
+- [Overview](./SPRINT_X4_PROJECT_OLYMPUS/README.md)
+- [Architecture](./SPRINT_X4_PROJECT_OLYMPUS/ARCHITECTURE.md)
+- [Improvement index (1–30)](./SPRINT_X4_PROJECT_OLYMPUS/IMPROVEMENT_INDEX.md)
+- [Product readiness](./SPRINT_X4_PROJECT_OLYMPUS/PRODUCT_READINESS.md)
+- [Release notes](./SPRINT_X4_PROJECT_OLYMPUS/RELEASE_NOTES.md)
+- [Quality reviews](./SPRINT_X4_PROJECT_OLYMPUS/REVIEWS/)
+
+Sprint X.4 adds **Project Olympus** (`createProjectOlympus` / `createStudioUnification`) — unification adapters, UX policies, performance budgets, and runnable consistency/creator-journey audits. Version `0.5.3`, flag `olympus.sprint.x4`. No new major features; wires existing modules without duplicate registries.
+
+## Sprint X.3 quick links
+
+- [Overview](./SPRINT_X3_CREATOR_EXPERIENCE_EXCELLENCE/README.md)
+- [Release notes](./SPRINT_X3_CREATOR_EXPERIENCE_EXCELLENCE/RELEASE_NOTES.md)
+- [Module index (1–30)](./SPRINT_X3_CREATOR_EXPERIENCE_EXCELLENCE/MODULE_INDEX.md)
+- [Standards](./SPRINT_X3_CREATOR_EXPERIENCE_EXCELLENCE/STANDARDS.md)
+- [Quality reviews](./SPRINT_X3_CREATOR_EXPERIENCE_EXCELLENCE/REVIEWS/)
+
+Sprint X.3 adds **Creator Experience Excellence** (`createCreatorExperienceExcellence` / `createCreatorExperienceLayer`) — headless onboarding, productivity, workflow, help, quality UX, and customization. Version `0.5.2`, flag `creator-experience.sprint.x3`. Tips are dismissible and non-blocking (SIL-aligned). No new editing engines or marketplace expansion.
 
 ## Phase X.2 quick links
 

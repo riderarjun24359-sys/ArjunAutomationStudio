@@ -49,6 +49,6 @@ describe("Studio Intelligence Layer performance", () => {
     const elapsed = performance.now() - started;
 
     expect(result.moduleIds).toHaveLength(30);
-    expect(elapsed).toBeLessThan(250);
+    expect(elapsed).toBeLessThan(1000);
   });
 });

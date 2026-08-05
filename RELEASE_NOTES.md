@@ -1,5 +1,35 @@
 # Release Notes — Arjun Automation Studio
 
+## Project Olympus Sprint X.4 (0.5.3)
+
+See [`architecture/SPRINT_X4_PROJECT_OLYMPUS/RELEASE_NOTES.md`](./architecture/SPRINT_X4_PROJECT_OLYMPUS/RELEASE_NOTES.md).
+
+### Highlights
+
+- Unified navigation, search, commands, notifications, preferences, theme, shortcuts, assets, projects, export
+- UX click-budget / workflow-speed / discoverability / onboarding / a11y policies
+- Performance budgets + runnable ADL/AML/creator-journey audits
+- Composes with Creator Experience (X.3) and SIL — no duplicate registries
+
+### Known limits
+
+Headless unification layer; audits use composition context + doc path presence.
+
+## Creator Experience Excellence Sprint X.3 (0.5.2)
+
+See [`architecture/SPRINT_X3_CREATOR_EXPERIENCE_EXCELLENCE/RELEASE_NOTES.md`](./architecture/SPRINT_X3_CREATOR_EXPERIENCE_EXCELLENCE/RELEASE_NOTES.md).
+
+### Highlights
+
+- Headless Creator Experience Excellence (`createCreatorExperienceExcellence`) with 30 modules
+- Onboarding, productivity, workflow, help, quality UX, and customization layers
+- Dismissible, non-blocking tips (SIL-aligned); optional SIL suggestion mirroring
+- No new editing engines, marketplace expansion, or React UI
+
+### Known limits
+
+In-memory experience stores; headless models only.
+
 ## Studio Intelligence Layer Phase X.2 (0.5.1)
 
 See [`architecture/PHASE_X2_STUDIO_INTELLIGENCE_LAYER/PHASE_NOTES.md`](./architecture/PHASE_X2_STUDIO_INTELLIGENCE_LAYER/PHASE_NOTES.md).

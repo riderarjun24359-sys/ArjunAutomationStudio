@@ -9,7 +9,9 @@
  * + Professional Design Workspace (Release 0.3)
  * + Unified Creative Project (Release 0.4)
  * + Creator Economy Foundation (Release 0.5)
- * + Studio Intelligence Layer (Phase X.2).
+ * + Studio Intelligence Layer (Phase X.2)
+ * + Creator Experience Excellence (Sprint X.3)
+ * + Project Olympus / Studio Unification (Sprint X.4).
  * Sprint 11 is not present in this repository.
  * Sprint 16 full foundation was absent; minimal scaffolding was added for Sprint 17.
  */
@@ -26,3 +28,5 @@ export * from "./design-editing/index.js";
 export * from "./unified-creative-project/index.js";
 export * from "./creator-economy/index.js";
 export * from "./studio-intelligence/index.js";
+export * from "./creator-experience/index.js";
+export * from "./olympus/index.js";
