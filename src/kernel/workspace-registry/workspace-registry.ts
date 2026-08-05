@@ -11,7 +11,9 @@ export type WorkspaceKind =
   | "external-pocket"
   | "automation-portfolio"
   /** Sprint 18 — Video Editing Workspace V1 */
-  | "video-editing";
+  | "video-editing"
+  /** Release 0.2 — Professional Audio Workspace */
+  | "audio-editing";
 
 export type WorkspaceLifecycle = "active" | "paused" | "archived" | "offboarded";
 

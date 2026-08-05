@@ -387,6 +387,196 @@ export type KernelEventMap = {
     severity: string;
     sessionId?: string;
   };
+  /** Professional Audio Workspace (Release 0.2) */
+  "audio-editing.booted": { version: string };
+  "audio-editing.shutdown": { reason?: string };
+  "audio-editing.timeline.opened": {
+    sessionId: string;
+    timelineId: string;
+    projectId: string;
+    sampleRateHz: number;
+  };
+  "audio-editing.timeline.closed": {
+    sessionId: string;
+    timelineId: string;
+  };
+  "audio-editing.selection.changed": {
+    sessionId: string;
+    clipIds: readonly string[];
+    trackIds: readonly string[];
+  };
+  "audio-editing.track.added": { sessionId: string; trackId: string };
+  "audio-editing.track.removed": { sessionId: string; trackId: string };
+  "audio-editing.track.flags-changed": {
+    sessionId: string;
+    trackId: string;
+    locked: boolean;
+    muted: boolean;
+    solo: boolean;
+    armed: boolean;
+  };
+  "audio-editing.clip.placed": {
+    sessionId: string;
+    clipId: string;
+    trackId: string;
+  };
+  "audio-editing.clip.moved": {
+    sessionId: string;
+    clipId: string;
+    startMs: number;
+  };
+  "audio-editing.clip.removed": { sessionId: string; clipId: string };
+  "audio-editing.clip.trimmed": {
+    sessionId: string;
+    clipId: string;
+    inPointMs: number;
+    outPointMs: number;
+  };
+  "audio-editing.clip.split": {
+    sessionId: string;
+    sourceClipId: string;
+    leftClipId: string;
+    rightClipId: string;
+    atMs: number;
+  };
+  "audio-editing.clip.gain-changed": {
+    sessionId: string;
+    clipId: string;
+    gainDb: number;
+  };
+  "audio-editing.fade.changed": {
+    sessionId: string;
+    clipId: string;
+    fadeInMs: number;
+    fadeOutMs: number;
+  };
+  "audio-editing.crossfade.applied": {
+    sessionId: string;
+    leftClipId: string;
+    rightClipId: string;
+    overlapMs: number;
+  };
+  "audio-editing.silence.detected": {
+    sessionId: string;
+    mediaId: string;
+    regionCount: number;
+  };
+  "audio-editing.recording.armed": {
+    sessionId: string;
+    recordingId: string;
+    trackId: string;
+    deviceId: string;
+  };
+  "audio-editing.recording.started": {
+    sessionId: string;
+    recordingId: string;
+  };
+  "audio-editing.recording.chunk": {
+    sessionId: string;
+    recordingId: string;
+    chunkIndex: number;
+    durationMs: number;
+  };
+  "audio-editing.recording.stopped": {
+    sessionId: string;
+    recordingId: string;
+    durationMs: number;
+    chunkCount: number;
+  };
+  "audio-editing.mixer.volume": {
+    sessionId: string;
+    trackId: string;
+    volumeDb: number;
+  };
+  "audio-editing.pan.changed": {
+    sessionId: string;
+    trackId: string;
+    pan: number;
+  };
+  "audio-editing.mute.changed": {
+    sessionId: string;
+    trackId: string;
+    muted: boolean;
+  };
+  "audio-editing.solo.changed": {
+    sessionId: string;
+    trackId: string;
+    solo: boolean;
+  };
+  "audio-editing.master.changed": {
+    sessionId: string;
+    volumeDb: number;
+    muted: boolean;
+  };
+  "audio-editing.automation.changed": {
+    sessionId: string;
+    trackId: string;
+    breakpointCount: number;
+  };
+  "audio-editing.meter.peak": {
+    sessionId: string;
+    trackId: string;
+    peakDb: number;
+  };
+  "audio-editing.meter.loudness": {
+    sessionId: string;
+    integratedLufsEstimate: number;
+    beta: true;
+  };
+  "audio-editing.effect.added": {
+    sessionId: string;
+    targetId: string;
+    effectId: string;
+    kind: string;
+  };
+  "audio-editing.effect.processed": {
+    sessionId: string;
+    targetId: string;
+    gainDbDelta: number;
+    peakLinearOut: number;
+  };
+  "audio-editing.version.recorded": {
+    projectId: string;
+    timelineId: string;
+    versionId: string;
+    assetId: string;
+  };
+  "audio-editing.undo": {
+    sessionId: string;
+    commandId: string;
+    label: string;
+  };
+  "audio-editing.redo": {
+    sessionId: string;
+    commandId: string;
+    label: string;
+  };
+  "audio-editing.dirty.changed": { sessionId: string; dirty: boolean };
+  "audio-editing.autosaved": {
+    sessionId: string;
+    timelineId: string;
+    revision: number;
+  };
+  "audio-editing.recovery.checkpoint": {
+    sessionId: string;
+    recoveryId: string;
+    kind: "crash" | "backup" | "session";
+  };
+  "audio-editing.recovery.restored": {
+    sessionId: string;
+    recoveryId: string;
+    kind: "crash" | "backup" | "session";
+  };
+  "audio-editing.export-preset.registered": {
+    sessionId: string;
+    presetId: string;
+  };
+  "audio-editing.export.enqueued": {
+    sessionId: string;
+    jobId: string;
+    presetId: string;
+    format: string;
+  };
   /** Collaboration & Review Foundation (Sprint 15) */
   "collaboration.booted": { version: string };
   "collaboration.shutdown": { reason?: string };

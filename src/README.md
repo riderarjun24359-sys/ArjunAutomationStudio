@@ -1,4 +1,4 @@
-# Source — Studio Kernel + Workspace + Project & Asset + Media Engine + Collaboration + Creator E2E + Video Editing V2
+# Source — Studio Kernel + Workspace + Project & Asset + Media Engine + Collaboration + Creator E2E + Video Editing + Audio Editing
 
 Application code for Arjun Automation Studio.
 
@@ -13,11 +13,12 @@ Application code for Arjun Automation Studio.
 - **Sprint 18** — Video Editing Workspace V1 (`src/video-editing/`)
 - **Sprint 19** — Professional Video Editing Workspace V2 (extends `src/video-editing/`)
 - **Release 0.1** — Professional Video Workspace Beta (hardens `src/video-editing/`, version `0.1.0`)
+- **Release 0.2** — Professional Audio Workspace (`src/audio-editing/`, version `0.2.0`)
 
 ## Package
 
 - **Name:** `@arjun-automation-studio/kernel`
-- **Entry:** `src/index.ts` → kernel + workspace + project-asset + media-engine + collaboration + creator-workflow + creator-e2e-workflow + video-editing public APIs
+- **Entry:** `src/index.ts` → kernel + workspace + project-asset + media-engine + collaboration + creator-workflow + creator-e2e-workflow + video-editing + audio-editing public APIs
 - **Language:** TypeScript (strict)
 - **Tests:** Vitest (`tests/unit`, `tests/integration`, `tests/architecture`, `tests/workflow`, `tests/workspace`, `tests/e2e`)
 

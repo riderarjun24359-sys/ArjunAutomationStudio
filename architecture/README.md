@@ -23,6 +23,14 @@ Solution and system architecture materials for Arjun Automation Studio.
 | Sprint 18 — Video Editing Workspace V1 | Complete (TypeScript headless video editing workspace) | [SPRINT_18_VIDEO_EDITING_WORKSPACE_V1/](./SPRINT_18_VIDEO_EDITING_WORKSPACE_V1/) |
 | Sprint 19 — Professional Video Editing Workspace V2 | Complete (extends Sprint 18 video-editing package) | [SPRINT_19_VIDEO_EDITING_WORKSPACE_V2/](./SPRINT_19_VIDEO_EDITING_WORKSPACE_V2/) |
 | Release 0.1 — Professional Video Workspace Beta | Complete (hardens Sprint 18/19 video-editing package) | [RELEASE_0.1_PROFESSIONAL_VIDEO_WORKSPACE_BETA/](./RELEASE_0.1_PROFESSIONAL_VIDEO_WORKSPACE_BETA/) |
+| Release 0.2 — Professional Audio Workspace | Complete (new `src/audio-editing/` workspace) | [RELEASE_0.2_PROFESSIONAL_AUDIO_WORKSPACE/](./RELEASE_0.2_PROFESSIONAL_AUDIO_WORKSPACE/) |
+
+## Release 0.2 quick links
+
+- [Overview](./RELEASE_0.2_PROFESSIONAL_AUDIO_WORKSPACE/README.md)
+- [Release notes](./RELEASE_0.2_PROFESSIONAL_AUDIO_WORKSPACE/RELEASE_NOTES.md)
+
+Release 0.2 adds the **Professional Audio Workspace** (`src/audio-editing/`, `createAudioWorkspace`) as its own workspace kind. It reuses Studio Kernel, Workspace Framework, Project & Asset Foundation, Media Engine timeline primitives, and Collaboration. Version `0.2.0`, flag `audio-editing.release.0.2`. Scope excludes native mic I/O, pro DSP libraries, real encode, and multi-user live edit sync. Release 0.1 video workspace is unchanged.
 
 ## Release 0.1 quick links
 
