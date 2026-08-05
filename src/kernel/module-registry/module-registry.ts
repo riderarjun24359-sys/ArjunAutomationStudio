@@ -1,0 +1,112 @@
+/**
+ * Product module registry — metadata and capability placeholders only (M0–M13).
+ * Does not host business module implementations.
+ */
+
+export type ProductModuleId =
+  | "M0"
+  | "M1"
+  | "M2"
+  | "M3"
+  | "M4"
+  | "M5"
+  | "M6"
+  | "M7"
+  | "M8"
+  | "M9"
+  | "M10"
+  | "M11"
+  | "M12"
+  | "M13";
+
+export interface ModuleCapability {
+  readonly id: string;
+  readonly description: string;
+}
+
+export interface ProductModuleDefinition {
+  readonly id: ProductModuleId;
+  readonly name: string;
+  readonly role: string;
+  readonly capabilities: readonly ModuleCapability[];
+  readonly status: "placeholder" | "kernel" | "planned";
+}
+
+export interface ModuleRegistry {
+  register(definition: ProductModuleDefinition): void;
+  get(id: ProductModuleId): ProductModuleDefinition | undefined;
+  list(): readonly ProductModuleDefinition[];
+  has(id: ProductModuleId): boolean;
+  size(): number;
+  clear(): void;
+}
+
+export function createModuleRegistry(): ModuleRegistry {
+  const modules = new Map<ProductModuleId, ProductModuleDefinition>();
+
+  return {
+    register(definition) {
+      if (modules.has(definition.id)) {
+        throw new Error(`Module already registered: ${definition.id}`);
+      }
+      modules.set(definition.id, Object.freeze({ ...definition }));
+    },
+
+    get(id) {
+      return modules.get(id);
+    },
+
+    list() {
+      return Object.freeze([...modules.values()]);
+    },
+
+    has(id) {
+      return modules.has(id);
+    },
+
+    size() {
+      return modules.size;
+    },
+
+    clear() {
+      modules.clear();
+    },
+  };
+}
+
+/** Seed M0 as the only live kernel module; others remain planned placeholders. */
+export function seedCoreModulePlaceholders(registry: ModuleRegistry): void {
+  const placeholders: ProductModuleDefinition[] = [
+    {
+      id: "M0",
+      name: "Studio Kernel",
+      role: "Shared substrate: workspaces, ownership hooks, registries, events",
+      status: "kernel",
+      capabilities: [
+        { id: "registries", description: "Compose kernel registries" },
+        { id: "events", description: "In-process event bus" },
+        { id: "health", description: "Aggregate component health" },
+      ],
+    },
+    {
+      id: "M1",
+      name: "Work Truth System",
+      role: "Version identity and publish pins",
+      status: "planned",
+      capabilities: [],
+    },
+    {
+      id: "M13",
+      name: "Extension Fabric",
+      role: "Governed automation packages (registration hooks only in Sprint 10)",
+      status: "planned",
+      capabilities: [],
+    },
+  ];
+
+  for (const def of placeholders) {
+    if (!registry.has(def.id)) {
+      registry.register(def);
+    }
+  }
+}

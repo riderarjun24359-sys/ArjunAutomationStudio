@@ -1,0 +1,25 @@
+# Roadmap
+
+This folder is reserved for future phased planning, milestone definitions, and roadmap artifacts for Arjun Automation Studio.
+
+High-level phase themes appear in `docs/PRODUCT_SCOPE.md`. Detailed roadmap content will be added in later phases.
+
+## Research pointer
+
+**Sprint 2 — Global Creative Industry Research** is complete as a research-only deliverable. Findings live under [`research/SPRINT_2_GLOBAL_CREATIVE_INDUSTRY/`](../research/SPRINT_2_GLOBAL_CREATIVE_INDUSTRY/). No product feature roadmap is defined by that sprint.
+
+**Sprint 3 — Creative Professionals Problem Database** is complete as a research-only deliverable. Findings live under [`research/SPRINT_3_CREATIVE_PROFESSIONALS_PROBLEM_DATABASE/`](../research/SPRINT_3_CREATIVE_PROFESSIONALS_PROBLEM_DATABASE/). It documents profession problems and opportunity hypotheses only—not a committed feature roadmap.
+
+**Sprint 4 — Solution Architecture** is complete as architecture / solution design documentation only. Deliverables live under [`architecture/SPRINT_4_SOLUTION_ARCHITECTURE/`](../architecture/SPRINT_4_SOLUTION_ARCHITECTURE/). It maps Sprint 3 P0/P1 problems to workflow solutions and platform capability groups—not a feature roadmap or implementation plan.
+
+**Sprint 5 — Product Architecture** is complete as product architecture documentation only. Deliverables live under [`architecture/SPRINT_5_PRODUCT_ARCHITECTURE/`](../architecture/SPRINT_5_PRODUCT_ARCHITECTURE/). It defines the integrated OS model (vision, pillars, modules, journeys, workflows, extensibility, boundaries)—not a feature roadmap, UI design, API design, or implementation plan.
+
+**Sprint 6 — Technical Architecture** is complete as technical architecture documentation only. Deliverables live under [`architecture/SPRINT_6_TECHNICAL_ARCHITECTURE/`](../architecture/SPRINT_6_TECHNICAL_ARCHITECTURE/). It defines system layers, engines, domain/service concerns, storage planes, events, security, and quality attributes to realize the Sprint 5 product OS—not a feature roadmap, UI design, API design, database schema, framework selection, or implementation plan.
+
+**Sprint 7** is not present in this repository. No Sprint 7 roadmap dependency is assumed.
+
+**Sprint 8 — Global Creative Asset & Ecosystem Architecture** is complete as ecosystem architecture documentation only. Deliverables live under [`architecture/SPRINT_8_GLOBAL_CREATIVE_ASSET_ECOSYSTEM/`](../architecture/SPRINT_8_GLOBAL_CREATIVE_ASSET_ECOSYSTEM/). It defines the integrated Studio ecosystem (marketplaces, libraries, learning, community, publishing integrations, licensing, revenue sharing, moderation, governance) as part of one OS—not a feature roadmap, UI design, API design, technology selection, or implementation plan.
+
+**Sprint 9 — Business & Growth Operating Model** is complete as business architecture / operating model documentation only. Deliverables live under [`architecture/SPRINT_9_BUSINESS_GROWTH_OPERATING_MODEL/`](../architecture/SPRINT_9_BUSINESS_GROWTH_OPERATING_MODEL/). It defines monetization, marketplace economy, participant programs, customer lifecycle, trust ops, scale economics, and sustainability for one Studio OS + ecosystem—not a feature roadmap, UI/pricing pages, API design, technology selection, or implementation plan.
+
+**Sprint 10 — Studio Kernel Implementation** is the first implementation sprint. The TypeScript Studio Kernel (M0 substrate) landed under [`src/kernel/`](../src/kernel/) with notes in [`architecture/SPRINT_10_STUDIO_KERNEL/`](../architecture/SPRINT_10_STUDIO_KERNEL/). Scope is kernel registries, event bus, feature flags, config, plugins lifecycle hooks, and health only—not Editor, Marketplace, AI, auth, UI apps, or business modules.
