@@ -86,6 +86,11 @@ export function seedCoreModulePlaceholders(registry: ModuleRegistry): void {
         { id: "registries", description: "Compose kernel registries" },
         { id: "events", description: "In-process event bus" },
         { id: "health", description: "Aggregate component health" },
+        {
+          id: "workspace-framework",
+          description:
+            "Studio shell, navigation, layout/dock/panel/window, commands, prefs, theme, a11y (Sprint 12)",
+        },
       ],
     },
     {

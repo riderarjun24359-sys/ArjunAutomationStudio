@@ -2,7 +2,7 @@
   "name": "@arjun-automation-studio/kernel",
   "version": "0.1.0",
   "private": true,
-  "description": "Studio Kernel — foundation substrate for Arjun Automation Studio (Sprint 10)",
+  "description": "Studio Kernel (Sprint 10) + Workspace Framework (Sprint 12) for Arjun Automation Studio",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -19,7 +19,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "verify": "npm run typecheck && npm run lint && npm run test",
-    "verify:architecture": "vitest run tests/architecture"
+    "verify:architecture": "vitest run tests/architecture",
+    "verify:integration": "vitest run tests/integration"
   },
   "engines": {
     "node": ">=20"

@@ -20,6 +20,25 @@ export type KernelEventMap = {
   "config.changed": { key: string };
   "health.updated": { componentId: string; status: string };
   "service.registered": { serviceId: string };
+  /** Workspace Framework (Sprint 12) */
+  "shell.booted": { version: string };
+  "shell.shutdown": { reason?: string };
+  "workspace.created": { workspaceId: string };
+  "workspace.switched": { fromId?: string; toId: string };
+  "workspace.closed": { workspaceId: string };
+  "navigation.activated": { nodeId: string; regionId: string };
+  "layout.changed": { workspaceId: string; reason: string };
+  "panel.opened": { panelId: string; workspaceId: string };
+  "panel.closed": { panelId: string; workspaceId: string };
+  "window.focused": { windowId: string };
+  "command.executed": { commandId: string };
+  "notification.added": { notificationId: string };
+  "notification.dismissed": { notificationId: string };
+  "activity.recorded": { activityId: string };
+  "shortcut.invoked": { shortcutId: string; commandId: string };
+  "preference.changed": { key: string };
+  "theme.changed": { themeId: string };
+  "a11y.announced": { message: string; politeness: string };
 };
 
 export type KernelEventType = keyof KernelEventMap;

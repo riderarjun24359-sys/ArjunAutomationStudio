@@ -1,15 +1,19 @@
-# Source — Studio Kernel
+# Source — Studio Kernel + Workspace Framework
 
-Sprint 10 implements the **Studio Kernel** (product module M0 / technical layer TL2 substrate) as the first application code in this repository.
+Application code for Arjun Automation Studio.
+
+- **Sprint 10** — Studio Kernel (`src/kernel/`)
+- **Sprint 11** — *not present* in this repository
+- **Sprint 12** — Workspace Framework (`src/workspace/`)
 
 ## Package
 
 - **Name:** `@arjun-automation-studio/kernel`
-- **Entry:** `src/index.ts` → `src/kernel/`
+- **Entry:** `src/index.ts` → kernel + workspace public APIs
 - **Language:** TypeScript (strict)
 - **Tests:** Vitest (`tests/unit`, `tests/integration`, `tests/architecture`)
 
-## Kernel modules
+## Kernel modules (Sprint 10)
 
 | Module | Path | Role |
 |--------|------|------|
@@ -24,19 +28,39 @@ Sprint 10 implements the **Studio Kernel** (product module M0 / technical layer 
 | Configuration Registry | `kernel/configuration-registry/` | In-memory typed config get/set/override |
 | Health Monitor | `kernel/health-monitor/` | Aggregate health from registered probes |
 
+## Workspace Framework modules (Sprint 12)
+
+| Module | Path | Role |
+|--------|------|------|
+| Studio Shell | `workspace/studio-shell.ts` | Composition root (kernel + framework) |
+| Global Navigation | `workspace/global-navigation/` | Session navigation over IA registry |
+| Workspace Manager | `workspace/workspace-manager/` | Create/list/lifecycle via registry |
+| Multi-Workspace | `workspace/multi-workspace/` | Open/switch/MRU sessions |
+| Layout Engine | `workspace/layout-engine/` | Logical split layouts |
+| Docking System | `workspace/docking-system/` | Dock/undock placements |
+| Panel Manager | `workspace/panel-manager/` | Panel lifecycle/focus |
+| Window Manager | `workspace/window-manager/` | Logical windows |
+| Command Palette | `workspace/command-palette/` | Fuzzy command invoke |
+| Notification Center | `workspace/notification-center/` | In-memory notifications |
+| Activity Center | `workspace/activity-center/` | In-memory activity log |
+| Keyboard Shortcuts | `workspace/keyboard-shortcut-engine/` | Chord → command |
+| Preferences | `workspace/preferences-system/` | Typed prefs on config registry |
+| Theme Manager | `workspace/theme-manager/` | Theme tokens / active theme |
+| Accessibility | `workspace/accessibility-layer/` | A11y prefs, announcements, focus order |
+
 ## Usage
 
 ```ts
-import { createStudioKernel } from "@arjun-automation-studio/kernel";
+import { createStudioShell } from "@arjun-automation-studio/kernel";
 
-const kernel = createStudioKernel();
-kernel.boot();
-const health = await kernel.checkHealth();
+const shell = createStudioShell();
+shell.boot();
+const health = await shell.kernel.checkHealth();
 ```
 
-## Explicitly out of scope (Sprint 10)
+## Explicitly out of scope
 
-Editor, Timeline, Marketplace, Asset library, AI features, Media processing, Authentication, Business modules (M1–M12 implementations), UI applications, Database, and real product APIs.
+Editor, Timeline, Marketplace, Asset library, AI features, Media processing/engine, Authentication, Business modules (M1–M12 implementations), UI applications, Database, and real product APIs.
 
 ## Commands
 
@@ -48,4 +72,7 @@ npm test
 npm run verify
 ```
 
-See also: [`architecture/SPRINT_10_STUDIO_KERNEL/`](../architecture/SPRINT_10_STUDIO_KERNEL/).
+See also:
+
+- [`architecture/SPRINT_10_STUDIO_KERNEL/`](../architecture/SPRINT_10_STUDIO_KERNEL/)
+- [`architecture/SPRINT_12_WORKSPACE_FRAMEWORK/`](../architecture/SPRINT_12_WORKSPACE_FRAMEWORK/)

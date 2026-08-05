@@ -5,7 +5,12 @@ import { describe, expect, it } from "vitest";
 const ROOT = join(import.meta.dirname, "../..");
 const SRC = join(ROOT, "src");
 
-const ALLOWED_TOP_LEVEL = new Set(["README.md", "index.ts", "kernel"]);
+const ALLOWED_TOP_LEVEL = new Set([
+  "README.md",
+  "index.ts",
+  "kernel",
+  "workspace",
+]);
 
 const FORBIDDEN_PATH_FRAGMENTS = [
   "editor",
@@ -48,8 +53,8 @@ function walk(dir: string): string[] {
   return out;
 }
 
-describe("Architecture verification — kernel only", () => {
-  it("allows only kernel modules under src/", () => {
+describe("Architecture verification — kernel substrate", () => {
+  it("allows only kernel and workspace framework under src/", () => {
     const top = readdirSync(SRC);
     for (const name of top) {
       expect(ALLOWED_TOP_LEVEL.has(name), `Unexpected src entry: ${name}`).toBe(
@@ -100,6 +105,19 @@ describe("Architecture verification — kernel only", () => {
         () => statSync(path),
         `Missing kernel component: ${name}`,
       ).not.toThrow();
+    }
+  });
+
+  it("keeps kernel free of workspace framework imports (one-way dependency)", () => {
+    const files = walk(join(SRC, "kernel")).filter((f) => f.endsWith(".ts"));
+    for (const file of files) {
+      const rel = relative(ROOT, file).replace(/\\/g, "/");
+      const content = readFileSync(file, "utf8");
+      expect(
+        content.includes("/workspace/"),
+        `Kernel must not import workspace framework: ${rel}`,
+      ).toBe(false);
+      expect(content.includes("../workspace")).toBe(false);
     }
   });
 });

@@ -1,0 +1,95 @@
+# Architecture
+
+Solution and system architecture materials for Arjun Automation Studio.
+
+## Sprint index
+
+| Sprint | Status | Location |
+|--------|--------|----------|
+| Sprint 4 — Solution Architecture | Complete (architecture / solution design documentation only) | [SPRINT_4_SOLUTION_ARCHITECTURE/](./SPRINT_4_SOLUTION_ARCHITECTURE/) |
+| Sprint 5 — Product Architecture | Complete (product architecture documentation only) | [SPRINT_5_PRODUCT_ARCHITECTURE/](./SPRINT_5_PRODUCT_ARCHITECTURE/) |
+| Sprint 6 — Technical Architecture | Complete (technical architecture documentation only) | [SPRINT_6_TECHNICAL_ARCHITECTURE/](./SPRINT_6_TECHNICAL_ARCHITECTURE/) |
+| Sprint 7 | Not present in repository | — |
+| Sprint 8 — Global Creative Asset & Ecosystem Architecture | Complete (ecosystem architecture documentation only) | [SPRINT_8_GLOBAL_CREATIVE_ASSET_ECOSYSTEM/](./SPRINT_8_GLOBAL_CREATIVE_ASSET_ECOSYSTEM/) |
+| Sprint 9 — Business & Growth Operating Model | Complete (business architecture / operating model documentation only) | [SPRINT_9_BUSINESS_GROWTH_OPERATING_MODEL/](./SPRINT_9_BUSINESS_GROWTH_OPERATING_MODEL/) |
+| Sprint 10 — Studio Kernel | Complete (TypeScript kernel implementation) | [SPRINT_10_STUDIO_KERNEL/](./SPRINT_10_STUDIO_KERNEL/) |
+| Sprint 11 | Not present in repository | — |
+| Sprint 12 — Workspace Framework | Complete (TypeScript workspace framework implementation) | [SPRINT_12_WORKSPACE_FRAMEWORK/](./SPRINT_12_WORKSPACE_FRAMEWORK/) |
+
+## Sprint 12 quick links
+
+- [Overview](./SPRINT_12_WORKSPACE_FRAMEWORK/README.md)
+
+Sprint 12 implements the **Workspace Framework** (studio shell, navigation, multi-workspace, layout/dock/panel/window models, commands/shortcuts, notifications/activity, preferences, theme, accessibility) as headless TypeScript services on top of the Sprint 10 kernel. Sprint 11 is absent; no fake Sprint 11 was invented. Scope excludes Editor, Timeline, Marketplace, Media Engine, Asset Library, AI, and Authentication.
+
+## Sprint 10 quick links
+
+- [Overview](./SPRINT_10_STUDIO_KERNEL/README.md)
+
+Sprint 10 implements the **Studio Kernel** (M0 / TL2 substrate): registries, event bus, feature flags, configuration, plugin lifecycle hooks, and health. Source lives under [`src/kernel/`](../src/kernel/).
+
+## Sprint 9 quick links
+
+- [Overview](./SPRINT_9_BUSINESS_GROWTH_OPERATING_MODEL/README.md)
+- [Method](./SPRINT_9_BUSINESS_GROWTH_OPERATING_MODEL/METHOD.md)
+- [Business operating modules](./SPRINT_9_BUSINESS_GROWTH_OPERATING_MODEL/BUSINESS_OPERATING_MODULES.md)
+- [Integrated operating model](./SPRINT_9_BUSINESS_GROWTH_OPERATING_MODEL/INTEGRATED_OPERATING_MODEL.md)
+- [Value → revenue map](./SPRINT_9_BUSINESS_GROWTH_OPERATING_MODEL/VALUE_TO_REVENUE_MAP.md)
+- [Sprint 8 → business map](./SPRINT_9_BUSINESS_GROWTH_OPERATING_MODEL/SPRINT8_TO_BUSINESS_MAP.md)
+- [Participant economics](./SPRINT_9_BUSINESS_GROWTH_OPERATING_MODEL/PARTICIPANT_ECONOMICS.md)
+- [Assumptions and gaps](./SPRINT_9_BUSINESS_GROWTH_OPERATING_MODEL/ASSUMPTIONS_AND_GAPS.md)
+
+Sprint 9 designs the **business & growth operating model** for the Studio OS + ecosystem (monetization, marketplace economy, participant programs, customer lifecycle, trust ops, scale economics, sustainability). Documentation only—no UI, APIs, implementation, or technology selection. Aligns with Sprint 8 E1/E5; no Sprint 7 dependency.
+
+## Sprint 8 quick links
+
+- [Overview](./SPRINT_8_GLOBAL_CREATIVE_ASSET_ECOSYSTEM/README.md)
+- [Method](./SPRINT_8_GLOBAL_CREATIVE_ASSET_ECOSYSTEM/METHOD.md)
+- [Ecosystem modules](./SPRINT_8_GLOBAL_CREATIVE_ASSET_ECOSYSTEM/ECOSYSTEM_MODULES.md)
+- [Integrated ecosystem model](./SPRINT_8_GLOBAL_CREATIVE_ASSET_ECOSYSTEM/INTEGRATED_ECOSYSTEM_MODEL.md)
+- [Participant model](./SPRINT_8_GLOBAL_CREATIVE_ASSET_ECOSYSTEM/PARTICIPANT_MODEL.md)
+- [Sprint 5/6 → ecosystem map](./SPRINT_8_GLOBAL_CREATIVE_ASSET_ECOSYSTEM/SPRINT5_6_TO_ECOSYSTEM_MAP.md)
+- [Assumptions and gaps](./SPRINT_8_GLOBAL_CREATIVE_ASSET_ECOSYSTEM/ASSUMPTIONS_AND_GAPS.md)
+
+Sprint 8 designs the **integrated creative asset & ecosystem architecture** inside the Sprint 5 product OS (marketplaces, libraries, learning, community, publishing integrations, licensing, revenue, moderation, governance). Documentation only—no UI, APIs, implementation, or technology selection. Proceeds from Sprints 1–6; no dependency on a missing Sprint 7 deliverable.
+
+## Sprint 6 quick links
+
+- [Overview](./SPRINT_6_TECHNICAL_ARCHITECTURE/README.md)
+- [Method](./SPRINT_6_TECHNICAL_ARCHITECTURE/METHOD.md)
+- [System layers](./SPRINT_6_TECHNICAL_ARCHITECTURE/SYSTEM_LAYERS.md)
+- [Modules → tech map](./SPRINT_6_TECHNICAL_ARCHITECTURE/MODULES_TO_TECH_MAP.md)
+- [Overall system architecture](./SPRINT_6_TECHNICAL_ARCHITECTURE/01_OVERALL_SYSTEM_ARCHITECTURE.md)
+- [Quality attributes](./SPRINT_6_TECHNICAL_ARCHITECTURE/QUALITY_ATTRIBUTES.md)
+- [Assumptions and open decisions](./SPRINT_6_TECHNICAL_ARCHITECTURE/ASSUMPTIONS_AND_OPEN_DECISIONS.md)
+
+Sprint 6 designs the **vendor-neutral technical architecture** that can realize the Sprint 5 product OS (modules M0–M13)—layers, engines, domain services, storage planes, events, security, and quality attributes only. No product code, UI, APIs, database schemas, or framework/package selection.
+
+## Sprint 5 quick links
+
+- [Overview](./SPRINT_5_PRODUCT_ARCHITECTURE/README.md)
+- [Method](./SPRINT_5_PRODUCT_ARCHITECTURE/METHOD.md)
+- [Product vision](./SPRINT_5_PRODUCT_ARCHITECTURE/PRODUCT_VISION.md)
+- [Product pillars](./SPRINT_5_PRODUCT_ARCHITECTURE/PRODUCT_PILLARS.md)
+- [Core product modules](./SPRINT_5_PRODUCT_ARCHITECTURE/CORE_PRODUCT_MODULES.md)
+- [Integrated OS model](./SPRINT_5_PRODUCT_ARCHITECTURE/INTEGRATED_OS_MODEL.md)
+- [Sprint 4 → modules map](./SPRINT_5_PRODUCT_ARCHITECTURE/SPRINT4_TO_MODULES_MAP.md)
+- [Product boundaries](./SPRINT_5_PRODUCT_ARCHITECTURE/PRODUCT_BOUNDARIES.md)
+- [Assumptions and gaps](./SPRINT_5_PRODUCT_ARCHITECTURE/ASSUMPTIONS_AND_GAPS.md)
+
+Sprint 5 designs Arjun Automation Studio as **one integrated operating system** for creative work automation/orchestration. It composes foundation docs, Sprint 2 industry research, Sprint 3 problems, and Sprint 4 capabilities/solutions into product architecture only—no code, UI, APIs, or databases.
+
+## Sprint 4 quick links
+
+- [Overview](./SPRINT_4_SOLUTION_ARCHITECTURE/README.md)
+- [Method](./SPRINT_4_SOLUTION_ARCHITECTURE/METHOD.md)
+- [Problem → solution index](./SPRINT_4_SOLUTION_ARCHITECTURE/PROBLEM_TO_SOLUTION_INDEX.md)
+- [Capability groups](./SPRINT_4_SOLUTION_ARCHITECTURE/CAPABILITY_GROUPS.md)
+- [Capabilities](./SPRINT_4_SOLUTION_ARCHITECTURE/capabilities/)
+- [Cross-cutting workflows](./SPRINT_4_SOLUTION_ARCHITECTURE/CROSS_CUTTING_WORKFLOWS.md)
+- [Dependency map](./SPRINT_4_SOLUTION_ARCHITECTURE/DEPENDENCY_MAP.md)
+- [Assumptions and gaps](./SPRINT_4_SOLUTION_ARCHITECTURE/ASSUMPTIONS_AND_GAPS.md)
+
+Sprint 4 is workflow-oriented solution architecture only. It does not implement product code, UI, APIs, or schemas. It consumes Sprint 2 industry research and Sprint 3 P0/P1 problems.
+
+**Observation / context date:** 2026-08-05
