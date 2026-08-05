@@ -13,6 +13,8 @@ const ALLOWED_TOP_LEVEL = new Set([
   "project-asset-foundation",
   "media-engine",
   "collaboration",
+  "creator-workflow",
+  "creator-e2e-workflow",
 ]);
 
 const FORBIDDEN_PATH_FRAGMENTS = [
@@ -57,7 +59,7 @@ function walk(dir: string): string[] {
 }
 
 describe("Architecture verification — kernel substrate", () => {
-  it("allows kernel, workspace, project-asset, media-engine, and collaboration under src/", () => {
+  it("allows kernel, workspace, project-asset, media-engine, collaboration, creator-workflow, and creator-e2e-workflow under src/", () => {
     const top = readdirSync(SRC);
     for (const name of top) {
       expect(ALLOWED_TOP_LEVEL.has(name), `Unexpected src entry: ${name}`).toBe(

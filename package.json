@@ -2,7 +2,7 @@
   "name": "@arjun-automation-studio/kernel",
   "version": "0.1.0",
   "private": true,
-  "description": "Studio Kernel (Sprint 10) + Workspace Framework (Sprint 12) + Project & Asset Foundation (Sprint 13) + Media Engine Foundation (Sprint 14) + Collaboration & Review Foundation (Sprint 15) for Arjun Automation Studio",
+  "description": "Studio Kernel (Sprint 10) + Workspace Framework (Sprint 12) + Project & Asset Foundation (Sprint 13) + Media Engine Foundation (Sprint 14) + Collaboration & Review Foundation (Sprint 15) + Creator Workflow scaffolding (Sprint 16) + End-to-End Creator Workflow (Sprint 17) for Arjun Automation Studio",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -20,7 +20,9 @@
     "test:watch": "vitest",
     "verify": "npm run typecheck && npm run lint && npm run test",
     "verify:architecture": "vitest run tests/architecture",
-    "verify:integration": "vitest run tests/integration"
+    "verify:integration": "vitest run tests/integration",
+    "verify:workflow": "vitest run tests/workflow",
+    "verify:e2e-workflow": "vitest run tests/e2e"
   },
   "engines": {
     "node": ">=20"

@@ -18,6 +18,14 @@ Solution and system architecture materials for Arjun Automation Studio.
 | Sprint 13 — Project & Asset Foundation | Complete (TypeScript project & asset foundation implementation) | [SPRINT_13_PROJECT_ASSET_FOUNDATION/](./SPRINT_13_PROJECT_ASSET_FOUNDATION/) |
 | Sprint 14 — Media Engine Foundation | Complete (TypeScript media engine foundation implementation) | [SPRINT_14_MEDIA_ENGINE_FOUNDATION/](./SPRINT_14_MEDIA_ENGINE_FOUNDATION/) |
 | Sprint 15 — Collaboration & Review Foundation | Complete (TypeScript collaboration & review foundation implementation) | [SPRINT_15_COLLABORATION_REVIEW_FOUNDATION/](./SPRINT_15_COLLABORATION_REVIEW_FOUNDATION/) |
+| Sprint 16 — Creator Workflow Foundation | Absent as a full sprint; minimal scaffolding added for Sprint 17 (`src/creator-workflow/`) | — |
+| Sprint 17 — First End-to-End Creator Workflow | Complete (TypeScript e2e creator delivery orchestration) | [SPRINT_17_E2E_CREATOR_WORKFLOW/](./SPRINT_17_E2E_CREATOR_WORKFLOW/) |
+
+## Sprint 17 quick links
+
+- [Overview](./SPRINT_17_E2E_CREATOR_WORKFLOW/README.md)
+
+Sprint 17 implements the **first end-to-end creator delivery workflow** (10 ordered steps from create project through archive) as an orchestrator that **reuses** Sprints 10–15 foundations. Sprint 16 was absent; only minimal creator-workflow scaffolding (step catalog) was added. Scope excludes Timeline Editing, Video Effects, Rendering Engine, Marketplace, Publishing, and AI Editing.
 
 ## Sprint 15 quick links
 

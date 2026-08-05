@@ -1,4 +1,4 @@
-# Source — Studio Kernel + Workspace + Project & Asset + Media Engine + Collaboration
+# Source — Studio Kernel + Workspace + Project & Asset + Media Engine + Collaboration + Creator E2E Workflow
 
 Application code for Arjun Automation Studio.
 
@@ -8,13 +8,15 @@ Application code for Arjun Automation Studio.
 - **Sprint 13** — Project & Asset Foundation (`src/project-asset-foundation/`)
 - **Sprint 14** — Media Engine Foundation (`src/media-engine/`)
 - **Sprint 15** — Collaboration & Review Foundation (`src/collaboration/`)
+- **Sprint 16** — *absent* as a full foundation; minimal scaffolding (`src/creator-workflow/`) added for Sprint 17
+- **Sprint 17** — End-to-End Creator Workflow (`src/creator-e2e-workflow/`)
 
 ## Package
 
 - **Name:** `@arjun-automation-studio/kernel`
-- **Entry:** `src/index.ts` → kernel + workspace + project-asset + media-engine + collaboration public APIs
+- **Entry:** `src/index.ts` → kernel + workspace + project-asset + media-engine + collaboration + creator-workflow + creator-e2e-workflow public APIs
 - **Language:** TypeScript (strict)
-- **Tests:** Vitest (`tests/unit`, `tests/integration`, `tests/architecture`)
+- **Tests:** Vitest (`tests/unit`, `tests/integration`, `tests/architecture`, `tests/workflow`, `tests/e2e`)
 
 ## Kernel modules (Sprint 10)
 
@@ -114,34 +116,61 @@ Application code for Arjun Automation Studio.
 | Audit Trail | `collaboration/audit-trail/` | Permission-sensitive audit log |
 | Collaboration Health | `collaboration/collaboration-health-monitor/` | Kernel health probes |
 
+## Creator Workflow scaffolding (Sprint 16 minimal)
+
+| Module | Path | Role |
+|--------|------|------|
+| Foundation facade | `creator-workflow/creator-workflow-foundation.ts` | Thin composition root |
+| Step Catalog | `creator-workflow/step-catalog/` | Canonical 10-step definitions |
+
+## End-to-End Creator Workflow (Sprint 17)
+
+| Module | Path | Role |
+|--------|------|------|
+| E2E facade | `creator-e2e-workflow/creator-e2e-workflow.ts` | Boots shell + all foundations + runner |
+| Workflow Definition | `creator-e2e-workflow/workflow-definition/` | Ordered step definition |
+| Workflow State Machine | `creator-e2e-workflow/workflow-state-machine/` | Run/step status + guards |
+| Workflow Runner | `creator-e2e-workflow/workflow-runner/` | Orchestrator |
+| Step Handlers | `creator-e2e-workflow/step-handlers/` | Call into existing foundations |
+| Work Queue | `creator-e2e-workflow/work-queue/` | Lightweight work queue |
+| Review Readiness | `creator-e2e-workflow/review-readiness/` | Approval + validation gate |
+| Deliverable Package | `creator-e2e-workflow/deliverable-package/` | Logical package manifest |
+| Health Monitor | `creator-e2e-workflow/workflow-health-monitor/` | Kernel health probes |
+
+### Reuse map
+
+See [`architecture/SPRINT_17_E2E_CREATOR_WORKFLOW/README.md`](../architecture/SPRINT_17_E2E_CREATOR_WORKFLOW/README.md).
+
 ## Usage
 
 ```ts
-import {
-  createStudioShell,
-  createCollaborationFoundation,
-} from "@arjun-automation-studio/kernel";
+import { createCreatorE2EWorkflow } from "@arjun-automation-studio/kernel";
 
-const shell = createStudioShell();
-const collab = createCollaborationFoundation({ shell });
-collab.boot();
+const wf = createCreatorE2EWorkflow();
+wf.boot();
 
-shell.workspaces.create({ id: "ws-1", name: "Studio", kind: "project" });
-collab.team.addMember({ workspaceId: "ws-1", actorId: "alice", role: "builder" });
-collab.team.addMember({ workspaceId: "ws-1", actorId: "bob", role: "reviewer" });
-
-const session = collab.reviewSessions.open({
-  title: "Cut review",
+const { snapshot } = wf.runner.runAll({
+  projectId: "p1",
+  projectName: "Episode 01",
   workspaceId: "ws-1",
-  openedBy: "alice",
-  targets: [{ kind: "version", id: "v1" }],
-  participants: ["bob"],
+  media: [
+    {
+      assetId: "a1",
+      mediaId: "m1",
+      name: "Hero",
+      kind: "video",
+      formatId: "fmt-mp4",
+      uri: "mem://hero.mp4",
+    },
+  ],
+  review: { openedBy: "alice", reviewerId: "bob", autoApprove: true },
 });
+// snapshot.status === "completed" after steps 1→10
 ```
 
 ## Explicitly out of scope
 
-Video/Audio Editor UI, Rendering UI, Marketplace, Publishing, AI Editing, Effects, Transitions, Authentication product, Business modules (billing), React/UI applications, Database, real websocket infra, and real ffmpeg/native codec bindings.
+Timeline Editing, Video Effects, Rendering Engine, Marketplace, Publishing, AI Editing, Authentication product, Business modules (billing), React/UI applications, Database, real websocket infra, and real ffmpeg/native codec bindings.
 
 ## Commands
 
@@ -151,6 +180,8 @@ npm run typecheck
 npm run lint
 npm test
 npm run verify
+npm run verify:workflow
+npm run verify:e2e-workflow
 ```
 
 See also:
@@ -160,3 +191,4 @@ See also:
 - [`architecture/SPRINT_13_PROJECT_ASSET_FOUNDATION/`](../architecture/SPRINT_13_PROJECT_ASSET_FOUNDATION/)
 - [`architecture/SPRINT_14_MEDIA_ENGINE_FOUNDATION/`](../architecture/SPRINT_14_MEDIA_ENGINE_FOUNDATION/)
 - [`architecture/SPRINT_15_COLLABORATION_REVIEW_FOUNDATION/`](../architecture/SPRINT_15_COLLABORATION_REVIEW_FOUNDATION/)
+- [`architecture/SPRINT_17_E2E_CREATOR_WORKFLOW/`](../architecture/SPRINT_17_E2E_CREATOR_WORKFLOW/)

@@ -257,6 +257,43 @@ export type KernelEventMap = {
     actorId: string;
     outcome: string;
   };
+  /** Minimal Creator Workflow Foundation (Sprint 16 scaffolding) */
+  "creator-workflow.booted": { version: string };
+  "creator-workflow.shutdown": { reason?: string };
+  /** End-to-End Creator Workflow (Sprint 17) */
+  "creator-e2e.booted": { version: string };
+  "creator-e2e.shutdown": { reason?: string };
+  "creator-e2e.workflow.started": { runId: string; projectId: string };
+  "creator-e2e.workflow.step-started": { runId: string; stepId: string };
+  "creator-e2e.workflow.step-completed": { runId: string; stepId: string };
+  "creator-e2e.workflow.blocked": {
+    runId: string;
+    stepId: string;
+    reason: string;
+  };
+  "creator-e2e.workflow.failed": {
+    runId: string;
+    stepId: string;
+    error: string;
+  };
+  "creator-e2e.workflow.completed": { runId: string; projectId: string };
+  "creator-e2e.work-queue.created": {
+    queueId: string;
+    projectId: string;
+    runId: string;
+  };
+  "creator-e2e.work-queue.item-enqueued": {
+    queueId: string;
+    itemId: string;
+    taskId: string;
+  };
+  "creator-e2e.package.generated": {
+    packageId: string;
+    projectId: string;
+    runId: string;
+    assetCount: number;
+    mediaCount: number;
+  };
 };
 
 export type KernelEventType = keyof KernelEventMap;

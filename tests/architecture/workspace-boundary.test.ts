@@ -14,6 +14,8 @@ const ALLOWED_TOP_LEVEL = new Set([
   "project-asset-foundation",
   "media-engine",
   "collaboration",
+  "creator-workflow",
+  "creator-e2e-workflow",
 ]);
 
 const FORBIDDEN_PATH_FRAGMENTS = [

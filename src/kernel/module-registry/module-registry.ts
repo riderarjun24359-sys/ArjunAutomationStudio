@@ -106,6 +106,11 @@ export function seedCoreModulePlaceholders(registry: ModuleRegistry): void {
           description:
             "Team membership, roles/permissions, comments, annotations, review sessions, approvals, tasks, presence, notifications, mentions, history, audit, health (Sprint 15)",
         },
+        {
+          id: "e2e-creator-workflow",
+          description:
+            "End-to-end creator delivery workflow orchestration: project → import → validate → organize → work queue → tasks → review readiness → deliverable package → export → archive (Sprint 17)",
+        },
       ],
     },
     {
