@@ -1,4 +1,23 @@
-# Release Notes — Arjun Automation Studio
+# Release Notes ? Arjun Automation Studio
+
+## Project Phoenix ? Domain Platform V1.0 RC (`1.0.0-rc.1`)
+
+See [`architecture/PROJECT_PHOENIX_V1_READINESS/`](./architecture/PROJECT_PHOENIX_V1_READINESS/).
+
+### Highlights
+
+- End-to-end audit of all implemented headless modules (programs 1-25)
+- Thin readiness gate `createPhoenixReadinessGate` composing existing verify surfaces
+- Dedupe: shared `ALLOWED_SRC_TOP_LEVEL`; removed unused assistant helper
+- Memory/background: audio/design autosave revision caps; media queue terminal-job prune
+- SIL + creator-economy readiness tightened; Olympus marketplace payment absence derived
+- ADL baseline tokens aligned to Sprint X.1 vocabulary (contractual/headless)
+- **PRODUCT_READINESS:** Domain Platform V1.0 RC ? **Product UI V1 not claimed**
+- Score: **82/100** (see V1_READINESS_SCORE.md)
+
+### Known limits
+
+Headless domain platform only; no React UI, no payment gateways, no LLM/cloud AI.
 
 ## Project Olympus Sprint X.4 (0.5.3)
 
@@ -9,7 +28,7 @@ See [`architecture/SPRINT_X4_PROJECT_OLYMPUS/RELEASE_NOTES.md`](./architecture/S
 - Unified navigation, search, commands, notifications, preferences, theme, shortcuts, assets, projects, export
 - UX click-budget / workflow-speed / discoverability / onboarding / a11y policies
 - Performance budgets + runnable ADL/AML/creator-journey audits
-- Composes with Creator Experience (X.3) and SIL — no duplicate registries
+- Composes with Creator Experience (X.3) and SIL ? no duplicate registries
 
 ### Known limits
 
@@ -38,7 +57,7 @@ See [`architecture/PHASE_X2_STUDIO_INTELLIGENCE_LAYER/PHASE_NOTES.md`](./archite
 
 - Deterministic Studio Intelligence Layer (`createStudioIntelligenceLayer` / `createSIL`) with 30 modules
 - Dismissible, non-blocking suggestions; IntelligencePolicy encodes human-in-control rules
-- No LLM prompts, no cloud AI, no UI — local heuristic orchestration only
+- No LLM prompts, no cloud AI, no UI ? local heuristic orchestration only
 
 ### Known limits
 
@@ -52,7 +71,7 @@ See [`architecture/RELEASE_0.5_CREATOR_ECONOMY_FOUNDATION/RELEASE_NOTES.md`](./a
 
 - Creator identity, marketplace catalogs, trust, business ledgers, discovery, governance
 - Optional Unified Creative Project portfolio linking
-- Simulated sales only — no payment gateways
+- Simulated sales only ? no payment gateways
 
 ### Known limits
 
@@ -78,30 +97,36 @@ See the full notes at [`architecture/RELEASE_0.3_PROFESSIONAL_DESIGN_WORKSPACE/R
 
 ### Highlights
 
-- New Design Workspace (`createDesignWorkspace`) with infinite canvas, pages/artboards/layers
-- Vector drawing tools, alignment/snapping/boolean ops, asset & brand libraries
-- Export presets (SVG real; PNG/JPG/PDF stub jobs) + batch export, templates, autosave/recovery
+- Design document model, artboards, layers, vector/text/image tools
+- Layout systems, components, styles, export presets
+- Undo/redo, autosave, workspace verification
 
-### Known beta limits
+### Known limits
 
-Headless vector engine only; AABB boolean helpers; raster/PDF export stubs; no multi-user live design sync.
+Headless design workspace; no Figma-parity realtime multiplayer.
 
 ## Professional Audio Workspace 0.2.0
 
 See the full notes at [`architecture/RELEASE_0.2_PROFESSIONAL_AUDIO_WORKSPACE/RELEASE_NOTES.md`](./architecture/RELEASE_0.2_PROFESSIONAL_AUDIO_WORKSPACE/RELEASE_NOTES.md).
 
-## Professional Video Workspace 0.1.0 (Beta)
+### Highlights
+
+- Multi-track audio timeline editing on Media Engine primitives
+- Mixing, markers, fades, workspace verification
+
+### Known limits
+
+No native mic I/O or pro DSP libraries in V1 domain layer.
+
+## Professional Video Workspace Beta 0.1.0
 
 See the full notes at [`architecture/RELEASE_0.1_PROFESSIONAL_VIDEO_WORKSPACE_BETA/RELEASE_NOTES.md`](./architecture/RELEASE_0.1_PROFESSIONAL_VIDEO_WORKSPACE_BETA/RELEASE_NOTES.md).
 
 ### Highlights
 
-- Timeline performance for large projects (10k+ clips) with windowed queries and bulk place
-- Smart media cache, background asset loading, memory pressure controls
-- Hardened autosave + validated session restore + edit error recovery
-- Keyboard/a11y/UX polish, cross-platform normalization
-- Structured logging, crash reporting hooks, in-app beta feedback framework
+- Professional video timeline editing (Sprint 18/19 hardened)
+- Performance, memory, autosave/session restore, crash hooks, beta diagnostics
 
-### Known beta limits
+### Known limits
 
-Headless engine only; stub media/proxy/waveform paths; in-process crash/feedback (no external SaaS); no VFX/AI/marketplace/publishing/cloud render/multi-user live edit.
+No Advanced VFX, AI editing, marketplace, or cloud rendering in this release train.

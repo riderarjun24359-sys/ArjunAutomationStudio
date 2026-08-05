@@ -1,7 +1,7 @@
 import type { EventBus } from "../../kernel/event-bus/event-bus.js";
 import type { Suggestion } from "../../studio-intelligence/types.js";
 import type { TipStore } from "../core/tip-store.js";
-import { CEX_MODULE_IDS, type ExperienceAction, type Tip } from "../types.js";
+import { CEX_MODULE_IDS, type Tip } from "../types.js";
 
 /**
  * Workflow Assistant — optional SIL consumer.
@@ -68,17 +68,5 @@ export function createWorkflowAssistant(deps: {
     dismiss(tipId) {
       return deps.tips.dismiss(tipId);
     },
-  };
-}
-
-export function assistantAction(label: string): ExperienceAction {
-  return {
-    id: `wa-${Date.now().toString(36)}`,
-    kind: "show_tip",
-    label,
-    domain: "help",
-    sourceModule: CEX_MODULE_IDS.workflowAssistant,
-    estimatedClicksSaved: 2,
-    createdAt: new Date(),
   };
 }

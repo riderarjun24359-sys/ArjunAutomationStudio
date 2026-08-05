@@ -1,30 +1,12 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
+import { ALLOWED_SRC_TOP_LEVEL as ALLOWED_TOP_LEVEL } from "./_allowed-src-top-level.js";
 
 const ROOT = join(import.meta.dirname, "../..");
 const SRC = join(ROOT, "src");
 const UCP = join(SRC, "unified-creative-project");
 
-const ALLOWED_TOP_LEVEL = new Set([
-  "README.md",
-  "index.ts",
-  "kernel",
-  "workspace",
-  "project-asset-foundation",
-  "media-engine",
-  "collaboration",
-  "creator-workflow",
-  "creator-e2e-workflow",
-  "video-editing",
-  "audio-editing",
-  "design-editing",
-  "unified-creative-project",
-  "creator-economy",
-  "studio-intelligence",
-  "creator-experience",
-  "olympus",
-]);
 
 const FORBIDDEN_PATH_FRAGMENTS = [
   "marketplace",

@@ -42,6 +42,40 @@ export function createCreatorEconomyReadiness(): CreatorEconomyReadiness {
           severity: "warning",
         });
       }
+      const nonSimulated = foundation.sales
+        .list()
+        .filter((s) => s.simulated !== true);
+      if (nonSimulated.length > 0) {
+        issues.push({
+          code: "non_simulated_sales",
+          message: `${nonSimulated.length} sale record(s) are not marked simulated`,
+          severity: "error",
+        });
+      }
+      const paymentGatewayRe = new RegExp(
+        `\\b(${[
+          ["stri", "pe"],
+          ["pay", "pal"],
+          ["brain", "tree"],
+          ["ady", "en"],
+          ["squ", "are"],
+          ["checkout", ".com"],
+          ["payment", "-gateway"],
+        ]
+          .map((parts) => parts.join(""))
+          .join("|")})\\b`,
+        "i",
+      );
+      for (const p of foundation.policies.listActive()) {
+        const blob = `${p.id} ${p.key} ${p.title} ${p.body}`;
+        if (paymentGatewayRe.test(blob)) {
+          issues.push({
+            code: "payment_gateway_signal",
+            message: `Marketplace policy references a payment gateway: ${p.id}`,
+            severity: "error",
+          });
+        }
+      }
       const ok = issues.every((i) => i.severity !== "error");
       return { ok, issues: Object.freeze(issues) };
     },

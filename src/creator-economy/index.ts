@@ -9,6 +9,13 @@ export {
 } from "./creator-economy-foundation.js";
 
 export {
+  createCreatorEconomyReadiness,
+  type CreatorEconomyReadiness,
+  type ReadinessIssue as CreatorEconomyReadinessIssue,
+  type ReadinessResult as CreatorEconomyReadinessResult,
+} from "./verification/readiness.js";
+
+export {
   CREATOR_ECONOMY_RELEASE_FLAG,
   CREATOR_ECONOMY_SERVICE_IDS,
   CREATOR_ECONOMY_VERSION,

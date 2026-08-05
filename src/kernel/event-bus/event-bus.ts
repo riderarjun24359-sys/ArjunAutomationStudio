@@ -1090,6 +1090,9 @@ export type KernelEventMap = {
   /** Project Olympus (Sprint X.4) */
   "olympus.booted": { version: string };
   "olympus.shutdown": { reason?: string };
+  /** Project Phoenix Domain Platform V1.0 RC */
+  "phoenix.gate.booted": { version: string };
+  "phoenix.gate.shutdown": { reason?: string };
 };
 
 export type KernelEventType = keyof KernelEventMap;

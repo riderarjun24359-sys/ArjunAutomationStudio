@@ -1,14 +1,27 @@
 import type { ThemeManager } from "../../workspace/theme-manager/theme-manager.js";
 
-/** ADL theme token keys expected for premium consistency (Sprint X.1) */
+/**
+ * ADL theme token keys aligned to Sprint X.1 vocabulary (headless baseline).
+ * Full visual ADL compliance requires a UI surface; this is contractual mapping.
+ */
 export const ADL_THEME_TOKEN_KEYS = [
-  "adl.color.bg",
-  "adl.color.fg",
-  "adl.color.accent",
-  "adl.space.unit",
-  "adl.elevation.surface",
-  "adl.type.family",
+  "adl.color.vault-1",
+  "adl.color.rail-8",
+  "adl.color.ember-500",
+  "adl.space.2",
+  "adl.elev.1",
+  "adl.type.rail-sans",
 ] as const;
+
+/** Maps legacy Olympus placeholder keys → Sprint X.1 tokens (readiness docs). */
+export const ADL_TOKEN_LEGACY_MAP = Object.freeze({
+  "adl.color.bg": "adl.color.vault-1",
+  "adl.color.fg": "adl.color.rail-8",
+  "adl.color.accent": "adl.color.ember-500",
+  "adl.space.unit": "adl.space.2",
+  "adl.elevation.surface": "adl.elev.1",
+  "adl.type.family": "adl.type.rail-sans",
+} as const);
 
 /**
  * 6. Unified Theme Experience — ThemeManager + ADL token checklist.
@@ -33,24 +46,17 @@ export function createUnifiedTheme(theme: ThemeManager): UnifiedTheme {
       theme.setActive(id);
       return;
     }
-    const tokens: Record<string, string> = {};
-    for (const key of ADL_THEME_TOKEN_KEYS) {
-      tokens[key] =
-        key === "adl.color.bg"
-          ? "#0f1115"
-          : key === "adl.color.fg"
-            ? "#f4f4f5"
-            : key === "adl.color.accent"
-              ? "#3d8bfd"
-              : key === "adl.space.unit"
-                ? "8"
-                : key === "adl.elevation.surface"
-                  ? "1"
-                  : "Arjun Sans";
-    }
+    const tokens: Record<string, string> = {
+      "adl.color.vault-1": "#12151A",
+      "adl.color.rail-8": "#C9D1DC",
+      "adl.color.ember-500": "#E86A2B",
+      "adl.space.2": "8",
+      "adl.elev.1": "1",
+      "adl.type.rail-sans": "Arjun Rail Sans",
+    };
     theme.register({
       id,
-      name: "Olympus ADL Baseline",
+      name: "Olympus ADL Baseline (X.1)",
       base: "dark",
       tokens,
     });

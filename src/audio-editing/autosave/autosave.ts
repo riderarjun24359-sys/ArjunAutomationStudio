@@ -21,6 +21,7 @@ export interface AutosaveStore {
   list(): readonly AutosaveRecord[];
   getSnapshot(revision: number): TimelineDocumentSnapshot | undefined;
   latestSafePayload(): string | undefined;
+  setMaxRevisions(n: number): void;
 }
 
 export function createAutosaveStore(deps: {
@@ -33,6 +34,7 @@ export function createAutosaveStore(deps: {
   versions?: VersionHistory;
   intervalMs?: number;
   debounceMs?: number;
+  maxRevisions?: number;
 }): AutosaveStore {
   const {
     events,
@@ -47,6 +49,7 @@ export function createAutosaveStore(deps: {
   let dirty = false;
   let intervalMs = deps.intervalMs ?? 5_000;
   let debounceMs = deps.debounceMs ?? 250;
+  let maxRevisions = deps.maxRevisions ?? 50;
   let lastSaveAt = 0;
   let lastDirtyAt = 0;
   let revision = 0;
@@ -56,6 +59,15 @@ export function createAutosaveStore(deps: {
   let slotB: string | undefined;
   let writeSlot: "A" | "B" = "A";
   const timelineAssetId = () => `audio-timeline-${timelineId()}`;
+
+  function prune(): void {
+    while (records.length > maxRevisions) {
+      const dropped = records.shift();
+      if (dropped) {
+        snapshots.delete(dropped.revision);
+      }
+    }
+  }
 
   function ensureAsset(): string | undefined {
     if (!assets) {
@@ -121,6 +133,7 @@ export function createAutosaveStore(deps: {
       ...(note !== undefined ? { note } : {}),
     });
     records.push(record);
+    prune();
     dirty = false;
     lastSaveAt = Date.now();
     events.publish("audio-editing.dirty.changed", {
@@ -235,6 +248,14 @@ export function createAutosaveStore(deps: {
         }
       }
       return undefined;
+    },
+
+    setMaxRevisions(n) {
+      if (n < 1) {
+        throw new Error("maxRevisions must be >= 1");
+      }
+      maxRevisions = n;
+      prune();
     },
   };
 }

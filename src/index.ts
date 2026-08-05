@@ -11,7 +11,8 @@
  * + Creator Economy Foundation (Release 0.5)
  * + Studio Intelligence Layer (Phase X.2)
  * + Creator Experience Excellence (Sprint X.3)
- * + Project Olympus / Studio Unification (Sprint X.4).
+ * + Project Olympus / Studio Unification (Sprint X.4)
+ * + Project Phoenix Domain Platform V1.0 RC readiness (thin gate).
  * Sprint 11 is not present in this repository.
  * Sprint 16 full foundation was absent; minimal scaffolding was added for Sprint 17.
  */
@@ -30,3 +31,4 @@ export * from "./creator-economy/index.js";
 export * from "./studio-intelligence/index.js";
 export * from "./creator-experience/index.js";
 export * from "./olympus/index.js";
+export * from "./phoenix/index.js";

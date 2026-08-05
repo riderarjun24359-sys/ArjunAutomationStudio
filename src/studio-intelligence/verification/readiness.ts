@@ -33,10 +33,22 @@ export function createStudioIntelligenceReadiness(): StudioIntelligenceReadiness
           severity: "warning",
         });
       }
-      if (!layer.policy.everySuggestionDismissible) {
+      if (
+        !layer.policy.everySuggestionDismissible ||
+        !layer.policy.neverInterruptUsers
+      ) {
         issues.push({
           code: "policy_invalid",
-          message: "IntelligencePolicy must require dismissible suggestions",
+          message:
+            "IntelligencePolicy must require dismissible non-interrupt suggestions",
+          severity: "error",
+        });
+      }
+      if (!layer.policy.humanFinalControl || !layer.policy.noMandatoryAi) {
+        issues.push({
+          code: "policy_human_control",
+          message:
+            "IntelligencePolicy must keep human final control and no mandatory AI",
           severity: "error",
         });
       }

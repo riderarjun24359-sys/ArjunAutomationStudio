@@ -31,6 +31,19 @@ Solution and system architecture materials for Arjun Automation Studio.
 | Phase X.2 — Studio Intelligence Layer (SIL) | Complete (new `src/studio-intelligence/` deterministic orchestration intelligence) | [PHASE_X2_STUDIO_INTELLIGENCE_LAYER/](./PHASE_X2_STUDIO_INTELLIGENCE_LAYER/) |
 | Sprint X.3 — Creator Experience Excellence | Complete (new `src/creator-experience/` headless experience orchestration) | [SPRINT_X3_CREATOR_EXPERIENCE_EXCELLENCE/](./SPRINT_X3_CREATOR_EXPERIENCE_EXCELLENCE/) |
 | Sprint X.4 — Project Olympus (Product Excellence) | Complete (new `src/olympus/` unification + audits) | [SPRINT_X4_PROJECT_OLYMPUS/](./SPRINT_X4_PROJECT_OLYMPUS/) |
+| Project Phoenix — Domain Platform V1.0 RC | Complete (readiness audit + thin `src/phoenix/` gate; no new major subsystems) | [PROJECT_PHOENIX_V1_READINESS/](./PROJECT_PHOENIX_V1_READINESS/) |
+
+## Project Phoenix quick links
+
+- [Overview](./PROJECT_PHOENIX_V1_READINESS/README.md)
+- [Program index (1–25)](./PROJECT_PHOENIX_V1_READINESS/PROGRAM_INDEX.md)
+- [Audit report](./PROJECT_PHOENIX_V1_READINESS/AUDIT_REPORT.md)
+- [V1 readiness score](./PROJECT_PHOENIX_V1_READINESS/V1_READINESS_SCORE.md)
+- [Problems found / fixed](./PROJECT_PHOENIX_V1_READINESS/PROBLEMS_FOUND.md) · [PROBLEMS_FIXED.md](./PROJECT_PHOENIX_V1_READINESS/PROBLEMS_FIXED.md)
+- [Remaining risks](./PROJECT_PHOENIX_V1_READINESS/REMAINING_RISKS.md)
+- [Quality reviews](./PROJECT_PHOENIX_V1_READINESS/REVIEWS/)
+
+Project Phoenix is a **release-readiness** program: audit, dedupe, optimize, validate, and score the existing headless stack. Package version `1.0.0-rc.1`, flag `phoenix.v1.readiness`. Label: **Domain Platform V1.0 RC** (product UI V1 not claimed).
 
 ## Sprint X.4 quick links
 

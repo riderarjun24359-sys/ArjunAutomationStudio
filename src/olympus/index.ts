@@ -52,6 +52,7 @@ export {
 export {
   createUnifiedTheme,
   ADL_THEME_TOKEN_KEYS,
+  ADL_TOKEN_LEGACY_MAP,
   type UnifiedTheme,
 } from "./unification/theme.js";
 export {

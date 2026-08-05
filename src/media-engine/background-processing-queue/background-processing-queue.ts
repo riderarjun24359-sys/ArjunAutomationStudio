@@ -38,6 +38,8 @@ export interface BackgroundProcessingQueue {
 
 export interface BackgroundProcessingQueueDeps {
   events: EventBus;
+  /** Max retained terminal jobs (completed/failed/cancelled). Default 200. */
+  maxRetainedTerminalJobs?: number;
 }
 
 /**
@@ -47,12 +49,37 @@ export function createBackgroundProcessingQueue(
   deps: BackgroundProcessingQueueDeps,
 ): BackgroundProcessingQueue {
   const { events } = deps;
+  const maxRetainedTerminalJobs = deps.maxRetainedTerminalJobs ?? 200;
   const jobs = new Map<string, MediaJob>();
   const handlers = new Map<string, MediaJobHandler>();
   const order: string[] = [];
   let seq = 0;
   let auto = false;
   let pumping = false;
+
+  function pruneTerminalJobs(): void {
+    const terminal = [...jobs.values()].filter(
+      (j) =>
+        j.status === "completed" ||
+        j.status === "failed" ||
+        j.status === "cancelled",
+    );
+    if (terminal.length <= maxRetainedTerminalJobs) {
+      return;
+    }
+    terminal.sort(
+      (a, b) =>
+        (a.completedAt?.getTime() ?? a.updatedAt.getTime()) -
+        (b.completedAt?.getTime() ?? b.updatedAt.getTime()),
+    );
+    const drop = terminal.length - maxRetainedTerminalJobs;
+    for (let i = 0; i < drop; i += 1) {
+      const job = terminal[i];
+      if (!job) continue;
+      jobs.delete(job.id);
+      handlers.delete(job.id);
+    }
+  }
 
   function setJob(next: MediaJob): MediaJob {
     jobs.set(next.id, next);
@@ -139,6 +166,8 @@ export function createBackgroundProcessingQueue(
         await handler(running);
       }
       const completed = mark(nextId, "completed");
+      handlers.delete(nextId);
+      pruneTerminalJobs();
       events.publish("media.job.completed", {
         jobId: completed.id,
         kind: completed.kind,
@@ -147,6 +176,8 @@ export function createBackgroundProcessingQueue(
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       const failed = mark(nextId, "failed", { error: message });
+      handlers.delete(nextId);
+      pruneTerminalJobs();
       events.publish("media.job.failed", {
         jobId: failed.id,
         kind: failed.kind,

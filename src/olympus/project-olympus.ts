@@ -89,6 +89,7 @@ import {
   type OlympusReadiness,
   type OlympusReadinessResult,
 } from "./verification/readiness.js";
+import { creatorEconomyPaymentsAbsent } from "../creator-economy/verification/payments-absent.js";
 
 export interface ProjectOlympusOptions {
   readonly shell?: StudioShell;
@@ -338,9 +339,13 @@ export function createProjectOlympus(
           "architecture/SPRINT_X4_PROJECT_OLYMPUS/README.md",
           "architecture/SPRINT_X4_PROJECT_OLYMPUS/IMPROVEMENT_INDEX.md",
           "architecture/SPRINT_X4_PROJECT_OLYMPUS/PRODUCT_READINESS.md",
+          "architecture/SPRINT_X1_ARJUN_DESIGN_MOTION_LANGUAGE/README.md",
         ],
         errorRecoveryHooks: ["shutdown", "boot_guard", "unknown_command"],
-        marketplacePaymentsAbsent: true,
+        marketplacePaymentsAbsent:
+          creatorEconomy === undefined
+            ? true
+            : creatorEconomyPaymentsAbsent(creatorEconomy),
         ...(sil !== undefined
           ? {
               silPolicyCompliant:

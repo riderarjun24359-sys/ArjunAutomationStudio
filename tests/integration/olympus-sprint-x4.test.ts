@@ -71,6 +71,7 @@ describe("Project Olympus Sprint X.4 integration", () => {
       "architecture/SPRINT_X4_PROJECT_OLYMPUS/README.md",
       "architecture/SPRINT_X4_PROJECT_OLYMPUS/IMPROVEMENT_INDEX.md",
       "architecture/SPRINT_X4_PROJECT_OLYMPUS/PRODUCT_READINESS.md",
+      "architecture/SPRINT_X1_ARJUN_DESIGN_MOTION_LANGUAGE/README.md",
     ]);
     expect(reports).toHaveLength(10);
     expect(reports.every((r) => r.passed)).toBe(true);
