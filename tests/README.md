@@ -1,12 +1,12 @@
 # Tests
 
-Automated verification for the Studio Kernel (Sprint 10).
+Automated verification for Studio Kernel (Sprint 10), Workspace Framework (Sprint 12), and Project & Asset Foundation (Sprint 13).
 
 | Suite | Path | Purpose |
 |-------|------|---------|
-| Unit | `tests/unit/` | Each registry, bus, flags, config, health |
-| Integration | `tests/integration/` | Kernel boot and cross-registry coordination |
-| Architecture | `tests/architecture/` | Kernel-only boundary (no forbidden domains) |
+| Unit | `tests/unit/` | Kernel, workspace, and foundation modules |
+| Integration | `tests/integration/` | Kernel boot, workspace shell, project-asset flows |
+| Architecture | `tests/architecture/` | Domain boundary checks (no forbidden domains) |
 
 ```bash
 npm test

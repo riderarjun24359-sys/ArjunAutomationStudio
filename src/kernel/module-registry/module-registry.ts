@@ -91,6 +91,11 @@ export function seedCoreModulePlaceholders(registry: ModuleRegistry): void {
           description:
             "Studio shell, navigation, layout/dock/panel/window, commands, prefs, theme, a11y (Sprint 12)",
         },
+        {
+          id: "project-asset-foundation",
+          description:
+            "Projects, folders, assets, metadata, tags, search, versions, queues, favorites, collections, archive (Sprint 13)",
+        },
       ],
     },
     {
@@ -98,7 +103,26 @@ export function seedCoreModulePlaceholders(registry: ModuleRegistry): void {
       name: "Work Truth System",
       role: "Version identity and publish pins",
       status: "planned",
-      capabilities: [],
+      capabilities: [
+        {
+          id: "version-history-hooks",
+          description:
+            "Asset revision chain hooks (Sprint 13 Version History foundation)",
+        },
+      ],
+    },
+    {
+      id: "M5",
+      name: "Asset Continuum",
+      role: "Asset registry, metadata, tagging, search, archive continuum",
+      status: "kernel",
+      capabilities: [
+        {
+          id: "project-asset-foundation",
+          description:
+            "In-memory project & asset foundation services (Sprint 13)",
+        },
+      ],
     },
     {
       id: "M13",

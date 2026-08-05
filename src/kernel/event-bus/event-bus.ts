@@ -39,6 +39,48 @@ export type KernelEventMap = {
   "preference.changed": { key: string };
   "theme.changed": { themeId: string };
   "a11y.announced": { message: string; politeness: string };
+  /** Project & Asset Foundation (Sprint 13) */
+  "foundation.booted": { version: string };
+  "foundation.shutdown": { reason?: string };
+  "project.created": { projectId: string };
+  "project.updated": { projectId: string };
+  "project.archived": { projectId: string };
+  "project.restored": { projectId: string };
+  "workspace-project.linked": { workspaceId: string; projectId: string };
+  "workspace-project.unlinked": { workspaceId: string; projectId: string };
+  "folder.created": { folderId: string; projectId: string };
+  "folder.updated": { folderId: string; projectId: string };
+  "folder.moved": {
+    folderId: string;
+    projectId: string;
+    parentId?: string;
+  };
+  "asset.registered": { assetId: string; projectId: string };
+  "asset.updated": { assetId: string };
+  "asset.archived": { assetId: string };
+  "asset.restored": { assetId: string };
+  "asset.tagged": { assetId: string; tag: string };
+  "asset.untagged": { assetId: string; tag: string };
+  "asset.metadata.changed": { assetId: string; key: string };
+  "asset.version.recorded": {
+    assetId: string;
+    versionId: string;
+    revision: number;
+  };
+  "import.queued": { jobId: string };
+  "import.started": { jobId: string };
+  "import.completed": { jobId: string };
+  "import.failed": { jobId: string; error: string };
+  "export.queued": { jobId: string };
+  "export.started": { jobId: string };
+  "export.completed": { jobId: string };
+  "export.failed": { jobId: string; error: string };
+  "recent.touched": { actorId: string; assetId: string };
+  "favorite.added": { actorId: string; assetId: string };
+  "favorite.removed": { actorId: string; assetId: string };
+  "collection.created": { collectionId: string };
+  "collection.item.added": { collectionId: string; assetId: string };
+  "collection.item.removed": { collectionId: string; assetId: string };
 };
 
 export type KernelEventType = keyof KernelEventMap;

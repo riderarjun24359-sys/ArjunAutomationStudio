@@ -1,15 +1,16 @@
-# Source — Studio Kernel + Workspace Framework
+# Source — Studio Kernel + Workspace + Project & Asset Foundation
 
 Application code for Arjun Automation Studio.
 
 - **Sprint 10** — Studio Kernel (`src/kernel/`)
 - **Sprint 11** — *not present* in this repository
 - **Sprint 12** — Workspace Framework (`src/workspace/`)
+- **Sprint 13** — Project & Asset Foundation (`src/project-asset-foundation/`)
 
 ## Package
 
 - **Name:** `@arjun-automation-studio/kernel`
-- **Entry:** `src/index.ts` → kernel + workspace public APIs
+- **Entry:** `src/index.ts` → kernel + workspace + project-asset public APIs
 - **Language:** TypeScript (strict)
 - **Tests:** Vitest (`tests/unit`, `tests/integration`, `tests/architecture`)
 
@@ -48,19 +49,47 @@ Application code for Arjun Automation Studio.
 | Theme Manager | `workspace/theme-manager/` | Theme tokens / active theme |
 | Accessibility | `workspace/accessibility-layer/` | A11y prefs, announcements, focus order |
 
+## Project & Asset Foundation modules (Sprint 13)
+
+| Module | Path | Role |
+|--------|------|------|
+| Foundation facade | `project-asset-foundation/foundation.ts` | Composition root; boots on kernel (+ optional shell) |
+| Project Registry | `project-asset-foundation/project-registry/` | Project create/list/get/update |
+| Workspace Projects | `project-asset-foundation/workspace-projects/` | Project ↔ workspace links |
+| Folder Manager | `project-asset-foundation/folder-manager/` | Hierarchical folders |
+| Asset Registry | `project-asset-foundation/asset-registry/` | Asset register/placement/kind |
+| Asset Metadata Engine | `project-asset-foundation/asset-metadata-engine/` | Key/value metadata |
+| Asset Tagging | `project-asset-foundation/asset-tagging/` | Tags add/remove/filter |
+| Asset Search Index | `project-asset-foundation/asset-search-index/` | In-memory search |
+| Version History | `project-asset-foundation/version-history/` | Asset revision chain |
+| Import Queue | `project-asset-foundation/import-queue/` | Stub import jobs |
+| Export Queue | `project-asset-foundation/export-queue/` | Stub export jobs |
+| Recent Files | `project-asset-foundation/recent-files/` | Actor MRU |
+| Favorites | `project-asset-foundation/favorites/` | Actor favorites |
+| Collections | `project-asset-foundation/collections/` | Scope-scoped groups |
+| Archive System | `project-asset-foundation/archive-system/` | Archive/restore |
+| Asset Health Monitor | `project-asset-foundation/asset-health-monitor/` | Kernel health probes |
+
 ## Usage
 
 ```ts
-import { createStudioShell } from "@arjun-automation-studio/kernel";
+import {
+  createStudioShell,
+  createProjectAssetFoundation,
+} from "@arjun-automation-studio/kernel";
 
 const shell = createStudioShell();
-shell.boot();
-const health = await shell.kernel.checkHealth();
+const foundation = createProjectAssetFoundation({ shell });
+foundation.boot();
+
+shell.workspaces.create({ id: "ws-1", name: "WS", kind: "project" });
+foundation.projects.create({ id: "p1", name: "Campaign" });
+foundation.workspaceProjects.link("ws-1", "p1");
 ```
 
 ## Explicitly out of scope
 
-Editor, Timeline, Marketplace, Asset library, AI features, Media processing/engine, Authentication, Business modules (M1–M12 implementations), UI applications, Database, and real product APIs.
+Editor, Timeline, Marketplace, Media processing pipelines, AI features, Rendering, Authentication, Business modules (billing), UI applications, Database, and real product media I/O.
 
 ## Commands
 
@@ -76,3 +105,4 @@ See also:
 
 - [`architecture/SPRINT_10_STUDIO_KERNEL/`](../architecture/SPRINT_10_STUDIO_KERNEL/)
 - [`architecture/SPRINT_12_WORKSPACE_FRAMEWORK/`](../architecture/SPRINT_12_WORKSPACE_FRAMEWORK/)
+- [`architecture/SPRINT_13_PROJECT_ASSET_FOUNDATION/`](../architecture/SPRINT_13_PROJECT_ASSET_FOUNDATION/)

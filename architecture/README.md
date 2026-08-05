@@ -15,6 +15,13 @@ Solution and system architecture materials for Arjun Automation Studio.
 | Sprint 10 — Studio Kernel | Complete (TypeScript kernel implementation) | [SPRINT_10_STUDIO_KERNEL/](./SPRINT_10_STUDIO_KERNEL/) |
 | Sprint 11 | Not present in repository | — |
 | Sprint 12 — Workspace Framework | Complete (TypeScript workspace framework implementation) | [SPRINT_12_WORKSPACE_FRAMEWORK/](./SPRINT_12_WORKSPACE_FRAMEWORK/) |
+| Sprint 13 — Project & Asset Foundation | Complete (TypeScript project & asset foundation implementation) | [SPRINT_13_PROJECT_ASSET_FOUNDATION/](./SPRINT_13_PROJECT_ASSET_FOUNDATION/) |
+
+## Sprint 13 quick links
+
+- [Overview](./SPRINT_13_PROJECT_ASSET_FOUNDATION/README.md)
+
+Sprint 13 implements the **Project & Asset Foundation** (projects, workspace–project links, folders, assets, metadata, tagging, search, versions, import/export queue stubs, recent/favorites/collections, archive, health) as headless TypeScript services on the Sprint 10 kernel and Sprint 12 workspace framework. Scope excludes Timeline, Editor, Marketplace, Media Processing, AI Editing, Rendering, Authentication, and billing.
 
 ## Sprint 12 quick links
 

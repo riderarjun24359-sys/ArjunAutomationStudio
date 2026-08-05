@@ -11,6 +11,7 @@ const ALLOWED_TOP_LEVEL = new Set([
   "index.ts",
   "kernel",
   "workspace",
+  "project-asset-foundation",
 ]);
 
 const FORBIDDEN_PATH_FRAGMENTS = [
@@ -74,7 +75,7 @@ function walk(dir: string): string[] {
 }
 
 describe("Architecture verification — workspace framework", () => {
-  it("allows kernel + workspace under src/", () => {
+  it("allows kernel + workspace + project-asset-foundation under src/", () => {
     const top = readdirSync(SRC);
     for (const name of top) {
       expect(ALLOWED_TOP_LEVEL.has(name), `Unexpected src entry: ${name}`).toBe(
