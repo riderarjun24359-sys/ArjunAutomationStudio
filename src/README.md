@@ -12,6 +12,7 @@ Application code for Arjun Automation Studio.
 - **Sprint 17** — End-to-End Creator Workflow (`src/creator-e2e-workflow/`)
 - **Sprint 18** — Video Editing Workspace V1 (`src/video-editing/`)
 - **Sprint 19** — Professional Video Editing Workspace V2 (extends `src/video-editing/`)
+- **Release 0.1** — Professional Video Workspace Beta (hardens `src/video-editing/`, version `0.1.0`)
 
 ## Package
 
@@ -139,7 +140,7 @@ Application code for Arjun Automation Studio.
 | Deliverable Package | `creator-e2e-workflow/deliverable-package/` | Logical package manifest |
 | Health Monitor | `creator-e2e-workflow/workflow-health-monitor/` | Kernel health probes |
 
-## Video Editing Workspace (Sprint 18 V1 + Sprint 19 V2)
+## Video Editing Workspace (Sprint 18 V1 + Sprint 19 V2 + Release 0.1)
 
 | Module | Path | Role |
 |--------|------|------|
@@ -147,7 +148,7 @@ Application code for Arjun Automation Studio.
 | Timeline Workspace | `video-editing/timeline-workspace/` | Session over Media Engine timeline document |
 | Track Manager | `video-editing/track-manager/` | Tracks; lock/mute/solo/hide; colors |
 | Track Folders | `video-editing/track-folders/` | Organizational track grouping |
-| Clip Manager | `video-editing/clip-manager/` | Place/move/select clips |
+| Clip Manager | `video-editing/clip-manager/` | Place/move/select/`placeMany` clips |
 | Playhead | `video-editing/playhead/` | Seek/play/pause/loop/rate/frame step |
 | Zoom & Navigation | `video-editing/zoom-navigation/` | Zoom + scroll window |
 | Snapping / Markers / Ruler / Minimap | `video-editing/snapping|markers|ruler|minimap/` | Timeline navigation aids |
@@ -156,10 +157,12 @@ Application code for Arjun Automation Studio.
 | Clip Linking / Nested Sequences | `video-editing/clip-linking|nested-sequences/` | Grouping + timeline-as-clip |
 | Preview / Inspector / Media Bin | `video-editing/preview-panel|inspector-panel|media-bin/` | Panels |
 | Audio (waveforms/meters/controls) | `video-editing/audio-*` | Logical audio surfaces |
-| Recovery | `video-editing/recovery/` | Crash / backup / session restore |
-| Performance | `video-editing/performance/` | Optimizer, proxy workflow, cache, memory |
-| Keyboard Editing | `video-editing/keyboard-editing/` | Shortcuts + keyboard-first bindings |
-| Undo / Redo / Autosave / Verification | existing Sprint 18 modules | History + save + invariants |
+| Recovery | `video-editing/recovery/` | Crash / backup / session restore + validation + error boundary |
+| Performance | `video-editing/performance/` | Optimizer, proxy, background cache, smart cache, asset loader, memory |
+| Keyboard Editing | `video-editing/keyboard-editing/` | Shortcuts, conflicts, defaults docs |
+| Diagnostics / Crash / Feedback | `video-editing/diagnostics/`, `beta/` | Logger, crash hooks, diagnostics, beta feedback |
+| UX / Platform / A11y | `video-editing/ux|platform|accessibility/` | Consistency, cross-platform, a11y polish |
+| Undo / Redo / Autosave / Verification | existing Sprint 18 modules | History + hardened autosave + invariants |
 
 ### Usage
 
@@ -183,6 +186,8 @@ See:
 
 - [`architecture/SPRINT_18_VIDEO_EDITING_WORKSPACE_V1/README.md`](../architecture/SPRINT_18_VIDEO_EDITING_WORKSPACE_V1/README.md)
 - [`architecture/SPRINT_19_VIDEO_EDITING_WORKSPACE_V2/README.md`](../architecture/SPRINT_19_VIDEO_EDITING_WORKSPACE_V2/README.md)
+- [`architecture/RELEASE_0.1_PROFESSIONAL_VIDEO_WORKSPACE_BETA/README.md`](../architecture/RELEASE_0.1_PROFESSIONAL_VIDEO_WORKSPACE_BETA/README.md)
+- [`RELEASE_NOTES.md`](../RELEASE_NOTES.md)
 
 ## Explicitly out of scope (current package)
 

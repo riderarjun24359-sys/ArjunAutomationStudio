@@ -5,7 +5,7 @@ describe("Video editing workspace V2 integration", () => {
   it("boots with v2 feature flag and verifies workspace", () => {
     const ve = createVideoEditingWorkspace();
     ve.boot();
-    expect(ve.version).toBe("0.2.0");
+    expect(ve.version).toBe("0.1.0");
     expect(
       ve.kernel.featureFlags.isEnabled("video-editing.workspace.v2"),
     ).toBe(true);

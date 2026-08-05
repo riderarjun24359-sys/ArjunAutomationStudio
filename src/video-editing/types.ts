@@ -1,11 +1,14 @@
 /**
- * Shared Video Editing Workspace types (Sprint 18 + Sprint 19 V2).
+ * Shared Video Editing Workspace types (Sprint 18 + Sprint 19 V2 + Release 0.1).
  * Headless professional editing engine — no React UI, no VFX/AI/marketplace.
  */
 
 export type VideoEditingLifecycle = "created" | "booted" | "shutdown";
 
-export const VIDEO_EDITING_VERSION = "0.2.0";
+/** Professional Video Workspace beta release version */
+export const VIDEO_EDITING_VERSION = "0.1.0";
+
+export const VIDEO_EDITING_RELEASE_FLAG = "video-editing.release.0.1" as const;
 
 export const VIDEO_EDITING_SERVICE_IDS = {
   workspace: "video-editing.workspace",
@@ -42,6 +45,19 @@ export const VIDEO_EDITING_SERVICE_IDS = {
   backgroundCache: "video-editing.background-cache",
   memory: "video-editing.memory",
   keyboardEditing: "video-editing.keyboard-editing",
+  // Release 0.1
+  smartMediaCache: "video-editing.smart-media-cache",
+  assetLoader: "video-editing.asset-loader",
+  errorBoundary: "video-editing.error-boundary",
+  sessionRestore: "video-editing.session-restore",
+  logger: "video-editing.logger",
+  crashReporter: "video-editing.crash-reporter",
+  diagnostics: "video-editing.diagnostics",
+  feedback: "video-editing.feedback",
+  uxConsistency: "video-editing.ux-consistency",
+  crossPlatform: "video-editing.cross-platform",
+  a11yPolish: "video-editing.a11y-polish",
+  betaReadiness: "video-editing.beta-readiness",
 } as const;
 
 export const VIDEO_EDITING_PANEL_IDS = {
@@ -75,6 +91,9 @@ export const VIDEO_EDITING_COMMAND_IDS = {
   toggleSolo: "video-editing.toggle-solo",
   crashCheckpoint: "video-editing.crash-checkpoint",
   restoreSession: "video-editing.restore-session",
+  // Release 0.1
+  submitFeedback: "video-editing.submit-feedback",
+  runDiagnostics: "video-editing.run-diagnostics",
 } as const;
 
 export interface TrackFlags {

@@ -22,6 +22,15 @@ Solution and system architecture materials for Arjun Automation Studio.
 | Sprint 17 — First End-to-End Creator Workflow | Complete (TypeScript e2e creator delivery orchestration) | [SPRINT_17_E2E_CREATOR_WORKFLOW/](./SPRINT_17_E2E_CREATOR_WORKFLOW/) |
 | Sprint 18 — Video Editing Workspace V1 | Complete (TypeScript headless video editing workspace) | [SPRINT_18_VIDEO_EDITING_WORKSPACE_V1/](./SPRINT_18_VIDEO_EDITING_WORKSPACE_V1/) |
 | Sprint 19 — Professional Video Editing Workspace V2 | Complete (extends Sprint 18 video-editing package) | [SPRINT_19_VIDEO_EDITING_WORKSPACE_V2/](./SPRINT_19_VIDEO_EDITING_WORKSPACE_V2/) |
+| Release 0.1 — Professional Video Workspace Beta | Complete (hardens Sprint 18/19 video-editing package) | [RELEASE_0.1_PROFESSIONAL_VIDEO_WORKSPACE_BETA/](./RELEASE_0.1_PROFESSIONAL_VIDEO_WORKSPACE_BETA/) |
+
+## Release 0.1 quick links
+
+- [Overview](./RELEASE_0.1_PROFESSIONAL_VIDEO_WORKSPACE_BETA/README.md)
+- [Release notes](./RELEASE_0.1_PROFESSIONAL_VIDEO_WORKSPACE_BETA/RELEASE_NOTES.md)
+- [Beta readiness checklist](./RELEASE_0.1_PROFESSIONAL_VIDEO_WORKSPACE_BETA/BETA_READINESS_CHECKLIST.md)
+
+Release 0.1 hardens the **Professional Video Workspace** for beta creators (timeline performance, 10k+ clips, memory, smart cache, background asset loading, autosave/session restore, error recovery, keyboard/a11y/UX polish, cross-platform helpers, logging/diagnostics, crash hooks, beta feedback). It **extends** `src/video-editing/` in place — no parallel editor package. Version `0.1.0`, flag `video-editing.release.0.1`. Scope excludes Advanced VFX, Motion Graphics, AI Editing, Marketplace, Publishing, Cloud Rendering, multi-user edit sync, and Advanced Color Grading.
 
 ## Sprint 19 quick links
 

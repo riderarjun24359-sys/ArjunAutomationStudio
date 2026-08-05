@@ -105,6 +105,12 @@ const REQUIRED_MODULES = [
   "recovery",
   "performance",
   "keyboard-editing",
+  // Release 0.1
+  "diagnostics",
+  "beta",
+  "ux",
+  "platform",
+  "accessibility",
 ];
 
 function walk(dir: string): string[] {
@@ -224,5 +230,6 @@ describe("Architecture verification — video editing workspace V1/V2", () => {
     expect(content).toMatch(/Headless professional editing/i);
     expect(content).toMatch(/no multi-user edit sync/i);
     expect(content).toMatch(/video-editing\.workspace\.v2/);
+    expect(content).toMatch(/VIDEO_EDITING_RELEASE_FLAG|video-editing\.release\.0\.1/);
   });
 });

@@ -1,5 +1,5 @@
 /**
- * Video Editing Workspace public API (Sprint 18 V1 + Sprint 19 V2).
+ * Video Editing Workspace public API (Sprint 18 V1 + Sprint 19 V2 + Release 0.1).
  */
 
 export {
@@ -12,6 +12,7 @@ export {
 export {
   VIDEO_EDITING_COMMAND_IDS,
   VIDEO_EDITING_PANEL_IDS,
+  VIDEO_EDITING_RELEASE_FLAG,
   VIDEO_EDITING_SERVICE_IDS,
   VIDEO_EDITING_VERSION,
   type AudioEnvelope,
@@ -175,9 +176,24 @@ export {
 } from "./recovery/recovery.js";
 
 export {
+  createSessionRestoreValidator,
+  SESSION_RESTORE_SCHEMA_VERSION,
+  type SessionEnvelope,
+  type SessionRestoreValidator,
+  type SessionRestoreVerdict,
+} from "./recovery/session-restore.js";
+
+export {
+  createEditErrorBoundary,
+  type EditErrorBoundary,
+  type EditErrorRecord,
+} from "./recovery/error-boundary.js";
+
+export {
   createTimelineOptimizer,
   type TimelineOptimizer,
   type VisibleClipQuery,
+  type WindowedClipPage,
 } from "./performance/timeline-optimizer.js";
 
 export {
@@ -194,10 +210,74 @@ export {
 export {
   createMemoryOptimizer,
   type MemoryOptimizer,
+  type MemoryPressureReport,
 } from "./performance/memory.js";
+
+export {
+  createSmartMediaCache,
+  type SmartMediaCache,
+  type MediaCacheEntry,
+} from "./performance/smart-media-cache.js";
+
+export {
+  createBackgroundAssetLoader,
+  type BackgroundAssetLoader,
+  type AssetLoadJob,
+} from "./performance/asset-loader.js";
 
 export {
   createKeyboardEditing,
   type KeyboardEditing,
   type ShortcutBindingSpec,
+  type ShortcutConflict,
+  type ShortcutValidationResult,
 } from "./keyboard-editing/keyboard-editing.js";
+
+export {
+  createVideoWorkspaceLogger,
+  type VideoWorkspaceLogger,
+  type LogEntry,
+  type LogLevel,
+} from "./diagnostics/logger.js";
+
+export {
+  createCrashReporter,
+  type CrashReporter,
+  type CrashReport,
+} from "./diagnostics/crash-reporter.js";
+
+export {
+  createWorkspaceDiagnostics,
+  type WorkspaceDiagnostics,
+  type WorkspaceDiagnosticReport,
+} from "./diagnostics/workspace-diagnostics.js";
+
+export {
+  createBetaFeedbackStore,
+  type BetaFeedbackStore,
+  type BetaFeedbackItem,
+  type FeedbackCategory,
+  type FeedbackSeverity,
+} from "./beta/feedback.js";
+
+export {
+  createBetaReadiness,
+  type BetaReadiness,
+} from "./beta/beta-readiness.js";
+
+export {
+  createUxConsistencyReview,
+  type UxConsistencyReview,
+  type ConsistencyReport,
+} from "./ux/consistency-review.js";
+
+export {
+  createCrossPlatformHelpers,
+  type CrossPlatformHelpers,
+  type PlatformFamily,
+} from "./platform/cross-platform.js";
+
+export {
+  createA11yPolish,
+  type A11yPolish,
+} from "./accessibility/a11y-polish.js";

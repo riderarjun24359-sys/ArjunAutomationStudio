@@ -20,9 +20,22 @@ import {
   type WaveformService,
 } from "./audio-waveforms/audio-waveforms.js";
 import {
+  createA11yPolish,
+  type A11yPolish,
+} from "./accessibility/a11y-polish.js";
+import {
   createAutosaveStore,
   type AutosaveStore,
 } from "./autosave/autosave.js";
+import {
+  createBetaReadiness,
+  type BetaReadiness,
+} from "./beta/beta-readiness.js";
+import {
+  createBetaFeedbackStore,
+  type BetaFeedbackStore,
+  type FeedbackContextSnapshot,
+} from "./beta/feedback.js";
 import {
   createClipLinkingService,
   type ClipLinkingService,
@@ -31,6 +44,18 @@ import {
   createClipManager,
   type ClipManager,
 } from "./clip-manager/clip-manager.js";
+import {
+  createCrashReporter,
+  type CrashReporter,
+} from "./diagnostics/crash-reporter.js";
+import {
+  createVideoWorkspaceLogger,
+  type VideoWorkspaceLogger,
+} from "./diagnostics/logger.js";
+import {
+  createWorkspaceDiagnostics,
+  type WorkspaceDiagnostics,
+} from "./diagnostics/workspace-diagnostics.js";
 import {
   createInspectorPanelController,
   type InspectorPanelController,
@@ -53,6 +78,10 @@ import {
   type NestedSequencesService,
 } from "./nested-sequences/nested-sequences.js";
 import {
+  createBackgroundAssetLoader,
+  type BackgroundAssetLoader,
+} from "./performance/asset-loader.js";
+import {
   createBackgroundCache,
   type BackgroundCache,
 } from "./performance/background-cache.js";
@@ -65,14 +94,26 @@ import {
   type ProxyWorkflow,
 } from "./performance/proxy-workflow.js";
 import {
+  createSmartMediaCache,
+  type SmartMediaCache,
+} from "./performance/smart-media-cache.js";
+import {
   createTimelineOptimizer,
   type TimelineOptimizer,
 } from "./performance/timeline-optimizer.js";
+import {
+  createCrossPlatformHelpers,
+  type CrossPlatformHelpers,
+} from "./platform/cross-platform.js";
 import { createPlayhead, type Playhead } from "./playhead/playhead.js";
 import {
   createPreviewPanelController,
   type PreviewPanelController,
 } from "./preview-panel/preview-panel.js";
+import {
+  createEditErrorBoundary,
+  type EditErrorBoundary,
+} from "./recovery/error-boundary.js";
 import {
   createRecoveryStore,
   type RecoveryStore,
@@ -122,6 +163,7 @@ import {
 import {
   VIDEO_EDITING_COMMAND_IDS,
   VIDEO_EDITING_PANEL_IDS,
+  VIDEO_EDITING_RELEASE_FLAG,
   VIDEO_EDITING_SERVICE_IDS,
   VIDEO_EDITING_VERSION,
   type VideoEditingLifecycle,
@@ -130,6 +172,10 @@ import {
   createUndoRedoStack,
   type UndoRedoStack,
 } from "./undo-redo/undo-redo.js";
+import {
+  createUxConsistencyReview,
+  type UxConsistencyReview,
+} from "./ux/consistency-review.js";
 import {
   createWorkspaceVerification,
   type WorkspaceVerification,
@@ -203,14 +249,28 @@ export interface VideoEditingWorkspace {
   readonly backgroundCache: BackgroundCache;
   readonly memory: MemoryOptimizer;
   readonly keyboard: KeyboardEditing;
+  /** Release 0.1 — Professional Video Workspace Beta */
+  readonly smartCache: SmartMediaCache;
+  readonly assetLoader: BackgroundAssetLoader;
+  readonly errorBoundary: EditErrorBoundary;
+  readonly logger: VideoWorkspaceLogger;
+  readonly crashReporter: CrashReporter;
+  readonly diagnostics: WorkspaceDiagnostics;
+  readonly feedback: BetaFeedbackStore;
+  readonly uxConsistency: UxConsistencyReview;
+  readonly platform: CrossPlatformHelpers;
+  readonly a11y: A11yPolish;
+  readonly betaReadiness: BetaReadiness;
   boot(): void;
   shutdown(reason?: string): void;
   openSession(input: OpenEditingSessionInput): TimelineWorkspaceSession;
   closeSession(): void;
+  /** Run beta readiness verification (Release 0.1). */
+  verifyBetaReadiness(): ReturnType<BetaReadiness["verify"]>;
 }
 
 /**
- * Video Editing Workspace V2 — composition root (Sprint 18 + Sprint 19).
+ * Video Editing Workspace — composition root (Sprint 18 + Sprint 19 + Release 0.1).
  * Headless professional editing engine + workspace shell wiring.
  * Optional collaboration is read-only; no multi-user edit sync.
  */
@@ -256,6 +316,31 @@ export function createVideoEditingWorkspace(
   const ruler = createTimelineRuler();
   const keyboard = createKeyboardEditing();
   const memory = createMemoryOptimizer();
+  const uxConsistency = createUxConsistencyReview();
+  const platform = createCrossPlatformHelpers();
+  const a11y = createA11yPolish();
+  const betaReadiness = createBetaReadiness();
+  const logger = createVideoWorkspaceLogger({
+    events,
+    sessionId: () => activeSessionId,
+    category: "video-editing",
+  });
+  const crashReporter = createCrashReporter({
+    events,
+    sessionId: () => activeSessionId,
+    logger,
+  });
+  const feedback = createBetaFeedbackStore({
+    events,
+    editorVersion: VIDEO_EDITING_VERSION,
+    defaultContext: (): Partial<FeedbackContextSnapshot> => ({
+      dirty: autosave?.isDirty?.() ?? false,
+      clipCount: optimizer?.clipCount?.() ?? 0,
+      ...(activeSessionId ? { sessionId: activeSessionId } : {}),
+      ...(activeProjectId ? { projectId: activeProjectId } : {}),
+      ...(activeTimelineId ? { timelineId: activeTimelineId } : {}),
+    }),
+  });
 
   let tracks!: TrackManager;
   let clips!: ClipManager;
@@ -283,6 +368,20 @@ export function createVideoEditingWorkspace(
   let optimizer!: TimelineOptimizer;
   let proxyWorkflow!: ProxyWorkflow;
   let backgroundCache!: BackgroundCache;
+  let smartCache!: SmartMediaCache;
+  let assetLoader!: BackgroundAssetLoader;
+  let errorBoundary!: EditErrorBoundary;
+
+  const diagnostics = createWorkspaceDiagnostics({
+    logger,
+    memory,
+    optimizer: () => optimizer,
+    smartCache: () => smartCache,
+    autosave: () => autosave,
+    errorBoundary: () => errorBoundary,
+    crashReporter,
+    mediaDiagnostics: mediaEngine.diagnostics,
+  });
 
   const mediaBin = createMediaBin({
     mediaRegistry: mediaEngine.media,
@@ -492,15 +591,20 @@ export function createVideoEditingWorkspace(
       media: mediaEngine.media,
     });
 
+    smartCache = createSmartMediaCache({
+      events,
+      sessionId: () => activeSessionId,
+      proxyWorkflow,
+      maxEntries: memory.limits().maxMediaCacheEntries,
+    });
+
     preview = createPreviewPanelController({
       events,
       timeline: mediaEngine.timeline,
       timelineId: () => activeTimelineId,
       sessionId: () => activeSessionId,
     });
-    preview.setProxyResolver((mediaId) =>
-      proxyWorkflow.resolveProxyMediaId(mediaId),
-    );
+    preview.setProxyResolver((mediaId) => smartCache.resolveMediaId(mediaId));
 
     inspector = createInspectorPanelController({
       timeline: mediaEngine.timeline,
@@ -527,6 +631,25 @@ export function createVideoEditingWorkspace(
       optimizer,
     });
 
+    assetLoader = createBackgroundAssetLoader({
+      events,
+      sessionId: () => activeSessionId,
+      projectId: () => activeProjectId,
+      media: mediaEngine.media,
+      assets: foundation.assets,
+      mediaBin,
+      smartCache,
+      backgroundCache,
+    });
+
+    errorBoundary = createEditErrorBoundary({
+      events,
+      sessionId: () => activeSessionId,
+      timeline: mediaEngine.timeline,
+      timelineId: () => activeTimelineId,
+    });
+    errorBoundary.captureGoodState();
+
     timelineWorkspace.bindControllers({ tracks, clips, playhead, zoom });
 
     events.subscribe("video-editing.playhead.changed", (payload) => {
@@ -537,6 +660,10 @@ export function createVideoEditingWorkspace(
     });
 
     recovery.checkpoint("session", "session open");
+    logger.info("Editing session controllers wired", {
+      timelineId: activeTimelineId,
+      projectId: activeProjectId,
+    });
   }
 
   function registerShellIntegration(workspaceId: string): void {
@@ -640,23 +767,9 @@ export function createVideoEditingWorkspace(
       VIDEO_EDITING_PANEL_IDS.inspector,
     ]);
 
-    // High contrast + keyboard-first prefs (Sprint 12 a11y + theme integration)
-    shell.accessibility.setPreference("keyboardNavigation", true);
-    shell.accessibility.setPreference("screenReaderHints", true);
-    shell.accessibility.setPreference("highContrast", true);
-    if (!shell.theme.get("ve-high-contrast")) {
-      shell.theme.register({
-        id: "ve-high-contrast",
-        name: "Video Editing High Contrast",
-        base: "high-contrast",
-        tokens: {
-          "bg.canvas": "#000000",
-          "fg.primary": "#FFFFFF",
-          "accent.edit": "#FFFF00",
-          "track.border": "#FFFFFF",
-        },
-      });
-    }
+    // High contrast + keyboard-first prefs (Release 0.1 a11y polish)
+    a11y.ensureHighContrast(shell, workspaceId);
+    a11y.ensureFocusOrder(shell, workspaceId);
 
     registerCommands();
     keyboard.applyDefaults(shell);
@@ -930,11 +1043,42 @@ export function createVideoEditingWorkspace(
         handler: () => {
           const latest = recovery.latest("session") ?? recovery.latest();
           if (!latest) {
-            shell.accessibility.announce("No recovery snapshot", "assertive");
+            a11y.announce(shell, "No recovery snapshot", "assertive", "restore");
             return;
           }
           recovery.restore(latest.snapshot.id);
-          shell.accessibility.announce("Session restored", "assertive");
+          a11y.announce(shell, "Session restored", "assertive", "restore");
+        },
+      },
+      {
+        id: VIDEO_EDITING_COMMAND_IDS.submitFeedback,
+        title: "Submit Beta Feedback",
+        keywords: ["feedback", "beta", "report"],
+        handler: () => {
+          feedback.submit({
+            category: "other",
+            severity: "medium",
+            message: "In-app beta feedback shortcut",
+            tags: ["shortcut"],
+          });
+          a11y.announceOp(shell, "feedback", "Beta feedback recorded", "polite");
+        },
+      },
+      {
+        id: VIDEO_EDITING_COMMAND_IDS.runDiagnostics,
+        title: "Run Workspace Diagnostics",
+        keywords: ["diagnostics", "health", "report"],
+        handler: () => {
+          const report = diagnostics.collect();
+          logger.info("Diagnostics collected", {
+            errors: report.summary.errors,
+            warnings: report.summary.warnings,
+          });
+          a11y.announce(
+            shell,
+            `Diagnostics: ${report.summary.errors} errors, ${report.summary.warnings} warnings`,
+            "polite",
+          );
         },
       },
     ];
@@ -967,6 +1111,13 @@ export function createVideoEditingWorkspace(
         defaultEnabled: true,
       });
     }
+    if (!kernel.featureFlags.has(VIDEO_EDITING_RELEASE_FLAG)) {
+      kernel.featureFlags.define({
+        key: VIDEO_EDITING_RELEASE_FLAG,
+        description: "Professional Video Workspace Beta Release 0.1",
+        defaultEnabled: true,
+      });
+    }
 
     ensureEditingCapability(kernel);
 
@@ -979,6 +1130,14 @@ export function createVideoEditingWorkspace(
       [VIDEO_EDITING_SERVICE_IDS.ruler, () => ruler],
       [VIDEO_EDITING_SERVICE_IDS.keyboardEditing, () => keyboard],
       [VIDEO_EDITING_SERVICE_IDS.memory, () => memory],
+      [VIDEO_EDITING_SERVICE_IDS.logger, () => logger],
+      [VIDEO_EDITING_SERVICE_IDS.crashReporter, () => crashReporter],
+      [VIDEO_EDITING_SERVICE_IDS.diagnostics, () => diagnostics],
+      [VIDEO_EDITING_SERVICE_IDS.feedback, () => feedback],
+      [VIDEO_EDITING_SERVICE_IDS.uxConsistency, () => uxConsistency],
+      [VIDEO_EDITING_SERVICE_IDS.crossPlatform, () => platform],
+      [VIDEO_EDITING_SERVICE_IDS.a11yPolish, () => a11y],
+      [VIDEO_EDITING_SERVICE_IDS.betaReadiness, () => betaReadiness],
     ];
 
     for (const [id, factory] of registrations) {
@@ -1000,6 +1159,7 @@ export function createVideoEditingWorkspace(
             lifecycle,
             sessionId: activeSessionId || undefined,
             v2: kernel.featureFlags.isEnabled("video-editing.workspace.v2"),
+            release01: kernel.featureFlags.isEnabled(VIDEO_EDITING_RELEASE_FLAG),
           },
         };
       });
@@ -1101,6 +1261,23 @@ export function createVideoEditingWorkspace(
     },
     memory,
     keyboard,
+    get smartCache() {
+      return smartCache;
+    },
+    get assetLoader() {
+      return assetLoader;
+    },
+    get errorBoundary() {
+      return errorBoundary;
+    },
+    logger,
+    crashReporter,
+    diagnostics,
+    feedback,
+    uxConsistency,
+    platform,
+    a11y,
+    betaReadiness,
 
     boot() {
       if (lifecycle === "booted") {
@@ -1128,6 +1305,9 @@ export function createVideoEditingWorkspace(
       registerKernelIntegration();
 
       lifecycle = "booted";
+      logger.info("Video editing workspace booted", {
+        version: VIDEO_EDITING_VERSION,
+      });
       events.publish("video-editing.booted", {
         version: VIDEO_EDITING_VERSION,
       });
@@ -1154,6 +1334,9 @@ export function createVideoEditingWorkspace(
       }
       if (!kernel.featureFlags.isEnabled("video-editing.workspace.v2")) {
         throw new Error("Feature flag video-editing.workspace.v2 is disabled");
+      }
+      if (!kernel.featureFlags.isEnabled(VIDEO_EDITING_RELEASE_FLAG)) {
+        throw new Error(`Feature flag ${VIDEO_EDITING_RELEASE_FLAG} is disabled`);
       }
       const workspaceId = input.workspaceId ?? `ve-ws-${input.sessionId}`;
       registerShellIntegration(workspaceId);
@@ -1192,7 +1375,23 @@ export function createVideoEditingWorkspace(
       inspector.refresh(clips.getSelection());
       optimizer.rebuildIndex();
       minimap.refresh();
-      shell.accessibility.announce(
+      const mediaIds = mediaBin.list(input.projectId).map((m) => m.mediaId);
+      if (mediaIds.length > 0) {
+        assetLoader.enqueueMany(mediaIds);
+        assetLoader.tick(8);
+        // Drain cache jobs enqueued by asset metadata warm-up (bounded).
+        let cacheTicks = 0;
+        while (
+          backgroundCache.pendingCount() > 0 &&
+          cacheTicks < 32
+        ) {
+          backgroundCache.tick();
+          cacheTicks += 1;
+        }
+      }
+      a11y.announceOp(
+        shell,
+        "session-open",
         "Professional video editing session opened",
         "polite",
       );
@@ -1201,13 +1400,32 @@ export function createVideoEditingWorkspace(
 
     closeSession() {
       if (autosave?.isDirty()) {
-        autosave.saveNow("session close");
+        try {
+          autosave.saveNow("session close");
+        } catch (err) {
+          crashReporter.capture(err, { op: "session-close-autosave" });
+        }
       }
       recovery?.checkpoint("session", "session close");
       timelineWorkspace.close();
       activeSessionId = "";
       activeTimelineId = "";
       activeProjectId = "";
+    },
+
+    verifyBetaReadiness() {
+      return betaReadiness.verify({
+        kernel,
+        shell,
+        keyboard,
+        memory,
+        ux: uxConsistency,
+        a11y,
+        crashReporter,
+        feedback,
+        ...(optimizer !== undefined ? { optimizer } : {}),
+        version: VIDEO_EDITING_VERSION,
+      });
     },
   };
 
@@ -1243,6 +1461,11 @@ function ensureEditingCapability(kernel: StudioKernel): void {
           id: "video-editing-workspace-v2",
           description:
             "Professional editing: multi-track, slip/slide/roll, audio, recovery, proxy (Sprint 19)",
+        },
+        {
+          id: "video-editing-workspace-release-0.1",
+          description:
+            "Beta hardening: large timelines, cache, autosave, diagnostics, feedback (Release 0.1)",
         },
       ],
     });

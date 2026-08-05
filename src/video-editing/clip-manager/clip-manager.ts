@@ -19,6 +19,11 @@ export interface PlaceClipInput {
 
 export interface ClipManager {
   place(input: PlaceClipInput): TimelineClip;
+  /**
+   * Bulk place for large projects — single undo snapshot (Release 0.1).
+   * Avoids O(n) snapshot cost of calling place() in a loop.
+   */
+  placeMany(inputs: readonly PlaceClipInput[]): readonly TimelineClip[];
   move(clipId: string, startMs: number, trackId?: string): TimelineClip;
   select(clipIds: readonly string[], trackIds?: readonly string[]): EditingSelection;
   clearSelection(): EditingSelection;
@@ -131,6 +136,59 @@ export function createClipManager(deps: {
       });
       setSelection({ clipIds: [clip.id], trackIds: [clip.trackId] });
       return clip;
+    },
+
+    placeMany(inputs) {
+      if (inputs.length === 0) {
+        return Object.freeze([]);
+      }
+      const before = timeline.exportSnapshot(timelineId());
+      const flagsBefore = new Map(tracks.exportFlags());
+      const placed: TimelineClip[] = [];
+      let maxEnd = 0;
+      for (const input of inputs) {
+        assertTrackEditable(input.trackId);
+        const inPointMs = input.inPointMs ?? 0;
+        const outPointMs =
+          input.outPointMs ??
+          (input.mediaDurationMs !== undefined
+            ? inPointMs + input.mediaDurationMs
+            : inPointMs + 1000);
+        const clip = timeline.addClip({
+          id: input.id,
+          trackId: input.trackId,
+          mediaId: input.mediaId,
+          inPointMs,
+          outPointMs,
+          startMs: input.startMs,
+          ...(input.name !== undefined ? { name: input.name } : {}),
+        });
+        placed.push(clip);
+        maxEnd = Math.max(
+          maxEnd,
+          clip.startMs + (clip.outPointMs - clip.inPointMs),
+        );
+      }
+      const tl = timeline.getTimeline(timelineId());
+      if (tl && maxEnd > tl.durationMs) {
+        timeline.updateTimeline(timelineId(), { durationMs: maxEnd });
+      }
+      markDirty();
+      pushTimelineEdit(
+        `cmd-place-many-${placed.length}-${Date.now()}`,
+        `Place ${placed.length} clips`,
+        flagsBefore,
+        before,
+      );
+      const last = placed[placed.length - 1]!;
+      events.publish("video-editing.clip.placed", {
+        sessionId: sessionId(),
+        clipId: last.id,
+        trackId: last.trackId,
+        mediaId: last.mediaId,
+      });
+      setSelection({ clipIds: [last.id], trackIds: [last.trackId] });
+      return Object.freeze(placed);
     },
 
     move(clipId, startMs, trackId) {

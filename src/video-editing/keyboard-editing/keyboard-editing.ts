@@ -1,4 +1,5 @@
 import type { StudioShell } from "../../workspace/studio-shell.js";
+import { normalizeChord } from "../../workspace/keyboard-shortcut-engine/keyboard-shortcut-engine.js";
 import { VIDEO_EDITING_COMMAND_IDS } from "../types.js";
 
 export interface ShortcutBindingSpec {
@@ -7,17 +8,34 @@ export interface ShortcutBindingSpec {
   readonly commandId: string;
 }
 
+export interface ShortcutConflict {
+  readonly chord: string;
+  readonly bindingIds: readonly string[];
+}
+
+export interface ShortcutValidationResult {
+  readonly ok: boolean;
+  readonly normalizedChord?: string;
+  readonly errors: readonly string[];
+}
+
 /**
- * Keyboard-first editing — registers default + custom shortcuts via shell engine.
+ * Keyboard-first editing — defaults, conflict detection, custom validation.
  */
 export interface KeyboardEditing {
   defaultBindings(): readonly ShortcutBindingSpec[];
+  /** Human-readable defaults documentation lines. */
+  defaultsDocumentation(): readonly string[];
   applyDefaults(shell: StudioShell): number;
   bindCustom(
     shell: StudioShell,
     binding: ShortcutBindingSpec,
   ): void;
   listBound(shell: StudioShell): readonly ShortcutBindingSpec[];
+  detectConflicts(
+    bindings?: readonly ShortcutBindingSpec[],
+  ): readonly ShortcutConflict[];
+  validateCustom(binding: ShortcutBindingSpec): ShortcutValidationResult;
 }
 
 const DEFAULTS: readonly ShortcutBindingSpec[] = Object.freeze([
@@ -116,7 +134,46 @@ const DEFAULTS: readonly ShortcutBindingSpec[] = Object.freeze([
     chord: "Ctrl+Alt+S",
     commandId: VIDEO_EDITING_COMMAND_IDS.crashCheckpoint,
   },
+  {
+    id: "ve.autosave",
+    chord: "Ctrl+S",
+    commandId: VIDEO_EDITING_COMMAND_IDS.autosaveNow,
+  },
+  {
+    id: "ve.feedback",
+    chord: "Ctrl+Shift+F1",
+    commandId: VIDEO_EDITING_COMMAND_IDS.submitFeedback,
+  },
 ]);
+
+function detectConflictsIn(
+  bindings: readonly ShortcutBindingSpec[],
+): ShortcutConflict[] {
+  const byChord = new Map<string, string[]>();
+  for (const b of bindings) {
+    let chord: string;
+    try {
+      chord = normalizeChord(b.chord);
+    } catch {
+      continue;
+    }
+    const list = byChord.get(chord) ?? [];
+    list.push(b.id);
+    byChord.set(chord, list);
+  }
+  const conflicts: ShortcutConflict[] = [];
+  for (const [chord, ids] of byChord) {
+    if (ids.length > 1) {
+      conflicts.push(
+        Object.freeze({
+          chord,
+          bindingIds: Object.freeze([...ids]),
+        }),
+      );
+    }
+  }
+  return conflicts;
+}
 
 export function createKeyboardEditing(): KeyboardEditing {
   return {
@@ -124,22 +181,60 @@ export function createKeyboardEditing(): KeyboardEditing {
       return DEFAULTS;
     },
 
+    defaultsDocumentation() {
+      return Object.freeze(
+        DEFAULTS.map(
+          (b) => `${b.chord.padEnd(18)} → ${b.commandId} (${b.id})`,
+        ),
+      );
+    },
+
     applyDefaults(shell) {
       let n = 0;
       for (const s of DEFAULTS) {
         if (!shell.shortcuts.get(s.id)) {
-          shell.shortcuts.bind(s);
-          n += 1;
+          try {
+            shell.shortcuts.bind(s);
+            n += 1;
+          } catch {
+            // Chord may already be used by shell defaults — skip
+          }
         }
       }
       return n;
     },
 
     bindCustom(shell, binding) {
+      const validation = this.validateCustom(binding);
+      if (!validation.ok) {
+        throw new Error(validation.errors.join("; "));
+      }
+      const conflicts = detectConflictsIn([
+        ...this.listBound(shell).filter((b) => b.id !== binding.id),
+        binding,
+      ]);
+      if (conflicts.length > 0) {
+        throw new Error(
+          `Shortcut conflict on ${conflicts[0]!.chord}: ${conflicts[0]!.bindingIds.join(", ")}`,
+        );
+      }
       if (shell.shortcuts.get(binding.id)) {
         shell.shortcuts.unbind(binding.id);
       }
-      shell.shortcuts.bind(binding);
+      // Also unbind any existing binding that uses this chord
+      const chord = validation.normalizedChord!;
+      for (const existing of shell.shortcuts.list()) {
+        if (
+          existing.id !== binding.id &&
+          normalizeChord(existing.chord) === chord
+        ) {
+          shell.shortcuts.unbind(existing.id);
+        }
+      }
+      shell.shortcuts.bind({
+        ...binding,
+        chord: validation.normalizedChord!,
+      });
     },
 
     listBound(shell) {
@@ -155,6 +250,35 @@ export function createKeyboardEditing(): KeyboardEditing {
         }
       }
       return Object.freeze(out);
+    },
+
+    detectConflicts(bindings) {
+      return Object.freeze(detectConflictsIn(bindings ?? DEFAULTS));
+    },
+
+    validateCustom(binding) {
+      const errors: string[] = [];
+      if (!binding.id || binding.id.trim().length === 0) {
+        errors.push("Binding id is required");
+      }
+      if (!binding.commandId.startsWith("video-editing.")) {
+        errors.push("commandId must be a video-editing.* command");
+      }
+      const known = new Set(Object.values(VIDEO_EDITING_COMMAND_IDS));
+      if (!known.has(binding.commandId as (typeof VIDEO_EDITING_COMMAND_IDS)[keyof typeof VIDEO_EDITING_COMMAND_IDS])) {
+        errors.push(`Unknown commandId: ${binding.commandId}`);
+      }
+      let normalizedChord: string | undefined;
+      try {
+        normalizedChord = normalizeChord(binding.chord);
+      } catch (err) {
+        errors.push(err instanceof Error ? err.message : String(err));
+      }
+      return Object.freeze({
+        ok: errors.length === 0,
+        ...(normalizedChord !== undefined ? { normalizedChord } : {}),
+        errors: Object.freeze(errors),
+      });
     },
   };
 }

@@ -4,6 +4,12 @@ import type {
   TimelineDocumentSnapshot,
 } from "../../media-engine/timeline-data-model/timeline-data-model.js";
 import type { RecoverySnapshot } from "../types.js";
+import {
+  createSessionRestoreValidator,
+  type SessionEnvelope,
+  type SessionRestoreValidator,
+  type SessionRestoreVerdict,
+} from "./session-restore.js";
 
 export interface RecoveryPayload {
   readonly snapshot: RecoverySnapshot;
@@ -13,6 +19,7 @@ export interface RecoveryPayload {
 
 /**
  * Crash recovery / auto backup / session restore — in-memory serializable store.
+ * Release 0.1: schema-validated envelopes + reject/repair invalid sessions.
  */
 export interface RecoveryStore {
   checkpoint(kind: RecoverySnapshot["kind"], note?: string): RecoverySnapshot;
@@ -25,9 +32,14 @@ export interface RecoveryStore {
   setBackupIntervalMs(ms: number): void;
   getBackupIntervalMs(): number;
   clear(): void;
-  /** Serializable export for persistence layers */
+  /** Serializable export for persistence layers (schema envelope) */
   serialize(): string;
   hydrate(serialized: string): number;
+  /** Validate a serialized session without applying it */
+  validateSession(serialized: string): SessionRestoreVerdict;
+  /** Restore from validated envelope JSON */
+  restoreValidated(serialized: string): RecoveryPayload;
+  sessionRestore(): SessionRestoreValidator;
 }
 
 export function createRecoveryStore(deps: {
@@ -43,6 +55,7 @@ export function createRecoveryStore(deps: {
   let lastBackupAt = 0;
   let seq = 0;
   const payloads = new Map<string, RecoveryPayload>();
+  const sessionRestore = createSessionRestoreValidator();
 
   function create(kind: RecoverySnapshot["kind"], note?: string): RecoverySnapshot {
     const id = `recovery-${kind}-${++seq}`;
@@ -66,6 +79,22 @@ export function createRecoveryStore(deps: {
       kind,
     });
     return snap;
+  }
+
+  function applyEnvelope(envelope: SessionEnvelope): RecoveryPayload {
+    const payload: RecoveryPayload = Object.freeze({
+      snapshot: envelope.snapshot,
+      timeline: envelope.timeline,
+      ...(envelope.meta !== undefined ? { meta: envelope.meta } : {}),
+    });
+    payloads.set(envelope.snapshot.id, payload);
+    timeline.importSnapshot(envelope.timeline);
+    events.publish("video-editing.recovery.restored", {
+      sessionId: sessionId(),
+      recoveryId: envelope.snapshot.id,
+      kind: envelope.snapshot.kind,
+    });
+    return payload;
   }
 
   return {
@@ -131,30 +160,65 @@ export function createRecoveryStore(deps: {
     },
 
     serialize() {
-      const rows = [...payloads.values()].map((p) => ({
-        snapshot: {
-          ...p.snapshot,
-          createdAt: p.snapshot.createdAt.toISOString(),
-        },
-        timeline: p.timeline,
-      }));
-      return JSON.stringify(rows);
+      const rows = [...payloads.values()].map((p) =>
+        sessionRestore.wrap({
+          snapshot: p.snapshot,
+          timeline: p.timeline,
+          ...(p.meta !== undefined ? { meta: p.meta } : {}),
+        }),
+      );
+      return JSON.stringify(
+        rows.map((env) => ({
+          ...env,
+          snapshot: {
+            ...env.snapshot,
+            createdAt: env.snapshot.createdAt.toISOString(),
+          },
+        })),
+      );
     },
 
     hydrate(serialized) {
-      const rows = JSON.parse(serialized) as Array<{
-        snapshot: Omit<RecoverySnapshot, "createdAt"> & { createdAt: string };
-        timeline: TimelineDocumentSnapshot;
-      }>;
+      let rows: unknown;
+      try {
+        rows = JSON.parse(serialized);
+      } catch {
+        throw new Error("Recovery hydrate failed: invalid JSON");
+      }
+      if (!Array.isArray(rows)) {
+        // Single envelope
+        const verdict = sessionRestore.validateEnvelope(rows);
+        if (!verdict.ok) {
+          throw new Error(`Recovery hydrate rejected: ${verdict.reason}`);
+        }
+        payloads.set(
+          verdict.envelope.snapshot.id,
+          Object.freeze({
+            snapshot: verdict.envelope.snapshot,
+            timeline: verdict.envelope.timeline,
+            ...(verdict.envelope.meta !== undefined
+              ? { meta: verdict.envelope.meta }
+              : {}),
+          }),
+        );
+        return 1;
+      }
       let count = 0;
       for (const row of rows) {
-        const snap: RecoverySnapshot = Object.freeze({
-          ...row.snapshot,
-          createdAt: new Date(row.snapshot.createdAt),
-        });
+        const verdict = sessionRestore.validateEnvelope(row);
+        if (!verdict.ok) {
+          continue; // skip corrupt entries
+        }
+        const snap = verdict.envelope.snapshot;
         payloads.set(
           snap.id,
-          Object.freeze({ snapshot: snap, timeline: row.timeline }),
+          Object.freeze({
+            snapshot: snap,
+            timeline: verdict.envelope.timeline,
+            ...(verdict.envelope.meta !== undefined
+              ? { meta: verdict.envelope.meta }
+              : {}),
+          }),
         );
         count += 1;
         const num = Number(snap.id.split("-").pop());
@@ -163,6 +227,36 @@ export function createRecoveryStore(deps: {
         }
       }
       return count;
+    },
+
+    validateSession(serialized) {
+      // Accept array (latest) or single envelope
+      try {
+        const parsed = JSON.parse(serialized) as unknown;
+        if (Array.isArray(parsed)) {
+          const last = parsed[parsed.length - 1];
+          return sessionRestore.validateEnvelope(last);
+        }
+        return sessionRestore.validateEnvelope(parsed);
+      } catch {
+        return {
+          ok: false,
+          reason: "JSON parse failed",
+          code: "parse-error",
+        };
+      }
+    },
+
+    restoreValidated(serialized) {
+      const verdict = this.validateSession(serialized);
+      if (!verdict.ok) {
+        throw new Error(`Invalid session: ${verdict.reason} (${verdict.code})`);
+      }
+      return applyEnvelope(verdict.envelope);
+    },
+
+    sessionRestore() {
+      return sessionRestore;
     },
   };
 }

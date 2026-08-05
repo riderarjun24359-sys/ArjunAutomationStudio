@@ -341,6 +341,52 @@ export type KernelEventMap = {
     usingProxy?: boolean;
   };
   "video-editing.dirty.changed": { sessionId: string; dirty: boolean };
+  /** Release 0.1 — Professional Video Workspace Beta */
+  "video-editing.autosave.failed": {
+    sessionId: string;
+    attempt: number;
+    error: string;
+  };
+  "video-editing.cache.put": {
+    sessionId: string;
+    key: string;
+    kind: string;
+    mediaId: string;
+  };
+  "video-editing.cache.evicted": {
+    sessionId: string;
+    key: string;
+  };
+  "video-editing.asset.load": {
+    sessionId: string;
+    jobId: string;
+    mediaId: string;
+    status: string;
+  };
+  "video-editing.edit.error": {
+    sessionId: string;
+    op: string;
+    message: string;
+    recovered: boolean;
+    severity: string;
+  };
+  "video-editing.log": {
+    level: string;
+    category: string;
+    message: string;
+    sessionId?: string;
+  };
+  "video-editing.crash.captured": {
+    crashId: string;
+    message: string;
+    sessionId?: string;
+  };
+  "video-editing.feedback.submitted": {
+    feedbackId: string;
+    category: string;
+    severity: string;
+    sessionId?: string;
+  };
   /** Collaboration & Review Foundation (Sprint 15) */
   "collaboration.booted": { version: string };
   "collaboration.shutdown": { reason?: string };

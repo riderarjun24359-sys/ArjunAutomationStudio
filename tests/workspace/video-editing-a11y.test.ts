@@ -88,5 +88,13 @@ describe("Video editing accessibility verification", () => {
     expect(ve.shell.shortcuts.get("ve.frame-fwd")?.commandId).toBe(
       VIDEO_EDITING_COMMAND_IDS.stepFrameForward,
     );
+
+    // Release 0.1 — a11y polish coverage + high contrast theme active
+    expect(ve.a11y.coveredOps()).toContain("feedback");
+    expect(ve.shell.theme.getActiveId()).toBe("ve-high-contrast");
+    ve.a11y.focusPanel(ve.shell, "ve-a11y", VIDEO_EDITING_PANEL_IDS.timeline);
+    expect(
+      ve.a11y.listAnnouncements().some((a) => /Focused/i.test(a.message)),
+    ).toBe(true);
   });
 });

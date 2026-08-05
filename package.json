@@ -2,7 +2,7 @@
   "name": "@arjun-automation-studio/kernel",
   "version": "0.1.0",
   "private": true,
-  "description": "Studio Kernel (Sprint 10) + Workspace Framework (Sprint 12) + Project & Asset Foundation (Sprint 13) + Media Engine Foundation (Sprint 14) + Collaboration & Review Foundation (Sprint 15) + Creator Workflow scaffolding (Sprint 16) + End-to-End Creator Workflow (Sprint 17) + Video Editing Workspace V1 (Sprint 18) + Professional Video Editing Workspace V2 (Sprint 19) for Arjun Automation Studio",
+  "description": "Studio Kernel (Sprint 10) + Workspace Framework (Sprint 12) + Project & Asset Foundation (Sprint 13) + Media Engine Foundation (Sprint 14) + Collaboration & Review Foundation (Sprint 15) + Creator Workflow scaffolding (Sprint 16) + End-to-End Creator Workflow (Sprint 17) + Video Editing Workspace V1 (Sprint 18) + Professional Video Editing Workspace V2 (Sprint 19) + Professional Video Workspace Beta (Release 0.1) for Arjun Automation Studio",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

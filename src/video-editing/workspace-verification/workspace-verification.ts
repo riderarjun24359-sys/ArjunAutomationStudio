@@ -6,6 +6,7 @@ import type { UndoRedoStack } from "../undo-redo/undo-redo.js";
 import {
   VIDEO_EDITING_COMMAND_IDS,
   VIDEO_EDITING_PANEL_IDS,
+  VIDEO_EDITING_RELEASE_FLAG,
   type VerificationFinding,
   type VerificationReport,
   type VideoEditingLifecycle,
@@ -54,6 +55,12 @@ export function createWorkspaceVerification(): WorkspaceVerification {
         "feature-flag-v2",
         workspace.kernel.featureFlags.isEnabled("video-editing.workspace.v2"),
         "feature flag video-editing.workspace.v2 enabled",
+      );
+
+      check(
+        "feature-flag-release-0.1",
+        workspace.kernel.featureFlags.isEnabled(VIDEO_EDITING_RELEASE_FLAG),
+        `feature flag ${VIDEO_EDITING_RELEASE_FLAG} enabled`,
       );
 
       const session = workspace.timelineWorkspace.getSession();
