@@ -1,4 +1,4 @@
-# Source — Studio Kernel + Workspace + Project & Asset + Media Engine + Collaboration + Creator E2E + Video Editing + Audio Editing
+# Source — Studio Kernel + Workspace + Project & Asset + Media Engine + Collaboration + Creator E2E + Video Editing + Audio Editing + Design Editing
 
 Application code for Arjun Automation Studio.
 
@@ -14,11 +14,12 @@ Application code for Arjun Automation Studio.
 - **Sprint 19** — Professional Video Editing Workspace V2 (extends `src/video-editing/`)
 - **Release 0.1** — Professional Video Workspace Beta (hardens `src/video-editing/`, version `0.1.0`)
 - **Release 0.2** — Professional Audio Workspace (`src/audio-editing/`, version `0.2.0`)
+- **Release 0.3** — Professional Design Workspace (`src/design-editing/`, version `0.3.0`)
 
 ## Package
 
 - **Name:** `@arjun-automation-studio/kernel`
-- **Entry:** `src/index.ts` → kernel + workspace + project-asset + media-engine + collaboration + creator-workflow + creator-e2e-workflow + video-editing + audio-editing public APIs
+- **Entry:** `src/index.ts` → kernel + workspace + project-asset + media-engine + collaboration + creator-workflow + creator-e2e-workflow + video-editing + audio-editing + design-editing public APIs
 - **Language:** TypeScript (strict)
 - **Tests:** Vitest (`tests/unit`, `tests/integration`, `tests/architecture`, `tests/workflow`, `tests/workspace`, `tests/e2e`)
 
@@ -190,6 +191,32 @@ See:
 - [`architecture/RELEASE_0.1_PROFESSIONAL_VIDEO_WORKSPACE_BETA/README.md`](../architecture/RELEASE_0.1_PROFESSIONAL_VIDEO_WORKSPACE_BETA/README.md)
 - [`RELEASE_NOTES.md`](../RELEASE_NOTES.md)
 
+## Design Editing Workspace (Release 0.3)
+
+Headless professional design workspace under `src/design-editing/`.
+
+```ts
+import { createDesignWorkspace } from "@arjun-automation-studio/kernel";
+
+const de = createDesignWorkspace();
+de.boot();
+de.foundation.projects.create({ id: "p1", name: "Brand" });
+de.openSession({
+  sessionId: "s1",
+  workspaceId: "de-1",
+  projectId: "p1",
+  documentId: "doc1",
+});
+de.shapes.create({ id: "r1", kind: "rect", x: 0, y: 0, width: 200, height: 120 });
+de.exportPresets.enqueueExport({
+  presetId: "svg-vector",
+  projectId: "p1",
+  documentId: "doc1",
+});
+```
+
+See [`architecture/RELEASE_0.3_PROFESSIONAL_DESIGN_WORKSPACE/README.md`](../architecture/RELEASE_0.3_PROFESSIONAL_DESIGN_WORKSPACE/README.md).
+
 ## Explicitly out of scope (current package)
 
 Advanced VFX, Motion Graphics, AI Editing, Marketplace, Publishing, Cloud Rendering, multi-user edit sync, Advanced Color Grading, Authentication product, Business modules (billing), React/UI applications, Database, real websocket infra, and real ffmpeg/native codec bindings.
@@ -216,3 +243,5 @@ See also:
 - [`architecture/SPRINT_17_E2E_CREATOR_WORKFLOW/`](../architecture/SPRINT_17_E2E_CREATOR_WORKFLOW/)
 - [`architecture/SPRINT_18_VIDEO_EDITING_WORKSPACE_V1/`](../architecture/SPRINT_18_VIDEO_EDITING_WORKSPACE_V1/)
 - [`architecture/SPRINT_19_VIDEO_EDITING_WORKSPACE_V2/`](../architecture/SPRINT_19_VIDEO_EDITING_WORKSPACE_V2/)
+- [`architecture/RELEASE_0.2_PROFESSIONAL_AUDIO_WORKSPACE/`](../architecture/RELEASE_0.2_PROFESSIONAL_AUDIO_WORKSPACE/)
+- [`architecture/RELEASE_0.3_PROFESSIONAL_DESIGN_WORKSPACE/`](../architecture/RELEASE_0.3_PROFESSIONAL_DESIGN_WORKSPACE/)

@@ -577,6 +577,180 @@ export type KernelEventMap = {
     presetId: string;
     format: string;
   };
+  /** Professional Design Workspace (Release 0.3) */
+  "design-editing.booted": { version: string };
+  "design-editing.shutdown": { reason?: string };
+  "design-editing.document.opened": {
+    sessionId: string;
+    documentId: string;
+    projectId: string;
+  };
+  "design-editing.document.closed": {
+    sessionId: string;
+    documentId: string;
+  };
+  "design-editing.document.imported": {
+    sessionId: string;
+    documentId: string;
+    nodeCount: number;
+  };
+  "design-editing.page.activated": { sessionId: string; pageId: string };
+  "design-editing.page.added": { sessionId: string; pageId: string };
+  "design-editing.page.removed": { sessionId: string; pageId: string };
+  "design-editing.page.created": { sessionId: string; pageId: string };
+  "design-editing.artboard.added": {
+    sessionId: string;
+    artboardId: string;
+    pageId: string;
+  };
+  "design-editing.artboard.removed": {
+    sessionId: string;
+    artboardId: string;
+  };
+  "design-editing.artboard.created": {
+    sessionId: string;
+    artboardId: string;
+  };
+  "design-editing.node.added": {
+    sessionId: string;
+    nodeId: string;
+    kind: string;
+  };
+  "design-editing.node.updated": { sessionId: string; nodeId: string };
+  "design-editing.node.removed": { sessionId: string; nodeId: string };
+  "design-editing.selection.changed": {
+    sessionId: string;
+    nodeIds: readonly string[];
+    pageId: string;
+  };
+  "design-editing.canvas.camera": {
+    sessionId: string;
+    x: number;
+    y: number;
+    zoom: number;
+  };
+  "design-editing.layers.reordered": {
+    sessionId: string;
+    nodeId: string;
+    parentId: string;
+  };
+  "design-editing.shape.created": {
+    sessionId: string;
+    nodeId: string;
+    kind: string;
+  };
+  "design-editing.pen.begin": { sessionId: string; nodeId: string };
+  "design-editing.pen.closed": { sessionId: string; nodeId: string };
+  "design-editing.pencil.begin": { sessionId: string; nodeId: string };
+  "design-editing.pencil.ended": {
+    sessionId: string;
+    nodeId: string;
+    pointCount: number;
+  };
+  "design-editing.brush.begin": {
+    sessionId: string;
+    nodeId: string;
+    size: number;
+  };
+  "design-editing.brush.ended": { sessionId: string; nodeId: string };
+  "design-editing.eraser.removed": { sessionId: string; nodeId: string };
+  "design-editing.text.created": { sessionId: string; nodeId: string };
+  "design-editing.color.changed": {
+    sessionId: string;
+    foreground: { r: number; g: number; b: number; a: number };
+    background: { r: number; g: number; b: number; a: number };
+  };
+  "design-editing.boolean.applied": {
+    sessionId: string;
+    resultId: string;
+    op: string;
+    partCount: number;
+  };
+  "design-editing.group.created": {
+    sessionId: string;
+    groupId: string;
+    childCount: number;
+  };
+  "design-editing.group.ungrouped": {
+    sessionId: string;
+    groupId: string;
+    childIds: readonly string[];
+  };
+  "design-editing.asset.registered": { sessionId: string; assetId: string };
+  "design-editing.component.registered": {
+    sessionId: string;
+    componentId: string;
+  };
+  "design-editing.component.instantiated": {
+    sessionId: string;
+    componentId: string;
+    instanceId: string;
+  };
+  "design-editing.brand-kit.registered": { sessionId: string; kitId: string };
+  "design-editing.icon.registered": { sessionId: string; iconId: string };
+  "design-editing.illustration.registered": {
+    sessionId: string;
+    illustrationId: string;
+  };
+  "design-editing.gradient.registered": {
+    sessionId: string;
+    gradientId: string;
+  };
+  "design-editing.pattern.registered": {
+    sessionId: string;
+    patternId: string;
+  };
+  "design-editing.template.registered": {
+    sessionId: string;
+    templateId: string;
+  };
+  "design-editing.template.applied": {
+    sessionId: string;
+    templateId: string;
+    pageId: string;
+  };
+  "design-editing.version.recorded": {
+    projectId: string;
+    documentId: string;
+    versionId: string;
+    assetId: string;
+  };
+  "design-editing.undo": {
+    sessionId: string;
+    commandId: string;
+    label: string;
+  };
+  "design-editing.redo": {
+    sessionId: string;
+    commandId: string;
+    label: string;
+  };
+  "design-editing.dirty.changed": { sessionId: string; dirty: boolean };
+  "design-editing.autosaved": {
+    sessionId: string;
+    documentId: string;
+    revision: number;
+  };
+  "design-editing.recovery.checkpoint": {
+    sessionId: string;
+    recoveryId: string;
+    kind: "crash" | "backup" | "session";
+  };
+  "design-editing.recovery.restored": {
+    sessionId: string;
+    recoveryId: string;
+    kind: "crash" | "backup" | "session";
+  };
+  "design-editing.export-preset.registered": {
+    sessionId: string;
+    presetId: string;
+  };
+  "design-editing.export.enqueued": {
+    sessionId: string;
+    jobId: string;
+    presetId: string;
+    format: string;
+  };
   /** Collaboration & Review Foundation (Sprint 15) */
   "collaboration.booted": { version: string };
   "collaboration.shutdown": { reason?: string };

@@ -13,7 +13,9 @@ export type WorkspaceKind =
   /** Sprint 18 — Video Editing Workspace V1 */
   | "video-editing"
   /** Release 0.2 — Professional Audio Workspace */
-  | "audio-editing";
+  | "audio-editing"
+  /** Release 0.3 — Professional Design Workspace */
+  | "design-editing";
 
 export type WorkspaceLifecycle = "active" | "paused" | "archived" | "offboarded";
 

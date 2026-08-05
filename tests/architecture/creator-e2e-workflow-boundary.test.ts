@@ -19,6 +19,7 @@ const ALLOWED_TOP_LEVEL = new Set([
   "creator-e2e-workflow",
   "video-editing",
   "audio-editing",
+  "design-editing",
 ]);
 
 const FORBIDDEN_PATH_FRAGMENTS = [

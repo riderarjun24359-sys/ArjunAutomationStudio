@@ -18,6 +18,7 @@ const ALLOWED_TOP_LEVEL = new Set([
   "creator-e2e-workflow",
   "video-editing",
   "audio-editing",
+  "design-editing",
 ]);
 
 /** Forbidden product domains for Sprint 18/19 — professional editing only */

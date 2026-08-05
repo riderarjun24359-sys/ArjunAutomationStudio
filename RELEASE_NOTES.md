@@ -1,5 +1,23 @@
 # Release Notes — Arjun Automation Studio
 
+## Professional Design Workspace 0.3.0
+
+See the full notes at [`architecture/RELEASE_0.3_PROFESSIONAL_DESIGN_WORKSPACE/RELEASE_NOTES.md`](./architecture/RELEASE_0.3_PROFESSIONAL_DESIGN_WORKSPACE/RELEASE_NOTES.md).
+
+### Highlights
+
+- New Design Workspace (`createDesignWorkspace`) with infinite canvas, pages/artboards/layers
+- Vector drawing tools, alignment/snapping/boolean ops, asset & brand libraries
+- Export presets (SVG real; PNG/JPG/PDF stub jobs) + batch export, templates, autosave/recovery
+
+### Known beta limits
+
+Headless vector engine only; AABB boolean helpers; raster/PDF export stubs; no multi-user live design sync.
+
+## Professional Audio Workspace 0.2.0
+
+See the full notes at [`architecture/RELEASE_0.2_PROFESSIONAL_AUDIO_WORKSPACE/RELEASE_NOTES.md`](./architecture/RELEASE_0.2_PROFESSIONAL_AUDIO_WORKSPACE/RELEASE_NOTES.md).
+
 ## Professional Video Workspace 0.1.0 (Beta)
 
 See the full notes at [`architecture/RELEASE_0.1_PROFESSIONAL_VIDEO_WORKSPACE_BETA/RELEASE_NOTES.md`](./architecture/RELEASE_0.1_PROFESSIONAL_VIDEO_WORKSPACE_BETA/RELEASE_NOTES.md).
