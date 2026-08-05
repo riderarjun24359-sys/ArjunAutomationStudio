@@ -924,6 +924,83 @@ export type KernelEventMap = {
   "unified.package.created": { projectId: string; packageId: string };
   "unified.export.queued": { projectId: string; jobId: string };
   "unified.export.completed": { projectId: string; jobId: string };
+  /** Creator Economy Foundation (Release 0.5) */
+  "creator-economy.booted": { version: string };
+  "creator-economy.shutdown": { reason?: string };
+  "creator-economy.profile.created": { creatorId: string; handle: string };
+  "creator-economy.level.changed": { creatorId: string; level: string };
+  "creator-economy.verification.changed": {
+    creatorId: string;
+    status: string;
+  };
+  "creator-economy.verification.submitted": {
+    creatorId: string;
+    requestId: string;
+  };
+  "creator-economy.portfolio.added": { creatorId: string; itemId: string };
+  "creator-economy.certification.issued": {
+    creatorId: string;
+    certificationId: string;
+    code: string;
+  };
+  "creator-economy.catalog.created": {
+    kind: string;
+    listingId: string;
+    creatorId: string;
+  };
+  "creator-economy.catalog.status": {
+    kind: string;
+    listingId: string;
+    status: string;
+  };
+  "creator-economy.license.granted": {
+    licenseId: string;
+    listingId: string;
+    buyerActorId: string;
+  };
+  "creator-economy.review.added": {
+    reviewId: string;
+    listingId: string;
+    creatorId: string;
+    rating: number;
+  };
+  "creator-economy.achievement.earned": {
+    creatorId: string;
+    achievementId: string;
+    code: string;
+  };
+  "creator-economy.ledger.posted": {
+    entryId: string;
+    creatorId: string;
+    kind: string;
+    amountMinor: number;
+  };
+  "creator-economy.sale.simulated": {
+    saleId: string;
+    listingId: string;
+    creatorId: string;
+    grossMinor: number;
+  };
+  "creator-economy.moderation.queued": {
+    moderationId: string;
+    targetKind: string;
+    targetId: string;
+  };
+  "creator-economy.moderation.status": {
+    moderationId: string;
+    status: string;
+  };
+  "creator-economy.fraud.signal": {
+    signalId: string;
+    code: string;
+    severity: string;
+  };
+  "creator-economy.audit.recorded": {
+    auditId: string;
+    action: string;
+    actorId: string;
+    outcome: string;
+  };
 };
 
 export type KernelEventType = keyof KernelEventMap;

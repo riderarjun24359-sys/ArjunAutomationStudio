@@ -20,6 +20,7 @@ const ALLOWED_TOP_LEVEL = new Set([
   "audio-editing",
   "design-editing",
   "unified-creative-project",
+  "creator-economy",
 ]);
 
 const FORBIDDEN_PATH_FRAGMENTS = [

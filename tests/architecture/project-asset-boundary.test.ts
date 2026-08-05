@@ -20,6 +20,7 @@ const ALLOWED_TOP_LEVEL = new Set([
   "audio-editing",
   "design-editing",
   "unified-creative-project",
+  "creator-economy",
 ]);
 
 const FORBIDDEN_PATH_FRAGMENTS = [
@@ -161,6 +162,8 @@ describe("Architecture verification — project & asset foundation", () => {
     const files = walk(SRC).filter((f) => f.endsWith(".ts"));
     for (const file of files) {
       const rel = relative(ROOT, file).replace(/\\/g, "/").toLowerCase();
+      // Release 0.5 Creator Economy marketplace foundation is an allowed domain
+      if (rel.includes("/creator-economy/")) continue;
       for (const fragment of [
         "/editor/",
         "/marketplace/",

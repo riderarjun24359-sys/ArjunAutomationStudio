@@ -26,6 +26,14 @@ Solution and system architecture materials for Arjun Automation Studio.
 | Release 0.2 — Professional Audio Workspace | Complete (new `src/audio-editing/` workspace) | [RELEASE_0.2_PROFESSIONAL_AUDIO_WORKSPACE/](./RELEASE_0.2_PROFESSIONAL_AUDIO_WORKSPACE/) |
 | Release 0.3 — Professional Design Workspace | Complete (new `src/design-editing/` workspace) | [RELEASE_0.3_PROFESSIONAL_DESIGN_WORKSPACE/](./RELEASE_0.3_PROFESSIONAL_DESIGN_WORKSPACE/) |
 | Release 0.4 — Unified Creative Project | Complete (new `src/unified-creative-project/`) | [RELEASE_0.4_UNIFIED_CREATIVE_PROJECT/](./RELEASE_0.4_UNIFIED_CREATIVE_PROJECT/) |
+| Release 0.5 — Creator Economy Foundation | Complete (new `src/creator-economy/`) | [RELEASE_0.5_CREATOR_ECONOMY_FOUNDATION/](./RELEASE_0.5_CREATOR_ECONOMY_FOUNDATION/) |
+
+## Release 0.5 quick links
+
+- [Overview](./RELEASE_0.5_CREATOR_ECONOMY_FOUNDATION/README.md)
+- [Release notes](./RELEASE_0.5_CREATOR_ECONOMY_FOUNDATION/RELEASE_NOTES.md)
+
+Release 0.5 adds the **Creator Economy Foundation** (`createCreatorEconomyFoundation`) for identity, marketplace catalogs, trust, business ledgers, discovery, and governance. Version `0.5.0`, flag `creator-economy.release.0.5`. No payment gateways.
 
 ## Release 0.4 quick links
 

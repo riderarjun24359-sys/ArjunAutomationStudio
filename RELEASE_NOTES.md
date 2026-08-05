@@ -1,5 +1,19 @@
 # Release Notes — Arjun Automation Studio
 
+## Creator Economy Foundation 0.5.0
+
+See [`architecture/RELEASE_0.5_CREATOR_ECONOMY_FOUNDATION/RELEASE_NOTES.md`](./architecture/RELEASE_0.5_CREATOR_ECONOMY_FOUNDATION/RELEASE_NOTES.md).
+
+### Highlights
+
+- Creator identity, marketplace catalogs, trust, business ledgers, discovery, governance
+- Optional Unified Creative Project portfolio linking
+- Simulated sales only — no payment gateways
+
+### Known limits
+
+Logical entitlements and simulated commerce; headless domain layer.
+
 ## Unified Creative Project 0.4.0
 
 See the full notes at [`architecture/RELEASE_0.4_UNIFIED_CREATIVE_PROJECT/RELEASE_NOTES.md`](./architecture/RELEASE_0.4_UNIFIED_CREATIVE_PROJECT/RELEASE_NOTES.md).

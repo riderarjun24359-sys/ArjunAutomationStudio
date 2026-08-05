@@ -49,3 +49,5 @@ High-level phase themes appear in `docs/PRODUCT_SCOPE.md`. Detailed roadmap cont
 **Release 0.3 — Professional Design Workspace** adds [`src/design-editing/`](../src/design-editing/) with notes in [`architecture/RELEASE_0.3_PROFESSIONAL_DESIGN_WORKSPACE/`](../architecture/RELEASE_0.3_PROFESSIONAL_DESIGN_WORKSPACE/).
 
 **Release 0.4 — Unified Creative Project** adds [`src/unified-creative-project/`](../src/unified-creative-project/) with notes in [`architecture/RELEASE_0.4_UNIFIED_CREATIVE_PROJECT/`](../architecture/RELEASE_0.4_UNIFIED_CREATIVE_PROJECT/). Scope is one project context hosting Video, Audio, and Design workspaces with shared assets, workflow, export, and insights—not a duplicated editor stack, marketplace, publishing, or realtime multi-user co-editing.
+
+**Release 0.5 — Creator Economy Foundation** adds [`src/creator-economy/`](../src/creator-economy/) with notes in [`architecture/RELEASE_0.5_CREATOR_ECONOMY_FOUNDATION/`](../architecture/RELEASE_0.5_CREATOR_ECONOMY_FOUNDATION/). Scope is creator identity, marketplace catalogs, trust, business domain ledgers, discovery, and governance—not payment gateways, real commerce, or storefront UI.
