@@ -1001,6 +1001,23 @@ export type KernelEventMap = {
     actorId: string;
     outcome: string;
   };
+  /** Studio Intelligence Layer (Phase X.2) — non-intrusive emit only */
+  "studio-intelligence.booted": { version: string; moduleCount: number };
+  "studio-intelligence.shutdown": { reason?: string };
+  "studio-intelligence.analyzed": {
+    suggestionCount: number;
+    moduleCount: number;
+  };
+  "studio-intelligence.suggestion.proposed": {
+    suggestionId: string;
+    category: string;
+    sourceModule: string;
+    priority: string;
+  };
+  "studio-intelligence.suggestion.dismissed": {
+    suggestionId: string;
+    sourceModule: string;
+  };
 };
 
 export type KernelEventType = keyof KernelEventMap;

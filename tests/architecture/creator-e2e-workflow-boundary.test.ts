@@ -22,6 +22,7 @@ const ALLOWED_TOP_LEVEL = new Set([
   "design-editing",
   "unified-creative-project",
   "creator-economy",
+  "studio-intelligence",
 ]);
 
 const FORBIDDEN_PATH_FRAGMENTS = [

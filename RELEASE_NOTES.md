@@ -1,5 +1,19 @@
 # Release Notes — Arjun Automation Studio
 
+## Studio Intelligence Layer Phase X.2 (0.5.1)
+
+See [`architecture/PHASE_X2_STUDIO_INTELLIGENCE_LAYER/PHASE_NOTES.md`](./architecture/PHASE_X2_STUDIO_INTELLIGENCE_LAYER/PHASE_NOTES.md).
+
+### Highlights
+
+- Deterministic Studio Intelligence Layer (`createStudioIntelligenceLayer` / `createSIL`) with 30 modules
+- Dismissible, non-blocking suggestions; IntelligencePolicy encodes human-in-control rules
+- No LLM prompts, no cloud AI, no UI — local heuristic orchestration only
+
+### Known limits
+
+In-memory suggestion store; analyzers consume caller-supplied snapshots.
+
 ## Creator Economy Foundation 0.5.0
 
 See [`architecture/RELEASE_0.5_CREATOR_ECONOMY_FOUNDATION/RELEASE_NOTES.md`](./architecture/RELEASE_0.5_CREATOR_ECONOMY_FOUNDATION/RELEASE_NOTES.md).

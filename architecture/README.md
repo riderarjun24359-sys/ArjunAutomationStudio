@@ -28,6 +28,17 @@ Solution and system architecture materials for Arjun Automation Studio.
 | Release 0.4 — Unified Creative Project | Complete (new `src/unified-creative-project/`) | [RELEASE_0.4_UNIFIED_CREATIVE_PROJECT/](./RELEASE_0.4_UNIFIED_CREATIVE_PROJECT/) |
 | Release 0.5 — Creator Economy Foundation | Complete (new `src/creator-economy/`) | [RELEASE_0.5_CREATOR_ECONOMY_FOUNDATION/](./RELEASE_0.5_CREATOR_ECONOMY_FOUNDATION/) |
 | Sprint X.1 — Arjun Design Language (ADL) + Motion Language (AML) | Complete (experience architecture / visual & interaction standards documentation only) | [SPRINT_X1_ARJUN_DESIGN_MOTION_LANGUAGE/](./SPRINT_X1_ARJUN_DESIGN_MOTION_LANGUAGE/) |
+| Phase X.2 — Studio Intelligence Layer (SIL) | Complete (new `src/studio-intelligence/` deterministic orchestration intelligence) | [PHASE_X2_STUDIO_INTELLIGENCE_LAYER/](./PHASE_X2_STUDIO_INTELLIGENCE_LAYER/) |
+
+## Phase X.2 quick links
+
+- [Overview](./PHASE_X2_STUDIO_INTELLIGENCE_LAYER/README.md)
+- [Architecture](./PHASE_X2_STUDIO_INTELLIGENCE_LAYER/ARCHITECTURE.md)
+- [Standards (SIL principles)](./PHASE_X2_STUDIO_INTELLIGENCE_LAYER/STANDARDS.md)
+- [Module index (1–30)](./PHASE_X2_STUDIO_INTELLIGENCE_LAYER/MODULE_INDEX.md)
+- [Quality reviews](./PHASE_X2_STUDIO_INTELLIGENCE_LAYER/REVIEWS/)
+
+Phase X.2 adds the **Studio Intelligence Layer** (`createStudioIntelligenceLayer` / `createSIL`) — deterministic, rule-based lifecycle assistance with dismissible, non-blocking suggestions. Version `0.5.1`, flag `studio-intelligence.phase.x2`. No LLM prompts, no cloud AI, no UI, no mandatory assistance.
 
 ## Sprint X.1 quick links
 

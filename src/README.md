@@ -17,11 +17,12 @@ Application code for Arjun Automation Studio.
 - **Release 0.3** — Professional Design Workspace (`src/design-editing/`, version `0.3.0`)
 - **Release 0.4** — Unified Creative Project (`src/unified-creative-project/`, version `0.4.0`)
 - **Release 0.5** — Creator Economy Foundation (`src/creator-economy/`, version `0.5.0`)
+- **Phase X.2** — Studio Intelligence Layer (`src/studio-intelligence/`, version `0.5.1`)
 
 ## Package
 
 - **Name:** `@arjun-automation-studio/kernel`
-- **Entry:** `src/index.ts` → kernel + workspace + project-asset + media-engine + collaboration + creator-workflow + creator-e2e-workflow + video-editing + audio-editing + design-editing + unified-creative-project + creator-economy public APIs
+- **Entry:** `src/index.ts` → kernel + workspace + project-asset + media-engine + collaboration + creator-workflow + creator-e2e-workflow + video-editing + audio-editing + design-editing + unified-creative-project + creator-economy + studio-intelligence public APIs
 - **Language:** TypeScript (strict)
 - **Tests:** Vitest (`tests/unit`, `tests/integration`, `tests/architecture`, `tests/workflow`, `tests/workspace`, `tests/e2e`)
 
@@ -247,3 +248,4 @@ See also:
 - [`architecture/SPRINT_19_VIDEO_EDITING_WORKSPACE_V2/`](../architecture/SPRINT_19_VIDEO_EDITING_WORKSPACE_V2/)
 - [`architecture/RELEASE_0.2_PROFESSIONAL_AUDIO_WORKSPACE/`](../architecture/RELEASE_0.2_PROFESSIONAL_AUDIO_WORKSPACE/)
 - [`architecture/RELEASE_0.3_PROFESSIONAL_DESIGN_WORKSPACE/`](../architecture/RELEASE_0.3_PROFESSIONAL_DESIGN_WORKSPACE/)
+- [`architecture/PHASE_X2_STUDIO_INTELLIGENCE_LAYER/`](../architecture/PHASE_X2_STUDIO_INTELLIGENCE_LAYER/)

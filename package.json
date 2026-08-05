@@ -1,8 +1,8 @@
 {
   "name": "@arjun-automation-studio/kernel",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "private": true,
-  "description": "Studio Kernel + Workspace + Project/Asset + Media Engine + Collaboration + Creator Workflow + Video/Audio/Design Workspaces + Unified Creative Project (0.4) + Creator Economy Foundation (0.5) for Arjun Automation Studio",
+  "description": "Studio Kernel + Workspace + Project/Asset + Media Engine + Collaboration + Creator Workflow + Video/Audio/Design Workspaces + Unified Creative Project (0.4) + Creator Economy Foundation (0.5) + Studio Intelligence Layer (Phase X.2 / 0.5.1) for Arjun Automation Studio",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
