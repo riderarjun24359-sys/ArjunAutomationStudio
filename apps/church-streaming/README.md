@@ -10,8 +10,9 @@ A local-first, bilingual (English/Telugu) operator console for small and growing
 - Electron desktop shell with context isolation, sandboxing, Node integration disabled, exact-entrypoint navigation checks and a narrowly allow-listed OpenLP IPC bridge.
 - Windows NSIS and macOS DMG packaging configuration; GitHub Actions builds on native Windows and macOS runners.
 - Service readiness checklist and public YouTube and Facebook video embed preview.
+- Local autonomous OBS service runner: scheduled scene changes and recording/stream controls, local schedule persistence, explicit arm/disarm, serialized execution, safety checks, execution history and mandatory operator approval for scheduled live starts.
 
-## Integration boundaries
+## Autonomous operation\n\nThe local scheduler runs only while the desktop app is open and OBS is connected. Schedules are stored on this device. It is not a cloud scheduler or a background daemon. Live-stream start always prompts the operator for approval. Disarming or losing the OBS connection prevents scheduled actions. See [AUTONOMY_ROADMAP.md](./AUTONOMY_ROADMAP.md) for the implemented boundary and planned platform expansion.\n\n## Integration boundaries
 
 - OBS performs capture, compositing, encoding and stream transport. Keep its WebSocket on localhost or a trusted private LAN.
 - Aitum Multistream destination configuration remains in its official OBS dock. This app does not write stream keys or claim undocumented plugin control.
