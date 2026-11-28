@@ -7,6 +7,7 @@ import { ServicePlanner } from "./service-planner/ServicePlanner";
 import { MediaLibraryPanel } from "./media-library/MediaLibraryPanel";
 import { analyzeObsStats, type ObsStatsSnapshot, type StreamHealthReport } from "./monitoring/stream-health";
 import { DiagnosticsPanel } from "./monitoring/DiagnosticsPanel";
+import { audioPeakStatus, parseObsAudioPeaks, type ObsAudioPeak } from "./monitoring/audio-monitor";
 
 const checklistItems = {
   en: ["Camera framing and focus checked", "Mixer audio tested (no clipping or hum)", "Worship slides / sermon visuals ready", "Internet upload speed checked", "OBS scenes and stream destination checked", "Private or unlisted test playback verified"],
@@ -52,6 +53,7 @@ export function App() {
   const [stream, setStream] = useState<ObsStreamStatus>({ outputActive: false });
   const [recording, setRecording] = useState<ObsRecordingStatus>({ outputActive: false });
   const [health, setHealth] = useState<StreamHealthReport>(() => analyzeObsStats(null));
+  const [audioPeaks, setAudioPeaks] = useState<ObsAudioPeak[]>([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [playerPlatform, setPlayerPlatform] = useState<"youtube" | "facebook">("youtube");
@@ -82,11 +84,13 @@ export function App() {
         setStream({ outputActive: false });
         setRecording({ outputActive: false });
         setScenes([]);
+        setAudioPeaks([]);
         setError(connectionError ?? "OBS connection lost.");
       } else if (state === "disconnected") {
         setStream({ outputActive: false });
         setRecording({ outputActive: false });
         setScenes([]);
+        setAudioPeaks([]);
       }
     });
   }, [client]);
@@ -100,6 +104,9 @@ export function App() {
       if (message.d.eventType === "RecordStateChanged") {
         const data = message.d.eventData as { outputActive?: boolean; outputPaused?: boolean } | undefined;
         if (typeof data?.outputActive === "boolean") setRecording((current) => ({ ...current, outputActive: data.outputActive!, outputPaused: data.outputPaused }));
+      }
+      if (message.d.eventType === "InputVolumeMeters") {
+        setAudioPeaks(parseObsAudioPeaks(message.d.eventData));
       }
       if (message.d.eventType === "CurrentProgramSceneChanged") {
         const data = message.d.eventData as { sceneName?: string } | undefined;
@@ -332,7 +339,15 @@ export function App() {
           <article><strong>{locale === "te" ? "Render skipped" : "Render skipped"}</strong><p>{health.metrics.renderSkippedPercent?.toFixed(2) ?? "—"}{health.metrics.renderSkippedPercent === undefined ? "" : "%"}</p></article>
         </div>
         {health.issues.map((issue) => <p className={health.level === "critical" ? "error-message" : "security-note"} key={issue}>{issue}</p>)}
-        <p className="security-note">OBS statistics are sampled locally every 5 seconds. Alerts are advisory; this monitor does not silently change encoder settings or restart a live stream.</p>
+        <div className="audio-meter-panel">
+          <div className="audio-meter-heading"><strong>{locale === "te" ? "లైవ్ ఆడియో పీక్ మీటర్లు" : "Live audio peak meters"}</strong><span>{audioPeaks.length ? (locale === "te" ? "OBS నుంచి లైవ్ డేటా" : "Live from OBS") : (locale === "te" ? "ఆడియో మీటర్ డేటా కోసం వేచి ఉంది" : "Waiting for OBS audio meter data")}</span></div>
+          {audioPeaks.map((meter) => {
+            const status = audioPeakStatus(meter.peakDbfs);
+            const width = Math.max(0, Math.min(100, ((meter.peakDbfs + 60) / 60) * 100));
+            return <div className="audio-meter-row" key={meter.inputName}><div><strong>{meter.inputName}</strong><span className={`audio-level ${status}`}>{meter.peakDbfs.toFixed(1)} dBFS</span></div><div className="audio-meter-track"><span className={status} style={{ width: `${width}%` }} /></div>{status === "clipping-risk" && <small>{locale === "te" ? "క్లిప్పింగ్ ప్రమాదం — మిక్సర్/OBS గెయిన్ తగ్గించండి." : "Clipping risk — check mixer and OBS gain."}</small>}{status === "hot" && <small>{locale === "te" ? "ఆడియో స్థాయి చాలా ఎక్కువగా ఉంది." : "Audio peak is close to clipping."}</small>}</div>;
+          })}
+        </div>
+        <p className="security-note">OBS statistics are sampled locally every 5 seconds. Audio meters use OBS InputVolumeMeters events. Alerts are advisory; this monitor does not silently change mixer/encoder settings or restart a live stream.</p>
       </section>
 
       <DiagnosticsPanel locale={locale} />
