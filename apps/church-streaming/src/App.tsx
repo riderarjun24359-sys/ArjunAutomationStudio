@@ -8,6 +8,7 @@ import { MediaLibraryPanel } from "./media-library/MediaLibraryPanel";
 import { analyzeObsStats, estimateAverageBitrateKbps, type ObsStatsSnapshot, type StreamHealthReport } from "./monitoring/stream-health";
 import { DiagnosticsPanel } from "./monitoring/DiagnosticsPanel";
 import { audioPeakStatus, parseObsAudioPeaks, type ObsAudioPeak } from "./monitoring/audio-monitor";
+import { analyzeStreamWatchdog } from "./monitoring/stream-watchdog";
 
 const checklistItems = {
   en: ["Camera framing and focus checked", "Mixer audio tested (no clipping or hum)", "Worship slides / sermon visuals ready", "Internet upload speed checked", "OBS scenes and stream destination checked", "Private or unlisted test playback verified"],
@@ -61,6 +62,7 @@ export function App() {
   const [playerUrl, setPlayerUrl] = useState("");
   const [checked, setChecked] = useState<boolean[]>(checklistItems[locale].map(() => false));
   const completed = checked.filter(Boolean).length;
+  const watchdog = analyzeStreamWatchdog(stream);
 
   useEffect(() => {
     return () => client.disconnect();
@@ -98,8 +100,8 @@ export function App() {
   useEffect(() => {
     return client.onEvent((message) => {
       if (message.d.eventType === "StreamStateChanged") {
-        const data = message.d.eventData as { outputActive?: boolean } | undefined;
-        if (typeof data?.outputActive === "boolean") setStream((current) => ({ ...current, outputActive: data.outputActive! }));
+        const data = message.d.eventData as Partial<ObsStreamStatus> | undefined;
+        if (typeof data?.outputActive === "boolean") setStream((current) => ({ ...current, ...data }));
       }
       if (message.d.eventType === "RecordStateChanged") {
         const data = message.d.eventData as { outputActive?: boolean; outputPaused?: boolean } | undefined;
@@ -345,8 +347,10 @@ export function App() {
           <article><strong>{locale === "te" ? "Render skipped" : "Render skipped"}</strong><p>{health.metrics.renderSkippedPercent?.toFixed(2) ?? "—"}{health.metrics.renderSkippedPercent === undefined ? "" : "%"}</p></article>
           <article><strong>{locale === "te" ? "సగటు బిట్‌రేట్" : "Average output bitrate"}</strong><p>{estimateAverageBitrateKbps(stream.outputBytes, stream.outputDuration === undefined ? undefined : stream.outputDuration / 1000)?.toFixed(0) ?? "—"} kbps</p></article>
           <article><strong>{locale === "te" ? "రీకనెక్షన్ స్థితి" : "Reconnect state"}</strong><p>{stream.outputReconnecting ? (locale === "te" ? "మళ్లీ కనెక్ట్ అవుతోంది" : "Reconnecting") : (stream.outputActive ? (locale === "te" ? "కనెక్ట్ అయింది" : "Connected") : (locale === "te" ? "స్ట్రీమ్ లేదు" : "Not streaming"))}</p></article>
+          <article><strong>{locale === "te" ? "నెట్‌వర్క్ రద్దీ" : "Output congestion"}</strong><p>{watchdog.congestionPercent?.toFixed(1) ?? "—"}{watchdog.congestionPercent === undefined ? "" : "%"}</p></article>
         </div>
         {health.issues.map((issue) => <p className={health.level === "critical" ? "error-message" : "security-note"} key={issue}>{issue}</p>)}
+        {watchdog.alerts.map((alert) => <p className={watchdog.level === "critical" ? "error-message" : "security-note"} key={alert}>{locale === "te" ? (alert.includes("reconnecting") ? "OBS స్ట్రీమ్ మళ్లీ కనెక్ట్ అవుతోంది. ప్లాట్‌ఫారమ్ స్టేటస్‌ను పరిశీలించండి." : alert.includes("congestion") ? "స్ట్రీమ్ నెట్‌వర్క్ రద్దీ ఎక్కువగా ఉంది. అప్‌లోడ్ బ్యాండ్‌విడ్త్, OBS బిట్‌రేట్‌ను తనిఖీ చేయండి." : "స్ట్రీమ్‌లో ఫ్రేమ్‌లు స్కిప్ అవుతున్నాయి. OBS పనితీరును తనిఖీ చేయండి.") : alert}</p>)}
         <div className="audio-meter-panel">
           <div className="audio-meter-heading"><strong>{locale === "te" ? "లైవ్ ఆడియో పీక్ మీటర్లు" : "Live audio peak meters"}</strong><span>{audioPeaks.length ? (locale === "te" ? "OBS నుంచి లైవ్ డేటా" : "Live from OBS") : (locale === "te" ? "ఆడియో మీటర్ డేటా కోసం వేచి ఉంది" : "Waiting for OBS audio meter data")}</span></div>
           {audioPeaks.map((meter) => {
