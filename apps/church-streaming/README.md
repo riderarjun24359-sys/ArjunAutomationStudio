@@ -63,3 +63,10 @@ The Windows command must run on Windows; the macOS command must run on macOS. CI
 ## Release gate
 
 A successful CI build proves compilation and packaging on the runner, not that the installed app works with a church's physical OBS/OpenLP installations, cameras, capture cards, audio mixer, internet or live destinations. Complete the hardware acceptance rehearsal in SETUP_GUIDE.md before calling the product production-ready.
+
+
+## Desktop background and credential security
+- Closing the main window hides the app to its Windows/macOS system tray. Use the tray menu to reopen the operator console or explicitly quit the app.
+- The tray remains resident only while the desktop process is running; quitting the app stops local UI-driven automation.
+- OBS and OpenLP passwords can be remembered only after the operator opts in. Desktop builds encrypt these values with Electron `safeStorage` backed by the OS credential facility (Windows DPAPI, macOS Keychain, Linux Secret Service/KWallet). Linux `basic_text` fallback is rejected.
+- Credential IPC is restricted to the trusted main application frame and a fixed allowlist of secret names. Browser preview does not persist credentials.
