@@ -61,7 +61,8 @@ function isLocalAddress(hostname: string): boolean {
   const octets = parts.map(Number);
   if (octets.some((part) => !Number.isInteger(part) || part < 0 || part > 255)) return false;
 
-  const [first, second] = octets;
+  const first = octets[0] ?? -1;
+  const second = octets[1] ?? -1;
   return first === 10
     || (first === 172 && second >= 16 && second <= 31)
     || (first === 192 && second === 168)
