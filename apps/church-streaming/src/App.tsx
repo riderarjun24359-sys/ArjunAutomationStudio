@@ -5,7 +5,7 @@ import { OpenLpPanel } from "./integrations/openlp/OpenLpPanel";
 import { AutonomyPanel } from "./automation/AutonomyPanel";
 import { ServicePlanner } from "./service-planner/ServicePlanner";
 import { MediaLibraryPanel } from "./media-library/MediaLibraryPanel";
-import { analyzeObsStats, type ObsStatsSnapshot, type StreamHealthReport } from "./monitoring/stream-health";
+import { analyzeObsStats, estimateAverageBitrateKbps, type ObsStatsSnapshot, type StreamHealthReport } from "./monitoring/stream-health";
 import { DiagnosticsPanel } from "./monitoring/DiagnosticsPanel";
 import { audioPeakStatus, parseObsAudioPeaks, type ObsAudioPeak } from "./monitoring/audio-monitor";
 
@@ -131,8 +131,14 @@ export function App() {
     let active = true;
     const sample = async () => {
       try {
-        const response = await client.request<ObsStatsSnapshot>("GetStats");
-        if (active) setHealth(analyzeObsStats(response));
+        const [stats, streamStatus] = await Promise.all([
+          client.request<ObsStatsSnapshot>("GetStats"),
+          client.request<ObsStreamStatus>("GetStreamStatus"),
+        ]);
+        if (active) {
+          setHealth(analyzeObsStats(stats));
+          setStream(streamStatus);
+        }
       } catch {
         if (active) setHealth(analyzeObsStats(null));
       }
@@ -337,6 +343,8 @@ export function App() {
           <article><strong>CPU</strong><p>{health.metrics.cpuPercent?.toFixed(1) ?? "—"}{health.metrics.cpuPercent === undefined ? "" : "%"}</p></article>
           <article><strong>{locale === "te" ? "Output dropped" : "Output dropped"}</strong><p>{health.metrics.outputDroppedPercent?.toFixed(2) ?? "—"}{health.metrics.outputDroppedPercent === undefined ? "" : "%"}</p></article>
           <article><strong>{locale === "te" ? "Render skipped" : "Render skipped"}</strong><p>{health.metrics.renderSkippedPercent?.toFixed(2) ?? "—"}{health.metrics.renderSkippedPercent === undefined ? "" : "%"}</p></article>
+          <article><strong>{locale === "te" ? "సగటు బిట్‌రేట్" : "Average output bitrate"}</strong><p>{estimateAverageBitrateKbps(stream.outputBytes, stream.outputDuration === undefined ? undefined : stream.outputDuration / 1000)?.toFixed(0) ?? "—"} kbps</p></article>
+          <article><strong>{locale === "te" ? "రీకనెక్షన్ స్థితి" : "Reconnect state"}</strong><p>{stream.outputReconnecting ? (locale === "te" ? "మళ్లీ కనెక్ట్ అవుతోంది" : "Reconnecting") : (stream.outputActive ? (locale === "te" ? "కనెక్ట్ అయింది" : "Connected") : (locale === "te" ? "స్ట్రీమ్ లేదు" : "Not streaming"))}</p></article>
         </div>
         {health.issues.map((issue) => <p className={health.level === "critical" ? "error-message" : "security-note"} key={issue}>{issue}</p>)}
         <div className="audio-meter-panel">
