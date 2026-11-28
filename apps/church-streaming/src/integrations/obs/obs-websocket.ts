@@ -48,13 +48,17 @@ async function sha256Base64(value: string): Promise<string> {
 }
 
 function isLocalAddress(hostname: string): boolean {
-  const host = hostname.toLowerCase().replace(/^\\[|\\]$/g, "");
+  const host = hostname.toLowerCase().replace("[", "").replace("]", "");
   if (host === "localhost" || host === "::1") return true;
 
-  // Accept only literal RFC1918 IPv4 addresses. Prefix checks alone would
-  // also accept public DNS names such as "10.example.com".
-  if (!/^\\d{1,3}(?:\\.\\d{1,3}){3}$/.test(host)) return false;
-  const octets = host.split(".").map(Number);
+  // Accept only literal RFC1918 IPv4 addresses. Do not accept public DNS
+  // names that merely begin with a private-address prefix.
+  const parts = host.split(".");
+  if (parts.length !== 4 || parts.some((part) =>
+    part.length === 0 || [...part].some((char) => char < "0" || char > "9")
+  )) return false;
+
+  const octets = parts.map(Number);
   if (octets.some((part) => !Number.isInteger(part) || part < 0 || part > 255)) return false;
 
   const [first, second] = octets;
