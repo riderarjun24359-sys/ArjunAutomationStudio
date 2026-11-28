@@ -73,11 +73,26 @@ export class ObsWebSocketClient {
   private socket: WebSocket | null = null;
   private pending = new Map<string, PendingRequest>();
   private listeners = new Set<(message: ObsMessage) => void>();
+  private connectionListeners = new Set<(state: ObsConnectionState, error?: string) => void>();
+  private connectionState: ObsConnectionState = "disconnected";
   private sequence = 0;
   private identified = false;
 
   get connected(): boolean {
     return this.socket?.readyState === WebSocket.OPEN && this.identified;
+  }
+
+  get state(): ObsConnectionState { return this.connectionState; }
+
+  onConnectionState(listener: (state: ObsConnectionState, error?: string) => void): () => void {
+    this.connectionListeners.add(listener);
+    listener(this.connectionState);
+    return () => this.connectionListeners.delete(listener);
+  }
+
+  private setConnectionState(state: ObsConnectionState, error?: string): void {
+    this.connectionState = state;
+    this.connectionListeners.forEach((listener) => listener(state, error));
   }
 
   async connect(endpoint: string, password: string): Promise<void> {
@@ -86,6 +101,7 @@ export class ObsWebSocketClient {
     if (url.protocol !== "ws:") throw new Error("Use ws:// for a local OBS connection.");
     if (!isLocalAddress(url.hostname)) throw new Error("For safety, connect only to OBS on this computer or a private church network.");
     this.identified = false;
+    this.setConnectionState("connecting");
 
     await new Promise<void>((resolve, reject) => {
       let settled = false;
@@ -137,6 +153,7 @@ export class ObsWebSocketClient {
 
         if (message.op === 2) {
           this.identified = true;
+          this.setConnectionState("connected");
           finish();
           return;
         }
@@ -158,11 +175,19 @@ export class ObsWebSocketClient {
         }
       };
 
-      socket.onerror = () => finish(new Error("Cannot reach OBS. Is OBS open and WebSocket enabled?"));
+      socket.onerror = () => {
+        const error = new Error("Cannot reach OBS. Is OBS open and WebSocket enabled?");
+        if (this.socket === socket) this.setConnectionState("error", error.message);
+        finish(error);
+      };
       socket.onclose = () => {
+        if (this.socket !== socket) return;
+        this.socket = null;
         this.identified = false;
         this.rejectAll(new Error("OBS disconnected."));
-        finish(new Error("OBS closed the WebSocket connection."));
+        const error = new Error("OBS closed the WebSocket connection.");
+        this.setConnectionState("error", error.message);
+        finish(error);
       };
     });
   }
@@ -171,6 +196,7 @@ export class ObsWebSocketClient {
     this.identified = false;
     const socket = this.socket;
     this.socket = null;
+    this.setConnectionState("disconnected");
     if (socket && socket.readyState < WebSocket.CLOSING) socket.close();
     this.rejectAll(new Error("OBS connection closed."));
   }
