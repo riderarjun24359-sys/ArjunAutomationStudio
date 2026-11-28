@@ -5,7 +5,15 @@ export interface ObsScene {
   sceneUuid?: string;
 }
 
-export interface ObsRecordingStatus {\n  outputActive: boolean;\n  outputPaused?: boolean;\n  outputTimecode?: string;\n  outputDuration?: number;\n  outputBytes?: number;\n}\n\nexport interface ObsStreamStatus {
+export interface ObsRecordingStatus {
+  outputActive: boolean;
+  outputPaused?: boolean;
+  outputTimecode?: string;
+  outputDuration?: number;
+  outputBytes?: number;
+}
+
+export interface ObsStreamStatus {
   outputActive: boolean;
   outputReconnecting?: boolean;
   outputTimecode?: string;
