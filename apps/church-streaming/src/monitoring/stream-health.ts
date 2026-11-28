@@ -53,3 +53,11 @@ export function analyzeObsStats(stats: ObsStatsSnapshot | null): StreamHealthRep
   if (!issues.length) issues.push("No threshold alerts in the latest OBS statistics.");
   return { level, score, issues, metrics };
 }
+
+export function estimateAverageBitrateKbps(outputBytes?: number, outputDurationSeconds?: number): number | undefined {
+  if (!Number.isFinite(outputBytes) || !Number.isFinite(outputDurationSeconds)
+    || outputBytes === undefined || outputDurationSeconds === undefined
+    || outputBytes < 0 || outputDurationSeconds <= 0) return undefined;
+  const bitrate = outputBytes * 8 / outputDurationSeconds / 1000;
+  return Number.isFinite(bitrate) ? bitrate : undefined;
+}
