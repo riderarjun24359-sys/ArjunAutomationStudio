@@ -8,6 +8,16 @@ contextBridge.exposeInMainWorld("churchOS", Object.freeze({
   deleteSchedule: (id) => ipcRenderer.invoke("service-store:delete-schedule", id),
   listExecutions: () => ipcRenderer.invoke("service-store:list-executions"),
   appendExecution: (execution) => ipcRenderer.invoke("service-store:append-execution", execution),
+  listAutomationClaims: () => ipcRenderer.invoke("service-store:list-automation-claims"),
+  setAutomationArmed: (armed) => ipcRenderer.invoke("automation:set-armed", armed),
+  updateAutomationRuntime: (runtime) => ipcRenderer.invoke("automation:update-runtime", runtime),
+  onAutomationExecute: (callback) => {
+    if (typeof callback !== "function") throw new TypeError("Automation event callback is required.");
+    const listener = (_event, payload) => callback(payload);
+    ipcRenderer.on("automation:execute", listener);
+    return () => ipcRenderer.removeListener("automation:execute", listener);
+  },
+  reportAutomationResult: (result) => ipcRenderer.send("automation:execution-result", result),
   saveSecret: (key, value) => ipcRenderer.invoke("credential-vault:save", key, value),
   getSecret: (key) => ipcRenderer.invoke("credential-vault:get", key),
   deleteSecret: (key) => ipcRenderer.invoke("credential-vault:delete", key),
