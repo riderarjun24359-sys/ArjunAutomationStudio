@@ -26,6 +26,8 @@ const copy = {
     switch: "Switch OBS scene", recordOn: "Start recording", recordOff: "Stop recording",
     liveOn: "Start live stream (approval required)", liveOff: "Stop live stream",
     armed: "Armed", safe: "Disarmed", log: "Execution log", delete: "Delete",
+    pause: "Pause scheduler", resume: "Resume scheduler", paused: "Paused", schedulerHealth: "Scheduler health",
+    lastTick: "Last check", nextDue: "Next due", tickResult: "Last result", pendingCount: "Pending schedules",
     approval: "A scheduled live start is due. Start streaming now?",
     approvalDenied: "Live start skipped: operator did not approve.",
     reviewTitle: "Operator review queue", acknowledge: "Acknowledge after checking OBS",
@@ -40,6 +42,8 @@ const copy = {
     switch: "OBS సీన్ మార్చు", recordOn: "రికార్డింగ్ ప్రారంభించు", recordOff: "రికార్డింగ్ ఆపు",
     liveOn: "లైవ్ ప్రారంభించు (అనుమతి తప్పనిసరి)", liveOff: "లైవ్ ఆపు",
     armed: "ఆటోమేషన్ ON", safe: "ఆఫ్", log: "పనుల చరిత్ర", delete: "తొలగించు",
+    pause: "షెడ్యూలర్ పాజ్ చేయి", resume: "మళ్లీ ప్రారంభించు", paused: "పాజ్‌లో ఉంది", schedulerHealth: "షెడ్యూలర్ స్థితి",
+    lastTick: "చివరి తనిఖీ", nextDue: "తదుపరి షెడ్యూల్", tickResult: "చివరి ఫలితం", pendingCount: "పెండింగ్ షెడ్యూల్స్",
     approval: "షెడ్యూల్ ప్రకారం లైవ్ ప్రారంభించాలా?", approvalDenied: "ఆపరేటర్ అనుమతి ఇవ్వలేదు; లైవ్ ప్రారంభించలేదు.",
     reviewTitle: "ఆపరేటర్ పరిశీలన", acknowledge: "OBS పరిశీలించిన తర్వాత అంగీకరించు",
     reschedule: "OBS పరిశీలించి మళ్లీ షెడ్యూల్ చేయి", acknowledged: "పరిశీలన పూర్తయింది",
@@ -51,6 +55,11 @@ const copy = {
 export function AutonomyPanel(props: Props) {
   const t = copy[props.locale];
   const [armed, setArmed] = useState(false);
+  const [schedulerStatus, setSchedulerStatus] = useState<{
+    paused: boolean; pauseUpdatedAt: string | null; armed: boolean; connected: boolean;
+    stopped: boolean; lastTickAt: string | null; lastTickResult: string;
+    nextDueAt: string | null; enabledScheduleCount: number;
+  } | null>(null);
   const [title, setTitle] = useState("");
   const [runAt, setRunAt] = useState("");
   const [action, setAction] = useState<ScheduledAutomation["action"]["type"]>("switch-scene");
@@ -195,6 +204,17 @@ export function AutonomyPanel(props: Props) {
     }
   }, [props.connected, armed]);
 
+  async function togglePaused() {
+    if (!window.churchOS || !schedulerStatus) return;
+    try {
+      const next = await window.churchOS.setAutomationPaused(!schedulerStatus.paused);
+      setSchedulerStatus(next);
+      setArmed(next.armed);
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : "Could not change scheduler pause state.");
+    }
+  }
+
   async function toggleArmed() {
     const next = !armed;
     if (window.churchOS) {
@@ -242,7 +262,7 @@ export function AutonomyPanel(props: Props) {
 
   return <section className="workspace" aria-label={t.title}>
     <div className="section-head"><div><p className="eyebrow">LOCAL AUTOMATION · GUARDED EXECUTION</p><h2>{t.title}</h2></div>
-      <span className={armed ? "connected-pill" : "tool-state"}>{armed ? t.armed : t.safe}</span>
+      <span className={schedulerStatus?.paused ? "tool-state" : armed ? "connected-pill" : "tool-state"}>{schedulerStatus?.paused ? t.paused : armed ? t.armed : t.safe}</span>
     </div>
     <p className="security-note">{t.hint} {props.connected ? "OBS connected." : "Connect OBS before arming."}</p>
     <div className="control-grid">
