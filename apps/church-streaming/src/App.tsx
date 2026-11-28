@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ObsWebSocketClient, type ObsScene, type ObsStreamStatus, type ObsRecordingStatus } from "./integrations/obs/obs-websocket";
 import { messages, type Locale } from "./i18n";
+import { OpenLpPanel } from "./integrations/openlp/OpenLpPanel";
 
 const checklistItems = {
   en: ["Camera framing and focus checked", "Mixer audio tested (no clipping or hum)", "Worship slides / sermon visuals ready", "Internet upload speed checked", "OBS scenes and stream destination checked", "Private or unlisted test playback verified"],
@@ -223,6 +224,8 @@ export function App() {
           ))}
         </div>
       </section>
+
+      <OpenLpPanel />
 
       <section className="workspace">
         <div className="section-head"><div><p className="eyebrow">CONNECTED WORKFLOW</p><h2>{t.setup}</h2></div></div>
