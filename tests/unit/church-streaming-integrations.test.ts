@@ -3,6 +3,8 @@ import { ObsWebSocketClient } from "../../apps/church-streaming/src/integrations
 import { OpenLpClient } from "../../apps/church-streaming/src/integrations/openlp/openlp-client";
 
 import { createRequire } from "node:module";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
 
 const require = createRequire(import.meta.url);
 const { isTrustedIpcSender, isTrustedNavigation } = require("../../apps/church-streaming/electron/security.cjs") as {
@@ -59,10 +61,12 @@ describe("Church Streaming OS desktop IPC security", () => {
   };
 
   it("accepts only the packaged application main frame", () => {
-    expect(isTrustedIpcSender(sender("file:///opt/church-streaming/dist/index.html"), undefined, "/opt/church-streaming/dist/index.html")).toBe(true);
-    expect(isTrustedIpcSender(sender("file:///tmp/untrusted.html"), undefined, "/opt/church-streaming/dist/index.html")).toBe(false);
-    expect(isTrustedIpcSender(sender("file:///tmp/dist/index.html"), undefined, "/opt/church-streaming/dist/index.html")).toBe(false);
-    expect(isTrustedIpcSender(sender("file:///opt/church-streaming/dist/index.html", false), undefined, "/opt/church-streaming/dist/index.html")).toBe(false);
+    const packagedPath = path.resolve("church-streaming", "dist", "index.html");
+    const packagedUrl = pathToFileURL(packagedPath).href;
+    expect(isTrustedIpcSender(sender(packagedUrl), undefined, packagedPath)).toBe(true);
+    expect(isTrustedIpcSender(sender(pathToFileURL(path.resolve("untrusted.html")).href), undefined, packagedPath)).toBe(false);
+    expect(isTrustedIpcSender(sender(pathToFileURL(path.resolve("other", "dist", "index.html")).href), undefined, packagedPath)).toBe(false);
+    expect(isTrustedIpcSender(sender(packagedUrl, false), undefined, packagedPath)).toBe(false);
   });
 
   it("accepts the explicitly configured loopback development origin only", () => {
@@ -81,10 +85,12 @@ describe("Church Streaming OS desktop IPC security", () => {
   });
 
   it("allows navigation only to the exact packaged entrypoint or configured dev origin", () => {
-    expect(isTrustedNavigation("file:///opt/church-streaming/dist/index.html", undefined, "/opt/church-streaming/dist/index.html")).toBe(true);
-    expect(isTrustedNavigation("file:///tmp/other.html", undefined, "/opt/church-streaming/dist/index.html")).toBe(false);
-    expect(isTrustedNavigation("file:///tmp/dist/index.html", undefined, "/opt/church-streaming/dist/index.html")).toBe(false);
-    expect(isTrustedNavigation("https://example.com", undefined, "/opt/church-streaming/dist/index.html")).toBe(false);
+    const packagedPath = path.resolve("church-streaming", "dist", "index.html");
+    const packagedUrl = pathToFileURL(packagedPath).href;
+    expect(isTrustedNavigation(packagedUrl, undefined, packagedPath)).toBe(true);
+    expect(isTrustedNavigation(pathToFileURL(path.resolve("other.html")).href, undefined, packagedPath)).toBe(false);
+    expect(isTrustedNavigation(pathToFileURL(path.resolve("other", "dist", "index.html")).href, undefined, packagedPath)).toBe(false);
+    expect(isTrustedNavigation("https://example.com", undefined, packagedPath)).toBe(false);
     expect(isTrustedNavigation("http://127.0.0.1:5174/", "http://127.0.0.1:5174")).toBe(true);
     expect(isTrustedNavigation("http://127.0.0.1:5175/", "http://127.0.0.1:5174")).toBe(false);
   });
