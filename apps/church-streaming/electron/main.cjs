@@ -1,14 +1,16 @@
-const { app, BrowserWindow, ipcMain, Menu, Tray, nativeImage } = require("electron");
+const { app, BrowserWindow, ipcMain, Menu, Tray, nativeImage, dialog } = require("electron");
 const path = require("node:path");
 const { isTrustedIpcSender, isTrustedNavigation } = require("./security.cjs");
 const { ChurchServiceStore } = require("./service-store.cjs");
 const { CredentialVault } = require("./credential-vault.cjs");
 const { createSystemTray } = require("./tray.cjs");
 const { BackgroundAutomationScheduler } = require("./background-scheduler.cjs");
+const { MediaLibrary } = require("./media-library.cjs");
 let serviceStore;
 let credentialVault;
 let trayController;
 let backgroundScheduler;
+let mediaLibrary;
 let mainWindow;
 const pendingAutomationExecutions = new Map();
 
@@ -114,7 +116,7 @@ ipcMain.handle("service-plans:delete", (event, id) => {
   return serviceStore.deleteServicePlan(id);
 });
 
-ipcMain.handle("service-store:list-schedules", (event) => {
+ipcMain.handle("media-library:list", (event) => {\n  assertTrustedApp(event);\n  return mediaLibrary.list();\n});\nipcMain.handle("media-library:import", async (event, metadata) => {\n  assertTrustedApp(event);\n  const result = await dialog.showOpenDialog(mainWindow, { properties: ["openFile", "multiSelections"], filters: [{ name: "Media", extensions: ["mp3","wav","m4a","aac","flac","ogg","mp4","mov","mkv","webm","png","jpg","jpeg","webp","gif","pdf","ppt","pptx"] }] });\n  if (result.canceled) return [];\n  return result.filePaths.map((filePath) => mediaLibrary.importFile(filePath, metadata));\n});\nipcMain.handle("media-library:update", (event, id, metadata) => {\n  assertTrustedApp(event);\n  return mediaLibrary.update(id, metadata);\n});\nipcMain.handle("media-library:remove", (event, id) => {\n  assertTrustedApp(event);\n  return mediaLibrary.remove(id);\n});\n\nipcMain.handle("service-store:list-schedules", (event) => {
   assertTrustedApp(event);
   return serviceStore.listSchedules();
 });
@@ -222,7 +224,7 @@ ipcMain.handle("openlp:request", async (event, input) => {
 });
 
 app.whenReady().then(() => {
-  serviceStore = new ChurchServiceStore(path.join(app.getPath("userData"), "church-streaming.sqlite"));
+  serviceStore = new ChurchServiceStore(path.join(app.getPath("userData"), "church-streaming.sqlite"));\n  mediaLibrary = new MediaLibrary(path.join(app.getPath("userData"), "media-library"));
   credentialVault = new CredentialVault(path.join(app.getPath("userData"), "credentials.enc"), require("electron").safeStorage, process.platform);
   trayController = createSystemTray({ app, Menu, Tray, nativeImage, getWindow: () => mainWindow, platform: process.platform });
   backgroundScheduler = new BackgroundAutomationScheduler({
@@ -243,6 +245,6 @@ app.whenReady().then(() => {
 app.on("before-quit", () => {
   if (backgroundScheduler) backgroundScheduler.stop();
   if (trayController) trayController.setQuitting(true);
-  if (serviceStore) serviceStore.close();
+  if (serviceStore) serviceStore.close();\n  if (mediaLibrary) mediaLibrary.close();
 });
 app.on("window-all-closed", () => { if (process.platform !== "darwin") app.quit(); });
