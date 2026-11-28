@@ -40,8 +40,7 @@ describe("local worship media library", () => {
     const first = path.join(sourceDir, "first.wav");
     const second = path.join(sourceDir, "second.wav");
     writeFileSync(first, "same audio"); writeFileSync(second, "same audio");
-    const imported = await library.importFile(first);
-    const duplicate = await library.importFile(second);
+    const [imported, duplicate] = await Promise.all([library.importFile(first), library.importFile(second)]);
     expect(duplicate.duplicate).toBe(true);
     expect(duplicate.id).toBe(imported.id);
     expect(library.list()).toHaveLength(1);
