@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ObsWebSocketClient, type ObsScene, type ObsStreamStatus } from "./integrations/obs/obs-websocket";
+import { ObsWebSocketClient, type ObsScene, type ObsStreamStatus, type ObsRecordingStatus } from "./integrations/obs/obs-websocket";
 import { messages, type Locale } from "./i18n";
 
 const checklistItems = {
@@ -28,7 +28,7 @@ export function App() {
   const [connecting, setConnecting] = useState(false);
   const [scenes, setScenes] = useState<ObsScene[]>([]);
   const [selectedScene, setSelectedScene] = useState("");
-  const [stream, setStream] = useState<ObsStreamStatus>({ outputActive: false });
+  const [stream, setStream] = useState<ObsStreamStatus>({ outputActive: false });\n  const [recording, setRecording] = useState<ObsRecordingStatus>({ outputActive: false });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [playerInput, setPlayerInput] = useState("");
@@ -84,7 +84,7 @@ export function App() {
     client.disconnect();
     setConnected(false);
     setScenes([]);
-    setStream({ outputActive: false });
+    setStream({ outputActive: false });\n    setRecording({ outputActive: false });
   }
 
   async function runObsAction(action: () => Promise<unknown>) {
@@ -105,7 +105,7 @@ export function App() {
     await runObsAction(() => client.request("SetCurrentProgramScene", { sceneName: selectedScene }));
   }
 
-  async function toggleStream() {
+  async function toggleRecording() {\n    if (recording.outputActive) {\n      if (!window.confirm(locale === "te" ? "రికార్డింగ్ ఆపాలా?" : "Stop the active recording now?")) return;\n      await runObsAction(() => client.request("StopRecord"));\n    } else {\n      await runObsAction(() => client.request("StartRecord"));\n    }\n  }\n\n  async function toggleStream() {
     if (stream.outputActive) {
       if (!window.confirm(t.confirmStop)) return;
       await runObsAction(() => client.request("StopStream"));
@@ -185,12 +185,12 @@ export function App() {
             </label>
             <button className="secondary-button" disabled={busy || !selectedScene} onClick={() => void switchScene()}>{t.switchScene}</button>
             <button className={stream.outputActive ? "danger-button" : "primary-button"} disabled={busy} onClick={() => void toggleStream()}>{stream.outputActive ? t.stop : t.start}</button>
-            <button className="secondary-button" disabled={busy} onClick={() => void runObsAction(refreshStatus)}>{t.refresh}</button>
+            <button className="secondary-button" disabled={busy} onClick={() => void runObsAction(refreshStatus)}>{t.refresh}</button>\n            <button className={recording.outputActive ? "danger-button" : "secondary-button"} disabled={busy} onClick={() => void toggleRecording()}>{recording.outputActive ? (locale === "te" ? "రికార్డింగ్ ఆపు" : "Stop recording") : (locale === "te" ? "రికార్డింగ్ ప్రారంభించు" : "Start recording")}</button>
             <button className="text-button" onClick={disconnect}>{t.disconnect}</button>
           </div>
         )}
         {error && <p className="error-message" role="alert">{t.error}: {error}</p>}
-        <p className="security-note">Password is used only for this connection and is not saved. Keep OBS WebSocket on localhost or a trusted private LAN; never expose port 4455 to the public internet.</p>
+        <p className="security-note">{recording.outputActive ? (locale === "te" ? "రికార్డింగ్ జరుగుతోంది" : "Recording active") : (locale === "te" ? "రికార్డింగ్ లేదు" : "Recording inactive")}. Password is used only for this connection and is not saved. Keep OBS WebSocket on localhost or a trusted private LAN; never expose port 4455 to the public internet.</p>
       </section>
 
       <section className="workspace">
