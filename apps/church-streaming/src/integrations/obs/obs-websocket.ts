@@ -48,11 +48,20 @@ async function sha256Base64(value: string): Promise<string> {
 }
 
 function isLocalAddress(hostname: string): boolean {
-  const host = hostname.toLowerCase().replace(/^\[|\]$/g, "");
-  if (host === "localhost" || host === "::1" || host === "127.0.0.1") return true;
-  if (/^10\./.test(host) || /^192\.168\./.test(host)) return true;
-  const match = host.match(/^172\.(\d+)\./);
-  return Boolean(match && Number(match[1]) >= 16 && Number(match[1]) <= 31);
+  const host = hostname.toLowerCase().replace(/^\\[|\\]$/g, "");
+  if (host === "localhost" || host === "::1") return true;
+
+  // Accept only literal RFC1918 IPv4 addresses. Prefix checks alone would
+  // also accept public DNS names such as "10.example.com".
+  if (!/^\\d{1,3}(?:\\.\\d{1,3}){3}$/.test(host)) return false;
+  const octets = host.split(".").map(Number);
+  if (octets.some((part) => !Number.isInteger(part) || part < 0 || part > 255)) return false;
+
+  const [first, second] = octets;
+  return first === 10
+    || (first === 172 && second >= 16 && second <= 31)
+    || (first === 192 && second === 168)
+    || first === 127;
 }
 
 export class ObsWebSocketClient {
