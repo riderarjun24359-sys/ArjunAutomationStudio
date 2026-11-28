@@ -64,10 +64,11 @@ export function validateAutomation(item: ScheduledAutomation): string | null {
 export function canExecuteAutomation(
   item: ScheduledAutomation,
   runtime: AutomationRuntime,
+  operatorApproved = false,
 ): { allowed: boolean; reason?: string } {
   if (!runtime.armed) return { allowed: false, reason: "Automation is not armed." };
   if (!runtime.isConnected) return { allowed: false, reason: "OBS is disconnected." };
-  if (item.action.type === "start-stream" && item.requiresApproval) {
+  if (item.action.type === "start-stream" && item.requiresApproval && !operatorApproved) {
     return { allowed: false, reason: "Operator approval is required before going live." };
   }
   if (item.action.type === "start-stream" && runtime.streamActive) {
