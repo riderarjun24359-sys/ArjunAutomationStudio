@@ -7,7 +7,7 @@ A local-first, bilingual (English/Telugu) operator console for small and growing
 - React/Vite operator interface with English and Telugu labels.
 - Authenticated OBS WebSocket 5.x connection, scene listing/switching, stream and recording status and controls.
 - OpenLP 3 HTTP API v2 connection, optional login, service/live-item reads, service item selection, slide/item navigation and projection blank/show.
-- Electron desktop shell with context isolation, sandboxing, Node integration disabled and a narrowly allow-listed OpenLP IPC bridge.
+- Electron desktop shell with context isolation, sandboxing, Node integration disabled, exact-entrypoint navigation checks and a narrowly allow-listed OpenLP IPC bridge.
 - Windows NSIS and macOS DMG packaging configuration; GitHub Actions builds on native Windows and macOS runners.
 - Service readiness checklist and public YouTube and Facebook video embed preview.
 
@@ -57,7 +57,7 @@ npm --prefix apps/church-streaming run package:win
 npm --prefix apps/church-streaming run package:mac
 ```
 
-The Windows command must run on Windows; the macOS command must run on macOS. CI runs both on native GitHub-hosted runners and uploads installer artifacts. Unsigned builds are not code-signed/notarized.
+The Windows command must run on Windows; the macOS command must run on macOS. CI runs both on native GitHub-hosted runners and uploads installer artifacts. Unsigned builds are not code-signed/notarized. For signed Windows installers and signed/notarized macOS DMGs, configure the GitHub Actions secrets and run the manual workflow described in [RELEASE_SIGNING.md](./RELEASE_SIGNING.md).
 
 ## Release gate
 
