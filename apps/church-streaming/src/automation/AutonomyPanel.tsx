@@ -73,7 +73,7 @@ export function AutonomyPanel(props: Props) {
       if (!due.length) return;
       busy.current = true;
       try {
-        for (const item of due) {
+        for (const item of due.slice(0, 1)) {
           executed.current.add(item.id);
           if (item.action.type === "start-stream") {
             const approved = window.confirm(t.approval);
