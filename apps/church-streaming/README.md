@@ -16,6 +16,14 @@ A local-first, bilingual (English/Telugu) operator console for small and growing
 - Cross-platform system tray, close-to-tray behavior and explicit Quit.
 - Opt-in OBS/OpenLP password persistence through Electron `safeStorage`; Linux insecure `basic_text` fallback is rejected.
 
+## System preflight and diagnostics
+
+- Local OS/architecture, CPU core count, RAM, app-data disk capacity, and network-interface presence are reported before service setup.
+- A JSON diagnostics export is written only to a path chosen in the native save dialog.
+- Reports intentionally omit IP addresses, MAC addresses, host name, credentials, stream keys, and media file names.
+- Network interface detection is not an internet connectivity or upload-speed test. Confirm upload bandwidth and stream health with a private/unlisted rehearsal.
+- OBS GetStats remains the source for live FPS, CPU, dropped-frame, render-skip and render-time monitoring. Alerts are advisory and never silently restart a stream.
+
 ## Worship media library\n\n- Media is copied into the desktop app user-data directory; the original source file is not modified.\n- Supported formats: MP3/WAV/M4A/AAC/FLAC/OGG, MP4/MOV/MKV/WEBM, PNG/JPG/JPEG/WEBP/GIF, PDF/PPT/PPTX.\n- Maximum single-file size is 2 GB. SHA-256 content hashes detect duplicates.\n- License and attribution are operator-entered metadata, not legal verification. Confirm permission before public playback or streaming.\n- The library is local to this device; it does not yet synchronize between Windows and macOS or upload media to a church website.\n\n## Worship media library
 
 - Media is copied into the desktop app user-data directory; the original source file is not modified.
