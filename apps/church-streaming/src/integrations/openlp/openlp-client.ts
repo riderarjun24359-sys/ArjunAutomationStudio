@@ -73,7 +73,14 @@ export class OpenLpClient {
     options: { method?: "GET" | "POST"; body?: unknown; auth?: boolean } = {},
   ): Promise<T> {
     if (!this.base) throw new Error("OpenLP is not connected.");
-    if (window.churchOS?.openLpRequest) {\n      return await window.churchOS.openLpRequest({\n        endpoint: this.base, route: path, method: options.method ?? "GET",\n        ...(options.body !== undefined ? { body: options.body } : {}),\n        ...(options.auth !== false && this.token ? { token: this.token } : {}),\n      }) as T;\n    }\n    const headers: Record<string, string> = { Accept: "application/json" };
+    if (window.churchOS?.openLpRequest) {
+      return await window.churchOS.openLpRequest({
+        endpoint: this.base, route: path, method: options.method ?? "GET",
+        ...(options.body !== undefined ? { body: options.body } : {}),
+        ...(options.auth !== false && this.token ? { token: this.token } : {}),
+      }) as T;
+    }
+    const headers: Record<string, string> = { Accept: "application/json" };
     if (options.body !== undefined) headers["Content-Type"] = "application/json";
     if (options.auth !== false && this.token) headers.Authorization = this.token;
     const response = await fetch(this.base + path, {
