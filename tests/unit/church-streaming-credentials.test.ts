@@ -42,7 +42,7 @@ describe("OS-backed credential vault", () => {
     const persisted = readFileSync(filePath, "utf8");
     expect(persisted).not.toContain("church-obs-secret");
     expect(vault.getSecret("obs.password")).toBe("church-obs-secret");
-    expect(statSync(filePath).mode & 0o777).toBe(0o600);
+    if (process.platform !== "win32") expect(statSync(filePath).mode & 0o777).toBe(0o600);
   });
 
   it("keeps independent secrets and deletes only the requested key", () => {
