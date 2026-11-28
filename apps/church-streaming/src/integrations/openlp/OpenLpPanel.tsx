@@ -88,7 +88,7 @@ export function OpenLpPanel({ locale = "en" }: { locale?: Locale }) {
       <label>{t.endpoint}<input value={endpoint} onChange={e => setEndpoint(e.target.value)} spellCheck={false}/></label>
       <label>{t.username}<input value={username} onChange={e => setUsername(e.target.value)} autoComplete="username"/></label>
       <label>{t.password}<input type="password" value={password} onChange={e => setPassword(e.target.value)} autoComplete="current-password"/></label>
-      <label className="remember-secret"><input type="checkbox" checked={rememberPassword} onChange={e => setRememberPassword(e.target.checked)}/>{locale === "te" ? "ఈ పరికరంలో OS సురక్షిత నిల్వలో గుర్తుంచుకో" : "Remember securely on this device (OS credential vault)"}</label>
+      {window.churchOS && <label className="remember-secret"><input type="checkbox" checked={rememberPassword} onChange={e => setRememberPassword(e.target.checked)}/>{locale === "te" ? "ఈ పరికరంలో OS సురక్షిత నిల్వలో గుర్తుంచుకో" : "Remember securely on this device (OS credential vault)"}</label>}
       <button className="primary-button" disabled={busy || !endpoint.trim()} onClick={() => void connect()}>{busy ? t.connecting : t.connect}</button>
     </div> : <>
       <div className="control-grid">
