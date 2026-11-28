@@ -28,6 +28,10 @@ const copy = {
     armed: "Armed", safe: "Disarmed", log: "Execution log", delete: "Delete",
     approval: "A scheduled live start is due. Start streaming now?",
     approvalDenied: "Live start skipped: operator did not approve.",
+    reviewTitle: "Operator review queue", acknowledge: "Acknowledge after checking OBS",
+    reschedule: "Reschedule after checking OBS", acknowledged: "Acknowledged",
+    confirmObserved: "First check OBS manually. Confirm the previous action did not happen, or that it is safe to schedule a new attempt.",
+    enterTime: "Enter a new date/time (YYYY-MM-DDTHH:mm)", rescheduled: "A new schedule was created. Verify OBS again before its due time.",
   },
   te: {
     title: "ఆటోనమస్ సర్వీస్ రన్నర్", hint: "డెస్క్‌టాప్ యాప్ ట్రేలో నడుస్తున్నంత వరకు షెడ్యూల్స్ స్థానికంగా పనిచేస్తాయి.",
@@ -37,6 +41,10 @@ const copy = {
     liveOn: "లైవ్ ప్రారంభించు (అనుమతి తప్పనిసరి)", liveOff: "లైవ్ ఆపు",
     armed: "ఆటోమేషన్ ON", safe: "ఆఫ్", log: "పనుల చరిత్ర", delete: "తొలగించు",
     approval: "షెడ్యూల్ ప్రకారం లైవ్ ప్రారంభించాలా?", approvalDenied: "ఆపరేటర్ అనుమతి ఇవ్వలేదు; లైవ్ ప్రారంభించలేదు.",
+    reviewTitle: "ఆపరేటర్ పరిశీలన", acknowledge: "OBS పరిశీలించిన తర్వాత అంగీకరించు",
+    reschedule: "OBS పరిశీలించి మళ్లీ షెడ్యూల్ చేయి", acknowledged: "పరిశీలన పూర్తయింది",
+    confirmObserved: "ముందుగా OBS‌ను మాన్యువల్‌గా పరిశీలించండి. మునుపటి చర్య జరగలేదని లేదా కొత్త షెడ్యూల్ సురక్షితమని నిర్ధారించండి.",
+    enterTime: "కొత్త తేదీ/సమయం ఇవ్వండి (YYYY-MM-DDTHH:mm)", rescheduled: "కొత్త షెడ్యూల్ సృష్టించబడింది. సమయానికి ముందు OBS‌ను మళ్లీ పరిశీలించండి.",
   },
 };
 
@@ -54,7 +62,12 @@ export function AutonomyPanel(props: Props) {
     } catch { return []; }
   });
   const [logs, setLogs] = useState<AutomationExecution[]>([]);
-  const [claims, setClaims] = useState<Array<{ executionId: string; scheduleId: string; title: string; status: string; claimedAt: string; updatedAt: string; message: string }>>([]);
+  const [claims, setClaims] = useState<Array<{
+    executionId: string; scheduleId: string; title: string; status: string;
+    claimedAt: string; updatedAt: string; message: string;
+    acknowledgedAt: string | null; originalRunAt: string | null;
+    action: ScheduledAutomation["action"] | null;
+  }>>([]);
   const executed = useRef(new Set<string>());
   const busy = useRef(false);
 
@@ -244,10 +257,41 @@ export function AutonomyPanel(props: Props) {
     </div>
     <div className="tool-grid">{items.map((item) => <article key={item.id}><strong>{item.title}</strong><p>{new Date(item.runAt).toLocaleString()}</p><span className="tool-state">{actionOptions.find(([value]) => value === item.action.type)?.[1]}</span><button className="text-button" onClick={() => { setItems((current) => current.filter((entry) => entry.id !== item.id)); if (window.churchOS) void window.churchOS.deleteSchedule(item.id).catch(() => undefined); executed.current.delete(item.id); }}>{t.delete}</button></article>)}</div>
     {!items.length && <p className="security-note">{t.none}</p>}
-    {claims.some((claim) => claim.status === "needs-review") && <>
-      <h3>Needs operator review</h3>
-      {claims.filter((claim) => claim.status === "needs-review").map((claim) => <p className="security-note" key={claim.executionId}>REVIEW · {claim.title} · {claim.message}</p>)}
-    </>}
+    {claims.some((claim) => claim.status === "needs-review") && <section className="review-queue" aria-label={t.reviewTitle}>
+      <h3>{t.reviewTitle}</h3>
+      {claims.filter((claim) => claim.status === "needs-review").map((claim) => <article className="review-item" key={claim.executionId}>
+        <div className="review-item-head"><strong>{claim.title}</strong><span className="tool-state">{claim.acknowledgedAt ? t.acknowledged : "NEEDS REVIEW"}</span></div>
+        <p>{claim.message}</p>
+        <p className="review-meta">Execution: {claim.executionId} · Due: {claim.originalRunAt ? new Date(claim.originalRunAt).toLocaleString() : "Unknown"}</p>
+        {!claim.acknowledgedAt && <div className="review-actions">
+          <button className="secondary-button" onClick={() => void (async () => {
+            if (!window.confirm(t.confirmObserved)) return;
+            try {
+              await window.churchOS?.acknowledgeAutomationClaim(claim.executionId);
+              const latest = await window.churchOS?.listAutomationClaims();
+              if (latest) setClaims(latest);
+            } catch (error) { window.alert(error instanceof Error ? error.message : "Could not acknowledge review item."); }
+          })()}>{t.acknowledge}</button>
+          <button className="primary-button" onClick={() => void (async () => {
+            if (!window.confirm(t.confirmObserved)) return;
+            const entered = window.prompt(t.enterTime);
+            if (!entered) return;
+            const parsed = new Date(entered);
+            if (!Number.isFinite(parsed.getTime()) || parsed.getTime() <= Date.now()) {
+              window.alert("Choose a valid future date and time.");
+              return;
+            }
+            try {
+              const next = await window.churchOS?.rescheduleAutomationClaim(claim.executionId, crypto.randomUUID(), parsed.toISOString());
+              if (next) setItems((current) => [...current.filter((item) => item.id !== next.id), next].sort((a, b) => Date.parse(a.runAt) - Date.parse(b.runAt)));
+              const latest = await window.churchOS?.listAutomationClaims();
+              if (latest) setClaims(latest);
+              window.alert(t.rescheduled);
+            } catch (error) { window.alert(error instanceof Error ? error.message : "Could not safely reschedule this action."); }
+          })()}>{t.reschedule}</button>
+        </div>}
+      </article>)}
+    </section>}
     <h3>{t.log}</h3>
     {logs.map((log, index) => <p className="security-note" key={log.id + index}>{log.status.toUpperCase()} · {new Date(log.executedAt).toLocaleTimeString()} · {log.message}</p>)}
     <p className="security-note">Safety: automation never runs while disarmed or disconnected. Live start always asks for operator approval. {window.churchOS ? "Schedules and execution history are stored in the local SQLite database on this device." : "Browser preview uses local browser storage; packaged desktop uses its local SQLite database."} The desktop main-process scheduler stops when you explicitly quit the app; no cloud scheduler or post-quit service is implied.</p>
