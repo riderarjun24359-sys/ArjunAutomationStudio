@@ -1,0 +1,30 @@
+name: Church Streaming OS
+
+on:
+  pull_request:
+    paths:
+      - "apps/church-streaming/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/church-streaming.yml"
+  push:
+    branches: [master, main]
+    paths:
+      - "apps/church-streaming/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/church-streaming.yml"
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm --prefix apps/church-streaming install
+      - run: npm run typecheck:church-streaming
+      - run: npm run build:church-streaming
