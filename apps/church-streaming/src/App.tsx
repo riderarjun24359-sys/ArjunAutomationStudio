@@ -43,10 +43,31 @@ export function App() {
   }, [client]);
 
   useEffect(() => {
+    return client.onConnectionState((state, connectionError) => {
+      setConnected(state === "connected");
+      setConnecting(state === "connecting");
+      if (state === "error") {
+        setStream({ outputActive: false });
+        setRecording({ outputActive: false });
+        setScenes([]);
+        setError(connectionError ?? "OBS connection lost.");
+      } else if (state === "disconnected") {
+        setStream({ outputActive: false });
+        setRecording({ outputActive: false });
+        setScenes([]);
+      }
+    });
+  }, [client]);
+
+  useEffect(() => {
     return client.onEvent((message) => {
       if (message.d.eventType === "StreamStateChanged") {
         const data = message.d.eventData as { outputActive?: boolean } | undefined;
         if (typeof data?.outputActive === "boolean") setStream((current) => ({ ...current, outputActive: data.outputActive! }));
+      }
+      if (message.d.eventType === "RecordStateChanged") {
+        const data = message.d.eventData as { outputActive?: boolean; outputPaused?: boolean } | undefined;
+        if (typeof data?.outputActive === "boolean") setRecording((current) => ({ ...current, outputActive: data.outputActive!, outputPaused: data.outputPaused }));
       }
       if (message.d.eventType === "CurrentProgramSceneChanged") {
         const data = message.d.eventData as { sceneName?: string } | undefined;
