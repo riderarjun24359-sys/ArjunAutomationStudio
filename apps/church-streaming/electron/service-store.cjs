@@ -77,7 +77,31 @@ class ChurchServiceStore {
       CREATE INDEX IF NOT EXISTS idx_service_plans_updated ON service_plans(updated_at DESC);
     `);
     this.db.prepare("INSERT OR IGNORE INTO schema_migrations(version, applied_at) VALUES(4, ?)").run(new Date().toISOString());
+    this.db.exec(`
+      CREATE TABLE IF NOT EXISTS scheduler_control (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        paused INTEGER NOT NULL CHECK (paused IN (0,1)),
+        updated_at TEXT NOT NULL
+      );
+      INSERT OR IGNORE INTO scheduler_control(id, paused, updated_at)
+        VALUES(1, 0, CURRENT_TIMESTAMP);
+    `);
+    this.db.prepare("INSERT OR IGNORE INTO schema_migrations(version, applied_at) VALUES(5, ?)").run(new Date().toISOString());
     this.recoverInterruptedClaims();
+  }
+
+  getSchedulerControl() {
+    const row = this.db.prepare("SELECT paused, updated_at FROM scheduler_control WHERE id=1").get();
+    return { paused: row?.paused === 1, updatedAt: row?.updated_at ?? null };
+  }
+
+  setSchedulerPaused(paused, updatedAt = new Date().toISOString()) {
+    if (typeof paused !== "boolean") throw new Error("Scheduler pause state must be boolean.");
+    const timestamp = new Date(updatedAt);
+    if (!Number.isFinite(timestamp.getTime())) throw new Error("Invalid scheduler control timestamp.");
+    this.db.prepare("UPDATE scheduler_control SET paused=?, updated_at=? WHERE id=1")
+      .run(paused ? 1 : 0, timestamp.toISOString());
+    return this.getSchedulerControl();
   }
 
   listServicePlans() {
