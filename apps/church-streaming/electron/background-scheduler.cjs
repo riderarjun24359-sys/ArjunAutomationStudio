@@ -73,7 +73,7 @@ class BackgroundAutomationScheduler {
     this.ticking = true;
     const outcomes = [];
     try {
-      const claims = this.store.claimDueSchedules(this.now().toISOString(), 5);
+      const claims = this.store.claimDueSchedules(this.now().toISOString(), 1);
       for (const claim of claims) {
         if (this.stopped || !this.armed || !this.runtime.connected) break;
         outcomes.push(await this.executeClaim(claim));
