@@ -114,7 +114,13 @@ export function AutonomyPanel(props: Props) {
     };
     const error = validateAutomation(item);
     if (error) { window.alert(error); return; }
-    try { if (window.churchOS) await window.churchOS.saveSchedule(item); }\n    catch (cause) { window.alert(cause instanceof Error ? cause.message : "Could not save schedule to local database."); return; }\n    setItems((current) => [...current, item].sort((a, b) => Date.parse(a.runAt) - Date.parse(b.runAt)));
+    try {
+      if (window.churchOS) await window.churchOS.saveSchedule(item);
+    } catch (cause) {
+      window.alert(cause instanceof Error ? cause.message : "Could not save schedule to local database.");
+      return;
+    }
+    setItems((current) => [...current, item].sort((a, b) => Date.parse(a.runAt) - Date.parse(b.runAt)));
     setTitle(""); setRunAt("");
   }
 
