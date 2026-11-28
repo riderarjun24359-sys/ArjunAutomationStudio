@@ -19,6 +19,7 @@ This roadmap distinguishes implemented behavior from planned work. A roadmap ite
 - Cross-platform system tray with close-to-tray, restore/focus, explicit Quit and macOS Dock reactivation.
 - OS-encrypted credential vault for opt-in OBS/OpenLP passwords.
 - OBS health sampling and advisory health scoring.
+- Live per-input OBS audio peak meters with hot/clipping-risk thresholds; advisory only.
 - Privacy-safe local system preflight: OS/architecture, CPU cores, RAM, app-data disk capacity and network-interface presence.
 - Native JSON diagnostics export that omits IP/MAC addresses, host name, credentials, stream keys and media file names.
 - Local media library: import/copy supported audio, video, image, PDF and PowerPoint files; staged SHA-256 hashing, duplicate detection, categories, tags, license/attribution metadata, update and remove.
@@ -71,7 +72,8 @@ The scheduler does not run after the user explicitly quits the app. It is local 
 - [x] Privacy-safe local diagnostics JSON export.
 - [ ] Stream health watchdog for dropped frames, bitrate, FPS, encoder overload and reconnect state.
 - Bounded recovery playbooks, operator alerts and safe fallback scenes.
-- [ ] Preflight checks for OBS/OpenLP connectivity, scene/source presence, disk-space thresholds, audio peaks and measured network upload.
+- [x] Live OBS audio peak meter monitoring with advisory clipping thresholds.
+- [ ] Preflight checks for OBS/OpenLP connectivity, scene/source presence, disk-space thresholds and measured network upload.
 - Hardware inventory and compatibility profiles for cameras, capture cards, mixers and screens.
 - [ ] Combined OBS/OpenLP/system diagnostics bundle with secrets redacted.
 
