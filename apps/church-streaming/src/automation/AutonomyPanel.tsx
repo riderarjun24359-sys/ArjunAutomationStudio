@@ -87,6 +87,13 @@ export function AutonomyPanel(props: Props) {
   useEffect(() => {
     if (!window.churchOS) return;
     let active = true;
+    const refreshStatus = () => window.churchOS?.getAutomationStatus().then((status) => {
+      if (!active) return;
+      setSchedulerStatus(status);
+      setArmed(status.armed);
+    }).catch(() => undefined);
+    void refreshStatus();
+    const statusTimer = window.setInterval(() => { void refreshStatus(); }, 2000);
     void Promise.all([window.churchOS.listSchedules(), window.churchOS.listExecutions(), window.churchOS.listAutomationClaims()])
       .then(([savedSchedules, savedExecutions, savedClaims]) => {
         if (!active) return;
@@ -97,7 +104,7 @@ export function AutonomyPanel(props: Props) {
       .catch((error) => {
         if (active) setLogs([{ id: "database", status: "failed", message: error instanceof Error ? error.message : "Local database unavailable.", executedAt: new Date().toISOString() }]);
       });
-    return () => { active = false; };
+    return () => { active = false; window.clearInterval(statusTimer); };
   }, []);
 
   function recordExecution(entry: AutomationExecution) {
