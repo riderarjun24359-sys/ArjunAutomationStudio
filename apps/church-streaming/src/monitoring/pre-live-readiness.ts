@@ -1,9 +1,16 @@
+export const DISK_SPACE_WARNING_BYTES = 5 * 1024 * 1024 * 1024;
+export const DISK_SPACE_CRITICAL_BYTES = 1 * 1024 * 1024 * 1024;
+
 export interface PreLiveReadinessSnapshot {
   obsConnected: boolean;
   sceneCount: number;
   selectedScene: string;
   audioMeterCount: number;
   streamReconnecting: boolean;
+  openlpConnected: boolean;
+  openlpServiceItemCount: number;
+  diskAvailable: boolean;
+  diskFreeBytes: number | null;
 }
 
 export interface ReadinessCheck {
@@ -12,7 +19,7 @@ export interface ReadinessCheck {
   detail: string;
 }
 
-/** Evaluates only facts currently observable from this app; it never controls OBS. */
+/** Evaluates observable local state only; it never controls OBS or OpenLP. */
 export function evaluatePreLiveReadiness(snapshot: PreLiveReadinessSnapshot): {
   level: "ready" | "attention" | "blocked";
   checks: ReadinessCheck[];
@@ -42,6 +49,26 @@ export function evaluatePreLiveReadiness(snapshot: PreLiveReadinessSnapshot): {
       id: "stream-output",
       status: snapshot.streamReconnecting ? "blocked" : "pass",
       detail: snapshot.streamReconnecting ? "OBS reports an output reconnect in progress." : "No OBS output reconnect is currently reported.",
+    },
+    {
+      id: "openlp",
+      status: snapshot.openlpConnected ? "pass" : "warning",
+      detail: snapshot.openlpConnected ? "OpenLP API connection is active." : "OpenLP is not connected; verify it manually if this service uses OpenLP.",
+    },
+    {
+      id: "openlp-service",
+      status: !snapshot.openlpConnected ? "warning" : snapshot.openlpServiceItemCount > 0 ? "pass" : "warning",
+      detail: !snapshot.openlpConnected ? "OpenLP service contents cannot be checked until it connects." : snapshot.openlpServiceItemCount > 0 ? `${snapshot.openlpServiceItemCount} service item(s) loaded.` : "OpenLP is connected but no service items are loaded.",
+    },
+    {
+      id: "disk-space",
+      status: !snapshot.diskAvailable || snapshot.diskFreeBytes === null ? "warning"
+        : snapshot.diskFreeBytes < DISK_SPACE_CRITICAL_BYTES ? "blocked"
+        : snapshot.diskFreeBytes < DISK_SPACE_WARNING_BYTES ? "warning" : "pass",
+      detail: !snapshot.diskAvailable || snapshot.diskFreeBytes === null ? "Disk capacity is unavailable; check free space in the operating system."
+        : snapshot.diskFreeBytes < DISK_SPACE_CRITICAL_BYTES ? "Less than 1 GiB is free on the app-data volume; free space before recording."
+        : snapshot.diskFreeBytes < DISK_SPACE_WARNING_BYTES ? "Less than 5 GiB is free on the app-data volume; check recording and media storage."
+        : "At least 5 GiB is free on the app-data volume.",
     },
   ];
   const level = checks.some((check) => check.status === "blocked")
