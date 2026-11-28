@@ -11,7 +11,7 @@ const { createSystemTray } = require("../../apps/church-streaming/electron/tray.
   };
 };
 
-function createHarness(platform = "win32") {
+function createHarness(platform = "win32", hasWindow = true) {
   const handlers: Record<string, (...args: unknown[]) => void> = {};
   const window = {
     isDestroyed: vi.fn(() => false),
@@ -29,12 +29,12 @@ function createHarness(platform = "win32") {
     destroy: vi.fn(),
   };
   const icon = { setTemplateImage: vi.fn() };
-  const nativeImage = { createFromDataURL: vi.fn(() => icon) };
+  const nativeImage = { createFromBuffer: vi.fn(() => icon) };
   const menu = { buildFromTemplate: vi.fn((items: unknown[]) => items) };
   const app = { quit: vi.fn() };
   const controller = createSystemTray({
     app, Menu: menu, Tray: vi.fn(function (this: unknown) { return tray; }),
-    nativeImage, getWindow: () => window, platform,
+    nativeImage, getWindow: () => hasWindow ? window : null, platform,
   });
   return { controller, handlers, window, tray, icon, nativeImage, menu, app };
 }
@@ -81,7 +81,9 @@ describe("Church Streaming OS system tray lifecycle", () => {
   });
 
   it("safely ignores tray activation when the window no longer exists", () => {
-    const h = createHarness();
-    (h.controller as { showWindow: () => void }).showWindow = () => undefined;
+    const h = createHarness("win32", false);
+    h.handlers.click?.();
+    expect(h.window.show).not.toHaveBeenCalled();
+    expect(h.window.focus).not.toHaveBeenCalled();
   });
 });
