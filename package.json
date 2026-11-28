@@ -26,7 +26,10 @@
     "verify:architecture": "vitest run tests/architecture",
     "verify:integration": "vitest run tests/integration",
     "verify:workflow": "vitest run tests/workflow",
-    "verify:e2e-workflow": "vitest run tests/e2e"
+    "verify:e2e-workflow": "vitest run tests/e2e",
+    "dev:church-streaming": "npm --prefix apps/church-streaming run dev",
+    "build:church-streaming": "npm --prefix apps/church-streaming run build",
+    "typecheck:church-streaming": "npm --prefix apps/church-streaming run typecheck"
   },
   "engines": {
     "node": ">=20"
