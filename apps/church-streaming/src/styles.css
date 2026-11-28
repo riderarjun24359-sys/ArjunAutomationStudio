@@ -145,3 +145,19 @@ footer{display:flex;justify-content:space-between;gap:16px;padding:28px 0 38px;c
 .media-item .cue-actions{justify-content:flex-end}
 @media(max-width:760px){.media-item-head{align-items:flex-start;flex-direction:column}}
 @media print{.media-library{display:none!important}}
+
+.audio-meter-panel{margin-top:22px;padding:16px;border:1px solid #ffffff18;border-radius:11px;background:#101b18}
+.audio-meter-heading,.audio-meter-row>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.audio-meter-heading strong{font:700 12px Manrope}
+.audio-meter-heading span,.audio-meter-row small{font-size:10px;color:#91a397}
+.audio-meter-row{margin-top:16px}
+.audio-meter-row>div:first-child strong{font-size:11px;overflow-wrap:anywhere}
+.audio-level{font:700 10px "DM Sans";font-variant-numeric:tabular-nums}
+.audio-level.clipping-risk,.audio-meter-track span.clipping-risk{color:#ff8c7a;background:#d9534f}
+.audio-level.hot,.audio-meter-track span.hot{color:#f2c77d;background:#d6a448}
+.audio-level.normal,.audio-meter-track span.normal{color:#b9e49b;background:#9cce78}
+.audio-level.quiet,.audio-meter-track span.quiet{color:#91a397;background:#65796d}
+.audio-meter-track{height:8px;margin-top:8px;border-radius:10px;background:#ffffff12;overflow:hidden}
+.audio-meter-track span{display:block;height:100%;border-radius:10px;transition:width .15s}
+.audio-meter-row small{display:block;margin-top:6px;color:#f0b7a1}
+@media(max-width:760px){.audio-meter-heading{align-items:flex-start;flex-direction:column}}
