@@ -5,8 +5,9 @@ import { OpenLpClient } from "../../apps/church-streaming/src/integrations/openl
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
-const { isTrustedIpcSender } = require("../../apps/church-streaming/electron/security.cjs") as {
-  isTrustedIpcSender: (event: unknown, devUrl?: string) => boolean;
+const { isTrustedIpcSender, isTrustedNavigation } = require("../../apps/church-streaming/electron/security.cjs") as {
+  isTrustedIpcSender: (event: unknown, devUrl?: string, packagedFilePath?: string) => boolean;
+  isTrustedNavigation: (url: string, devUrl?: string, packagedFilePath?: string) => boolean;
 };
 
 
@@ -58,9 +59,10 @@ describe("Church Streaming OS desktop IPC security", () => {
   };
 
   it("accepts only the packaged application main frame", () => {
-    expect(isTrustedIpcSender(sender("file:///opt/church-streaming/dist/index.html"))).toBe(true);
-    expect(isTrustedIpcSender(sender("file:///tmp/untrusted.html"))).toBe(false);
-    expect(isTrustedIpcSender(sender("file:///opt/church-streaming/dist/index.html", false))).toBe(false);
+    expect(isTrustedIpcSender(sender("file:///opt/church-streaming/dist/index.html"), undefined, "/opt/church-streaming/dist/index.html")).toBe(true);
+    expect(isTrustedIpcSender(sender("file:///tmp/untrusted.html"), undefined, "/opt/church-streaming/dist/index.html")).toBe(false);
+    expect(isTrustedIpcSender(sender("file:///tmp/dist/index.html"), undefined, "/opt/church-streaming/dist/index.html")).toBe(false);
+    expect(isTrustedIpcSender(sender("file:///opt/church-streaming/dist/index.html", false), undefined, "/opt/church-streaming/dist/index.html")).toBe(false);
   });
 
   it("accepts the explicitly configured loopback development origin only", () => {
@@ -78,6 +80,14 @@ describe("Church Streaming OS desktop IPC security", () => {
     )).toBe(false);
   });
 
+  it("allows navigation only to the exact packaged entrypoint or configured dev origin", () => {
+    expect(isTrustedNavigation("file:///opt/church-streaming/dist/index.html", undefined, "/opt/church-streaming/dist/index.html")).toBe(true);
+    expect(isTrustedNavigation("file:///tmp/other.html", undefined, "/opt/church-streaming/dist/index.html")).toBe(false);
+    expect(isTrustedNavigation("file:///tmp/dist/index.html", undefined, "/opt/church-streaming/dist/index.html")).toBe(false);
+    expect(isTrustedNavigation("https://example.com", undefined, "/opt/church-streaming/dist/index.html")).toBe(false);
+    expect(isTrustedNavigation("http://127.0.0.1:5174/", "http://127.0.0.1:5174")).toBe(true);
+    expect(isTrustedNavigation("http://127.0.0.1:5175/", "http://127.0.0.1:5174")).toBe(false);
+  });
   it("rejects malformed or missing IPC sender metadata", () => {
     expect(isTrustedIpcSender(null)).toBe(false);
     expect(isTrustedIpcSender({ sender: {}, senderFrame: { url: "not a url" } })).toBe(false);
