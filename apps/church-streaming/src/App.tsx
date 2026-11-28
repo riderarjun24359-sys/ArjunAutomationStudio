@@ -19,6 +19,20 @@ function youtubeEmbedUrl(value: string): string | null {
   }
 }
 
+function facebookEmbedUrl(value: string): string | null {
+  try {
+    const url = new URL(value);
+    if (!["facebook.com", "www.facebook.com", "m.facebook.com", "fb.watch"].includes(url.hostname)) return null;
+    if (!url.pathname || url.pathname === "/") return null;
+    const embed = new URL("https://www.facebook.com/plugins/video.php");
+    embed.searchParams.set("href", url.href);
+    embed.searchParams.set("show_text", "false");
+    embed.searchParams.set("width", "1280");
+    return embed.toString();
+  } catch {
+    return null;
+  }
+}
 export function App() {
   const [locale, setLocale] = useState<Locale>("en");
   const t = messages[locale];
@@ -33,6 +47,7 @@ export function App() {
   const [recording, setRecording] = useState<ObsRecordingStatus>({ outputActive: false });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [playerPlatform, setPlayerPlatform] = useState<"youtube" | "facebook">("youtube");
   const [playerInput, setPlayerInput] = useState("");
   const [playerUrl, setPlayerUrl] = useState("");
   const [checked, setChecked] = useState<boolean[]>(checklistItems[locale].map(() => false));
@@ -150,9 +165,9 @@ export function App() {
   }
 
   function showPlayer() {
-    const embed = youtubeEmbedUrl(playerInput.trim());
+    const embed = playerPlatform === "youtube" ? youtubeEmbedUrl(playerInput.trim()) : facebookEmbedUrl(playerInput.trim());
     if (!embed) {
-      setError(locale === "te" ? "సరైన పబ్లిక్ YouTube లైవ్ వీడియో URL ఇవ్వండి." : "Enter a valid public YouTube live video URL.");
+      setError(locale === "te" ? "ఎంచుకున్న ప్లాట్‌ఫారమ్‌కు సరైన పబ్లిక్ Live/Video URL ఇవ్వండి." : `Enter a valid public ${playerPlatform === "youtube" ? "YouTube" : "Facebook"} Live/video URL.`);
       return;
     }
     setError("");
@@ -264,13 +279,14 @@ export function App() {
         <div className="section-head"><div><p className="eyebrow">PUBLIC PLAYBACK</p><h2>{t.website}</h2></div></div>
         <p className="player-hint">{t.websiteHint}</p>
         <div className="player-form">
-          <input value={playerInput} onChange={(event) => setPlayerInput(event.target.value)} placeholder="https://www.youtube.com/watch?v=…" />
+          <select aria-label="Player platform" value={playerPlatform} onChange={(event) => { setPlayerPlatform(event.target.value as "youtube" | "facebook"); setPlayerUrl(""); }}><option value="youtube">YouTube</option><option value="facebook">Facebook</option></select>
+          <input value={playerInput} onChange={(event) => setPlayerInput(event.target.value)} placeholder={playerPlatform === "youtube" ? "https://www.youtube.com/watch?v=…" : "https://www.facebook.com/page/videos/…"} />
           <button className="primary-button" onClick={showPlayer}>{t.savePlayer}</button>
         </div>
         <div className="player-frame">
           {playerUrl ? <iframe src={playerUrl} title={t.websiteTitle} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen /> : <p>{t.noPlayer}</p>}
         </div>
-        <p className="security-note">This is a preview of the public YouTube player only. For the live church website, publish the public video ID/embed after a real test stream. Facebook currently opens through its public video page; no private stream credentials are used here.</p>
+        <p className="security-note">This embeds a public YouTube or Facebook video URL using the platform player. Private streams and audience-restricted videos may not be embeddable. For the church website, use the platform-approved public embed and test it on mobile; no stream keys or login tokens are used here.</p>
       </section>
 
       <footer><span>{t.footer}</span><span>OBS status is live only while locally connected</span></footer>
