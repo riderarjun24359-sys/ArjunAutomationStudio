@@ -1,47 +1,64 @@
 # Arjun Church Streaming OS
 
-A church-first live production workspace for small and growing churches. This app is a separate product surface in the Arjun Automation Studio repository and is intended to reuse stable shared foundations without coupling church workflows to the creative-studio UI.
+A local-first, bilingual (English/Telugu) operator console for small and growing churches. It coordinates OBS Studio and OpenLP while keeping upstream production tools responsible for their own supported features.
 
-## Product promise
+## Implemented in this branch
 
-Help a small church run a reliable, understandable Sunday livestream using equipment it already owns, with a low-cost path to YouTube, Facebook, and its own website.
+- React/Vite operator interface with English and Telugu labels.
+- Authenticated OBS WebSocket 5.x connection, scene listing/switching, stream and recording status and controls.
+- OpenLP 3 HTTP API v2 connection, optional login, service/live-item reads, service item selection, slide/item navigation and projection blank/show.
+- Electron desktop shell with context isolation, sandboxing, Node integration disabled and a narrowly allow-listed OpenLP IPC bridge.
+- Windows NSIS and macOS DMG packaging configuration; GitHub Actions builds on native Windows and macOS runners.
+- Service readiness checklist and public YouTube video embed preview.
 
-## MVP boundary
+## Integration boundaries
 
-The first MVP is a **control and operations layer**, not a replacement for OBS Studio and not a proprietary video encoder.
+- OBS performs capture, compositing, encoding and stream transport. Keep its WebSocket on localhost or a trusted private LAN.
+- Aitum Multistream destination configuration remains in its official OBS dock. This app does not write stream keys or claim undocumented plugin control.
+- Crater connects to OBS through its documented NDI/display workflows. Crater NDI availability is platform-dependent.
+- Bible Song Pro remains in its supported OBS custom dock and Browser Source workflow; its BroadcastChannel is not shared with this app's separate browser context.
+- The website section previews public YouTube video embeds. Publishing a live player to a church website and Facebook embed validation are not implemented here.
 
-- Connect to a locally running OBS Studio instance through its authenticated WebSocket API.
-- Show connection/health state and the active scene.
-- Provide safe operator actions: connect, disconnect, switch an allow-listed scene, start/stop streaming, and start/stop recording.
-- Keep YouTube and Facebook stream destinations as operator-managed OBS profiles initially. Do not automate credential entry or scrape platform pages.
-- Provide a church service checklist, stream status, and a website embed guide.
-- Work locally on one church production computer before introducing cloud accounts or multi-tenant hosting.
+## Security
 
-## Not in MVP
-
-- Built-in camera/HDMI capture or video encoding.
-- A replacement for OBS, OpenLP, or presentation software.
-- Automatic multi-platform relay infrastructure.
-- Cloud recording/transcoding, AI sermon editing, donations, attendance, member records, or church ERP.
-- Storing raw stream keys in browser storage, logs, source code, or analytics.
-
-## Equipment assumptions
-
-Existing camera, mixer, computer, HDMI capture device (if required), HDMI/audio cables, and stable internet are supplied by the church. Hardware compatibility must be checked before recommending purchases. Mixer audio must be taken from a suitable line/aux/record output, never a speaker-amplifier output.
-
-## Initial delivery sequence
-
-1. Architecture and threat model.
-2. OBS adapter contract and typed connection/status model.
-3. Local operator dashboard with mock adapter and tests.
-4. Real OBS WebSocket adapter, explicitly gated by local configuration.
-5. Service checklist, scene presets, and website embed instructions.
-6. Hardware and live-stream acceptance test at a real church.
-
-## Honest capability labels
-
-Every screen must distinguish **planned**, **mock/demo**, **connected**, and **verified live**. A successful UI action is not proof that a public stream is visible; public playback must be checked separately.
+- OBS and OpenLP credentials are held in memory for the active session and are not saved to browser storage.
+- OpenLP's Electron bridge allows only specific API routes and GET/POST methods, blocks redirects, applies a timeout and restricts hosts to localhost/private LAN.
+- Never expose OBS/OpenLP control ports to the public internet or place stream keys in this app.
 
 ## Development
 
-The repository currently uses a TypeScript kernel package and a React/Vite app at `apps/studio`. The Church app scaffold will follow the repository's established tooling only after its app-level TypeScript/Vite conventions are inspected. Do not add dependencies or claim a build passes until the actual command has been run.
+Requirements: Node.js 22.12+ and npm.
+
+From the repository root:
+
+```bash
+npm ci
+npm --prefix apps/church-streaming install
+npm run dev:church-streaming
+```
+
+Run the app inside Electron during development:
+
+```bash
+npm --prefix apps/church-streaming run dev:desktop
+```
+
+Production checks:
+
+```bash
+npm run typecheck:church-streaming
+npm run build:church-streaming
+```
+
+Package on the matching native operating system:
+
+```bash
+npm --prefix apps/church-streaming run package:win
+npm --prefix apps/church-streaming run package:mac
+```
+
+The Windows command must run on Windows; the macOS command must run on macOS. CI runs both on native GitHub-hosted runners and uploads installer artifacts. Unsigned builds are not code-signed/notarized.
+
+## Release gate
+
+A successful CI build proves compilation and packaging on the runner, not that the installed app works with a church's physical OBS/OpenLP installations, cameras, capture cards, audio mixer, internet or live destinations. Complete the hardware acceptance rehearsal in SETUP_GUIDE.md before calling the product production-ready.
