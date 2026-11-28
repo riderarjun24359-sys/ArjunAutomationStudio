@@ -193,6 +193,10 @@ ipcMain.handle("automation:get-status", (event) => {
   assertTrustedApp(event);
   return backgroundScheduler.getStatus();
 });
+ipcMain.handle("automation:list-control-audit", (event) => {
+  assertTrustedApp(event);
+  return serviceStore.listSchedulerControlAudit(50);
+});
 ipcMain.handle("automation:set-paused", (event, paused) => {
   assertTrustedApp(event);
   return backgroundScheduler.setPaused(paused);
