@@ -55,7 +55,7 @@ export function App() {
   }, [client]);
 
   async function refreshStatus() {
-    const [sceneData, streamData] = await Promise.all([
+    const [sceneData, streamData, recordData] = await Promise.all([
       client.request<{ scenes: ObsScene[]; currentProgramSceneName: string }>("GetSceneList"),
       client.request<ObsStreamStatus>("GetStreamStatus"),
     ]);
@@ -144,8 +144,8 @@ export function App() {
         </a>
         <div className="top-actions">
           <div className="language-switch" aria-label="Language">
-            <button className={locale === "en" ? "active" : ""} onClick={() => { setLocale("en"); setChecked(checklistItems.en.map(() => false)); }}>EN</button>
-            <button className={locale === "te" ? "active" : ""} onClick={() => { setLocale("te"); setChecked(checklistItems.te.map(() => false)); }}>తెలుగు</button>
+            <button className={locale === "en" ? "active" : ""} onClick={() => { setLocale("en"); }}>EN</button>
+            <button className={locale === "te" ? "active" : ""} onClick={() => { setLocale("te"); }}>తెలుగు</button>
           </div>
           <span className="environment">LOCAL OPERATOR CONSOLE</span>
         </div>
