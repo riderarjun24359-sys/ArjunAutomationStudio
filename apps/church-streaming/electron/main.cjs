@@ -113,7 +113,12 @@ ipcMain.handle("openlp:request", async (event, input) => {
 });
 
 app.whenReady().then(() => {
+  serviceStore = new ChurchServiceStore(path.join(app.getPath("userData"), "church-streaming.sqlite"));
   createWindow();
   app.on("activate", () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
+}).catch((error) => {
+  console.error("Church Streaming OS startup failed:", error);
+  app.quit();
 });
-app.on("before-quit", () => { if (serviceStore) serviceStore.close(); });\napp.on("window-all-closed", () => { if (process.platform !== "darwin") app.quit(); });
+app.on("before-quit", () => { if (serviceStore) serviceStore.close(); });
+app.on("window-all-closed", () => { if (process.platform !== "darwin") app.quit(); });
