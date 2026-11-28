@@ -83,3 +83,13 @@ The Windows command must run on Windows; the macOS command must run on macOS. CI
 ## Release gate
 
 A successful CI build proves compilation and packaging on the runner, not that the installed app works with a church's physical OBS/OpenLP installations, cameras, capture cards, audio mixer, internet or live destinations. Complete the hardware acceptance rehearsal in [SETUP_GUIDE.md](./SETUP_GUIDE.md) before calling the product production-ready.
+
+
+## Church service planner
+
+- Reusable editable run-of-show plans for Sunday worship, prayer meetings, youth services, special events and funeral services.
+- Each cue stores its order, duration, responsible person, OBS scene reference and operator/slide notes.
+- Timeline calculates cumulative start/end offsets and total service duration.
+- Plans are stored in the desktop SQLite database; browser preview uses browser-local storage.
+- Import/export uses a versioned JSON format; print view creates an operator rundown.
+- Scene references are planning cues only. The planner does not silently switch OBS scenes or control OpenLP slides.
