@@ -24,7 +24,7 @@ export function DiagnosticsPanel({ locale }: { locale: "en" | "te" }) {
   const [busy, setBusy] = useState(false);
 
   async function refresh() {
-    if (!window.churchOS) return;
+    if (!window.churchOS) { setStatus(te ? "పూర్తి డయాగ్నస్టిక్స్ కోసం Desktop app అవసరం." : "Install the desktop app to access system diagnostics."); return; }
     setReport(await window.churchOS.getSystemDiagnostics());
   }
   useEffect(() => { void refresh().catch((error) => setStatus(error instanceof Error ? error.message : "Diagnostics unavailable.")); }, []);
