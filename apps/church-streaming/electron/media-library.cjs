@@ -44,7 +44,7 @@ class MediaLibrary {
     }));
   }
 
-  importFile(sourcePath, metadata = {}) {
+  async importFile(sourcePath, metadata = {}) {
     const source = path.resolve(sourcePath);
     const stat = fs.statSync(source);
     if (!stat.isFile() || stat.size <= 0 || stat.size > MAX_FILE_BYTES) throw new Error("File is empty or exceeds the 2 GB limit.");
@@ -63,7 +63,7 @@ class MediaLibrary {
     const tags = Array.isArray(metadata.tags) ? [...new Set(metadata.tags.map((tag) => safeText(tag, 40, "tag")).filter(Boolean))].slice(0, 30) : [];
     const license = safeText(metadata.license ?? "unknown", 160, "license");
     const attribution = safeText(metadata.attribution ?? "", 500, "attribution");
-    fs.copyFileSync(source, destination, fs.constants.COPYFILE_EXCL);
+    await fs.promises.copyFile(source, destination, fs.constants.COPYFILE_EXCL);
     try {
       const item = { id, name, category, tags, license, attribution, size: stat.size, checksum, extension, storedName, importedAt: new Date().toISOString() };
       this.items.push(item);
