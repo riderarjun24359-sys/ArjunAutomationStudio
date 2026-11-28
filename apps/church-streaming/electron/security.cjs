@@ -1,14 +1,23 @@
-function isTrustedIpcSender(event, devUrl) {
-  if (!event?.sender || !event?.senderFrame || event.senderFrame !== event.sender.mainFrame) return false;
-  let senderUrl;
-  try { senderUrl = new URL(event.senderFrame.url); } catch { return false; }
+const path = require("node:path");
+const { fileURLToPath } = require("node:url");
+
+function isTrustedNavigation(value, devUrl, packagedFilePath) {
+  let target;
+  try { target = new URL(value); } catch { return false; }
   if (devUrl) {
     let dev;
     try { dev = new URL(devUrl); } catch { return false; }
     const loopback = dev.hostname === "127.0.0.1" || dev.hostname === "localhost" || dev.hostname === "[::1]";
-    return loopback && dev.protocol === "http:" && senderUrl.origin === dev.origin;
+    return loopback && dev.protocol === "http:" && target.origin === dev.origin;
   }
-  return senderUrl.protocol === "file:" && senderUrl.pathname.endsWith("/dist/index.html");
+  if (target.protocol !== "file:" || typeof packagedFilePath !== "string" || !packagedFilePath) return false;
+  try { return path.resolve(fileURLToPath(target)) === path.resolve(packagedFilePath); }
+  catch { return false; }
 }
 
-module.exports = { isTrustedIpcSender };
+function isTrustedIpcSender(event, devUrl, packagedFilePath) {
+  if (!event?.sender || !event?.senderFrame || event.senderFrame !== event.sender.mainFrame) return false;
+  return isTrustedNavigation(event.senderFrame.url, devUrl, packagedFilePath);
+}
+
+module.exports = { isTrustedIpcSender, isTrustedNavigation };
