@@ -56,6 +56,8 @@ export function App() {
   const [recording, setRecording] = useState<ObsRecordingStatus>({ outputActive: false });
   const [health, setHealth] = useState<StreamHealthReport>(() => analyzeObsStats(null));
   const [audioPeaks, setAudioPeaks] = useState<ObsAudioPeak[]>([]);
+  const [openlpReadiness, setOpenlpReadiness] = useState({ connected: false, serviceItemCount: 0 });
+  const [diskReadiness, setDiskReadiness] = useState({ available: false, freeBytes: null as number | null });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [playerPlatform, setPlayerPlatform] = useState<"youtube" | "facebook">("youtube");
@@ -64,7 +66,7 @@ export function App() {
   const [checked, setChecked] = useState<boolean[]>(checklistItems[locale].map(() => false));
   const completed = checked.filter(Boolean).length;
   const watchdog = analyzeStreamWatchdog(stream);
-  const preflight = evaluatePreLiveReadiness({ obsConnected: connected, sceneCount: scenes.length, selectedScene, audioMeterCount: audioPeaks.length, streamReconnecting: Boolean(stream.outputReconnecting) });
+  const preflight = evaluatePreLiveReadiness({ obsConnected: connected, sceneCount: scenes.length, selectedScene, audioMeterCount: audioPeaks.length, streamReconnecting: Boolean(stream.outputReconnecting), openlpConnected: openlpReadiness.connected, openlpServiceItemCount: openlpReadiness.serviceItemCount, diskAvailable: diskReadiness.available, diskFreeBytes: diskReadiness.freeBytes });
 
   useEffect(() => {
     return () => client.disconnect();
@@ -336,6 +338,9 @@ export function App() {
               "program-scene": ["Current program scene", "ప్రస్తుత ప్రోగ్రామ్ సీన్"],
               "audio-meters": ["OBS audio input meters", "OBS ఆడియో ఇన్‌పుట్ మీటర్లు"],
               "stream-output": ["Stream reconnect state", "స్ట్రీమ్ రీకనెక్షన్ స్థితి"],
+              openlp: ["OpenLP API connection", "OpenLP కనెక్షన్"],
+              "openlp-service": ["OpenLP service items", "OpenLP సేవా అంశాలు"],
+              "disk-space": ["Local disk capacity", "లోకల్ డిస్క్ నిల్వ"],
             };
             const label = labels[check.id] ?? [check.id, check.id];
             return <div className="check-row" key={check.id}>
@@ -388,7 +393,7 @@ export function App() {
         <p className="security-note">OBS statistics are sampled locally every 5 seconds. Audio meters use OBS InputVolumeMeters events. Alerts are advisory; this monitor does not silently change mixer/encoder settings or restart a live stream.</p>
       </section>
 
-      <DiagnosticsPanel locale={locale} />
+      <DiagnosticsPanel locale={locale} onStorageReadiness={(storage) => setDiskReadiness(storage)} />
 
       <ServicePlanner locale={locale} scenes={scenes} />
 
@@ -396,7 +401,7 @@ export function App() {
 
       <AutonomyPanel locale={locale} connected={connected} streamActive={stream.outputActive} recordingActive={recording.outputActive} scenes={scenes} execute={executeAutomation} />
 
-      <OpenLpPanel locale={locale} />
+      <OpenLpPanel locale={locale} onReadinessChange={(status) => setOpenlpReadiness(status)} />
 
       <section className="workspace">
         <div className="section-head"><div><p className="eyebrow">CONNECTED WORKFLOW</p><h2>{t.setup}</h2></div></div>
