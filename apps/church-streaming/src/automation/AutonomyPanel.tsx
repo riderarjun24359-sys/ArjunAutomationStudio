@@ -58,8 +58,28 @@ export function AutonomyPanel(props: Props) {
   const busy = useRef(false);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    if (!window.churchOS) localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
   }, [items]);
+
+  useEffect(() => {
+    if (!window.churchOS) return;
+    let active = true;
+    void Promise.all([window.churchOS.listSchedules(), window.churchOS.listExecutions()])
+      .then(([savedSchedules, savedExecutions]) => {
+        if (!active) return;
+        setItems(savedSchedules);
+        setLogs(savedExecutions);
+      })
+      .catch((error) => {
+        if (active) setLogs([{ id: "database", status: "failed", message: error instanceof Error ? error.message : "Local database unavailable.", executedAt: new Date().toISOString() }]);
+      });
+    return () => { active = false; };
+  }, []);
+
+  function recordExecution(entry: AutomationExecution) {
+    setLogs((current) => [entry, ...current].slice(0, 100));
+    if (window.churchOS) void window.churchOS.appendExecution(entry).catch(() => undefined);
+  }
 
   useEffect(() => {
     if (!armed || !props.connected) return;
