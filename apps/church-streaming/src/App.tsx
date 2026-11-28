@@ -65,6 +65,8 @@ export function App() {
   const [playerUrl, setPlayerUrl] = useState("");
   const [checked, setChecked] = useState<boolean[]>(checklistItems[locale].map(() => false));
   const completed = checked.filter(Boolean).length;
+  const onOpenLpReadinessChange = useCallback((status: { connected: boolean; serviceItemCount: number }) => setOpenlpReadiness(status), []);
+  const onStorageReadiness = useCallback((storage: { available: boolean; freeBytes: number | null }) => setDiskReadiness(storage), []);
   const watchdog = analyzeStreamWatchdog(stream);
   const preflight = evaluatePreLiveReadiness({ obsConnected: connected, sceneCount: scenes.length, selectedScene, audioMeterCount: audioPeaks.length, streamReconnecting: Boolean(stream.outputReconnecting), openlpConnected: openlpReadiness.connected, openlpServiceItemCount: openlpReadiness.serviceItemCount, diskAvailable: diskReadiness.available, diskFreeBytes: diskReadiness.freeBytes });
 
@@ -393,7 +395,7 @@ export function App() {
         <p className="security-note">OBS statistics are sampled locally every 5 seconds. Audio meters use OBS InputVolumeMeters events. Alerts are advisory; this monitor does not silently change mixer/encoder settings or restart a live stream.</p>
       </section>
 
-      <DiagnosticsPanel locale={locale} onStorageReadiness={(storage) => setDiskReadiness(storage)} />
+      <DiagnosticsPanel locale={locale} onStorageReadiness={onStorageReadiness} />
 
       <ServicePlanner locale={locale} scenes={scenes} />
 
@@ -401,7 +403,7 @@ export function App() {
 
       <AutonomyPanel locale={locale} connected={connected} streamActive={stream.outputActive} recordingActive={recording.outputActive} scenes={scenes} execute={executeAutomation} />
 
-      <OpenLpPanel locale={locale} onReadinessChange={(status) => setOpenlpReadiness(status)} />
+      <OpenLpPanel locale={locale} onReadinessChange={onOpenLpReadinessChange} />
 
       <section className="workspace">
         <div className="section-head"><div><p className="eyebrow">CONNECTED WORKFLOW</p><h2>{t.setup}</h2></div></div>
