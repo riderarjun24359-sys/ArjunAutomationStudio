@@ -166,7 +166,7 @@ export class ObsWebSocketClient {
     return () => this.listeners.delete(listener);
   }
 
-  async request<T extends Record<string, unknown> = Record<string, unknown>>(
+  async request<T = Record<string, unknown>>(
     requestType: string,
     requestData?: Record<string, unknown>,
   ): Promise<T> {
