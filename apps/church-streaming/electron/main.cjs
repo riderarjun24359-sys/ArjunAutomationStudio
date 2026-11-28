@@ -1,6 +1,6 @@
 const { app, BrowserWindow, ipcMain } = require("electron");
 const path = require("node:path");
-const { isTrustedIpcSender } = require("./security.cjs");
+const { isTrustedIpcSender, isTrustedNavigation } = require("./security.cjs");
 
 const ALLOWED_PATHS = new Set([
   "/api/v2/core/system",
@@ -43,18 +43,18 @@ function createWindow() {
     },
   });
   const devUrl = process.env.CHURCH_STREAMING_DEV_URL;
+  const packagedFilePath = path.join(__dirname, "..", "dist", "index.html");
   if (devUrl) window.loadURL(devUrl);
-  else window.loadFile(path.join(__dirname, "..", "dist", "index.html"));
+  else window.loadFile(packagedFilePath);
   window.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
   window.webContents.on("will-navigate", (event, url) => {
-    const target = new URL(url);
-    if (target.protocol !== "file:" && target.origin !== devUrl) event.preventDefault();
+    if (!isTrustedNavigation(url, devUrl, packagedFilePath)) event.preventDefault();
   });
   return window;
 }
 
 ipcMain.handle("openlp:request", async (event, input) => {
-  if (!isTrustedIpcSender(event, process.env.CHURCH_STREAMING_DEV_URL)) {
+  if (!isTrustedIpcSender(event, process.env.CHURCH_STREAMING_DEV_URL, path.join(__dirname, "..", "dist", "index.html"))) {
     throw new Error("OpenLP request rejected: untrusted application frame.");
   }
   if (!input || typeof input !== "object") throw new Error("Invalid OpenLP request.");
