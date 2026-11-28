@@ -79,25 +79,31 @@ export function AutonomyPanel(props: Props) {
             const approved = window.confirm(t.approval);
             if (!approved) {
               setLogs((current) => [{ id: item.id, status: "skipped", message: t.approvalDenied, executedAt: new Date().toISOString() }, ...current].slice(0, 30));
+              consumeSchedule(item.id);
               continue;
             }
           }
           const check = canExecuteAutomation(item, runtime, item.action.type === "start-stream");
           if (!check.allowed) {
             setLogs((current) => [{ id: item.id, status: "skipped", message: check.reason ?? "Safety check blocked action.", executedAt: new Date().toISOString() }, ...current].slice(0, 30));
+            consumeSchedule(item.id);
             continue;
           }
           try {
             await props.execute(item.action);
             setLogs((current) => [{ id: item.id, status: "completed", message: item.title, executedAt: new Date().toISOString() }, ...current].slice(0, 30));
+            consumeSchedule(item.id);
           } catch (error) {
             setLogs((current) => [{ id: item.id, status: "failed", message: error instanceof Error ? error.message : "Action failed.", executedAt: new Date().toISOString() }, ...current].slice(0, 30));
+            consumeSchedule(item.id);
           }
         }
       } finally { busy.current = false; }
     }, 1000);
     return () => window.clearInterval(timer);
   }, [armed, items, props.connected, props.streamActive, props.recordingActive, props.execute, t.approval, t.approvalDenied]);
+
+  function consumeSchedule(id: string) { setItems((current) => current.filter((entry) => entry.id !== id)); }
 
   function addSchedule() {
     const selectedAction: ScheduledAutomation["action"] =
