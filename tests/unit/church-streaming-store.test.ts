@@ -17,6 +17,8 @@ const { ChurchServiceStore } = require("../../apps/church-streaming/electron/ser
     completeClaim: (executionId: string, status: string, message: string, updatedAt?: string) => Record<string, unknown>;
     recoverInterruptedClaims: () => number;
     listAutomationClaims: () => Array<Record<string, unknown>>;
+    acknowledgeClaim: (executionId: string, acknowledgedAt?: string) => Record<string, unknown>;
+    rescheduleClaim: (executionId: string, newScheduleId: string, runAt: string, createdAt?: string) => Record<string, unknown> | undefined;
     close: () => void;
   };
 };
@@ -111,6 +113,53 @@ describe("Church local SQLite service store", () => {
     });
     expect(recovered.claimDueSchedules("2026-12-03T10:00:00.000Z")).toEqual([]);
     recovered.close();
+  });
+
+  it("requires an unacknowledged needs-review claim before operator acknowledgement", () => {
+    const store = createStore();
+    store.saveSchedule(schedule);
+    const claim = store.claimDueSchedules("2026-12-02T10:00:00.000Z")[0]!;
+    store.completeClaim(String(claim.executionId), "needs-review", "OBS response timed out");
+    const acknowledged = store.acknowledgeClaim(String(claim.executionId), "2026-12-02T10:05:00.000Z");
+    expect(acknowledged).toMatchObject({
+      executionId: claim.executionId, status: "needs-review", acknowledgedAt: "2026-12-02T10:05:00.000Z",
+    });
+    expect(() => store.acknowledgeClaim(String(claim.executionId))).toThrow(/already acknowledged/i);
+    store.close();
+  });
+
+  it("reschedules only after an operator review and preserves the original claim", () => {
+    const store = createStore();
+    store.saveSchedule(schedule);
+    const claim = store.claimDueSchedules("2026-12-02T10:00:00.000Z")[0]!;
+    store.completeClaim(String(claim.executionId), "needs-review", "Verify whether OBS received the action");
+    const replacement = store.rescheduleClaim(
+      String(claim.executionId), "service-setup-retry", "2026-12-02T11:00:00.000Z", "2026-12-02T10:10:00.000Z",
+    );
+    expect(replacement).toMatchObject({
+      id: "service-setup-retry", title: schedule.title,
+      runAt: "2026-12-02T11:00:00.000Z", action: schedule.action, enabled: true,
+    });
+    expect(store.listAutomationClaims()[0]).toMatchObject({
+      executionId: claim.executionId, status: "needs-review", acknowledgedAt: "2026-12-02T10:10:00.000Z",
+    });
+    expect(() => store.rescheduleClaim(
+      String(claim.executionId), "another-retry", "2026-12-02T12:00:00.000Z", "2026-12-02T10:10:00.000Z",
+    )).toThrow(/unacknowledged/i);
+    expect(() => store.rescheduleClaim(
+      String(claim.executionId), "past-retry", "2026-12-02T09:00:00.000Z", "2026-12-02T10:10:00.000Z",
+    )).toThrow(/future/i);
+    store.close();
+  });
+
+  it("does not permit rescheduling a claim that is not awaiting review", () => {
+    const store = createStore();
+    store.saveSchedule(schedule);
+    const claim = store.claimDueSchedules("2026-12-02T10:00:00.000Z")[0]!;
+    expect(() => store.rescheduleClaim(
+      String(claim.executionId), "unsafe-retry", "2026-12-02T11:00:00.000Z", "2026-12-02T10:10:00.000Z",
+    )).toThrow(/unacknowledged/i);
+    store.close();
   });
 
   it("rejects invalid claim transitions and completion states", () => {
