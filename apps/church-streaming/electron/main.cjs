@@ -125,6 +125,14 @@ ipcMain.handle("service-store:list-automation-claims", (event) => {
   assertTrustedApp(event);
   return serviceStore.listAutomationClaims();
 });
+ipcMain.handle("service-store:acknowledge-claim", (event, executionId) => {
+  assertTrustedApp(event);
+  return serviceStore.acknowledgeClaim(executionId);
+});
+ipcMain.handle("service-store:reschedule-claim", (event, executionId, newScheduleId, runAt) => {
+  assertTrustedApp(event);
+  return serviceStore.rescheduleClaim(executionId, newScheduleId, runAt);
+});
 
 ipcMain.handle("automation:set-armed", (event, armed) => {
   assertTrustedApp(event);
