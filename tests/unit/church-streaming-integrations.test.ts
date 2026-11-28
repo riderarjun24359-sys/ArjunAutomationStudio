@@ -126,6 +126,7 @@ describe("OBS WebSocket protocol contract", () => {
     await socket.message(0, { rpcVersion: 1, authentication: { salt: "salt", challenge: "challenge" } });
     const identify = socket.sent[0]!;
     expect(identify.op).toBe(1);
+    expect((identify.d as Record<string, unknown>).eventSubscriptions).toBe(68);
     expect((identify.d as Record<string, unknown>).authentication).toEqual(expect.any(String));
     await socket.message(2, { negotiatedRpcVersion: 1 });
     await expect(connecting).resolves.toBeUndefined();
@@ -166,6 +167,35 @@ describe("OBS WebSocket protocol contract", () => {
 });
 
 describe("OpenLP API v2 contract", () => {
+  it("uses the Electron IPC bridge for OpenLP login, reads and controls without browser fetch", async () => {
+    const bridge = vi.fn(async (request: { route: string; method: string; token?: string }) => {
+      if (request.route === "/api/v2/core/system") return { api_version: 2, login_required: true };
+      if (request.route === "/api/v2/core/login") return { token: "bridge-session" };
+      if (request.route === "/api/v2/service/items") return [{ id: "svc-1", title: "Sunday" }];
+      if (request.route === "/api/v2/controller/live-items") return { slides: [{ title: "Welcome" }] };
+      return {};
+    });
+    vi.stubGlobal("window", { churchOS: { openLpRequest: bridge } });
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const client = new OpenLpClient();
+    await client.connect("http://192.168.1.20:4316", "operator", "secret");
+    await expect(client.getService()).resolves.toMatchObject([{ id: "svc-1" }]);
+    await expect(client.getLiveItems()).resolves.toMatchObject({ slides: [{ title: "Welcome" }] });
+    await client.nextSlide();
+    expect(bridge).toHaveBeenCalledWith(expect.objectContaining({ endpoint: "http://192.168.1.20:4316", route: "/api/v2/core/login", method: "POST" }));
+    expect(bridge).toHaveBeenCalledWith(expect.objectContaining({ route: "/api/v2/service/items", token: "bridge-session" }));
+    expect(bridge).toHaveBeenCalledWith(expect.objectContaining({ route: "/api/v2/controller/progress", method: "POST", token: "bridge-session" }));
+    expect(fetchMock).not.toHaveBeenCalled();
+    client.disconnect();
+  });
+
+  it("rejects OpenLP DNS hostnames and malformed origins", async () => {
+    const client = new OpenLpClient();
+    await expect(client.connect("http://openlp.local:4316")).rejects.toThrow(/private church (network|LAN)/i);
+    await expect(client.connect("http://192.168.1.20:4316/path")).rejects.toThrow();
+    expect(client.connected).toBe(false);
+  });
   it("logs in, attaches the token and reads services and live slides", async () => {
     const fetchMock = vi.fn()
       .mockResolvedValueOnce(new Response(JSON.stringify({ api_version: 2, login_required: true }), { status: 200 }))
