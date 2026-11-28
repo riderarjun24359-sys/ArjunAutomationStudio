@@ -5,7 +5,7 @@ export interface ObsScene {
   sceneUuid?: string;
 }
 
-export interface ObsStreamStatus {
+export interface ObsRecordingStatus {\n  outputActive: boolean;\n  outputPaused?: boolean;\n  outputTimecode?: string;\n  outputDuration?: number;\n  outputBytes?: number;\n}\n\nexport interface ObsStreamStatus {
   outputActive: boolean;
   outputReconnecting?: boolean;
   outputTimecode?: string;
@@ -104,7 +104,7 @@ export class ObsWebSocketClient {
             }
             socket.send(JSON.stringify({
               op: 1,
-              d: { rpcVersion: 1, eventSubscriptions: 33, ...(auth ? { authentication: auth } : {}) },
+              d: { rpcVersion: 1, eventSubscriptions: 36, ...(auth ? { authentication: auth } : {}) },
             }));
           } catch (error) {
             this.disconnect();
