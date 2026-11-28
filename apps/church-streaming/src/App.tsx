@@ -41,6 +41,7 @@ export function App() {
   const client = useMemo(() => new ObsWebSocketClient(), []);
   const [endpoint, setEndpoint] = useState("ws://127.0.0.1:4455");
   const [password, setPassword] = useState("");
+  const [rememberPassword, setRememberPassword] = useState(false);
   const [connected, setConnected] = useState(false);
   const [connecting, setConnecting] = useState(false);
   const [scenes, setScenes] = useState<ObsScene[]>([]);
@@ -59,6 +60,16 @@ export function App() {
   useEffect(() => {
     return () => client.disconnect();
   }, [client]);
+
+  useEffect(() => {
+    let active = true;
+    if (window.churchOS) {
+      void window.churchOS.getSecret("obs.password").then((saved) => {
+        if (active && saved) { setPassword(saved); setRememberPassword(true); }
+      }).catch(() => undefined);
+    }
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     return client.onConnectionState((state, connectionError) => {
@@ -128,8 +139,16 @@ export function App() {
     try {
       await client.connect(endpoint.trim(), password);
       setConnected(true);
-      setPassword("");
       await refreshStatus();
+      if (window.churchOS) {
+        try {
+          if (rememberPassword) await window.churchOS.saveSecret("obs.password", password);
+          else await window.churchOS.deleteSecret("obs.password");
+        } catch (vaultError) {
+          setError(locale === "te" ? "OBS కనెక్ట్ అయింది; పాస్‌వర్డ్‌ను OS సురక్షిత నిల్వలో సేవ్ చేయలేకపోయాం." : `OBS connected, but the password could not be saved in OS secure storage: ${vaultError instanceof Error ? vaultError.message : "secure storage unavailable"}`);
+        }
+      }
+      setPassword("");
     } catch (cause) {
       client.disconnect();
       setConnected(false);
@@ -251,6 +270,7 @@ export function App() {
           <div className="connect-grid">
             <label>{t.endpoint}<input value={endpoint} onChange={(event) => setEndpoint(event.target.value)} spellCheck={false} autoComplete="off" /></label>
             <label>{t.password}<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="new-password" /></label>
+            <label className="remember-secret"><input type="checkbox" checked={rememberPassword} onChange={(event) => setRememberPassword(event.target.checked)} />{locale === "te" ? "ఈ పరికరంలో OS సురక్షిత నిల్వలో గుర్తుంచుకో" : "Remember securely on this device (OS credential vault)"}</label>
             <button className="primary-button" disabled={connecting || !endpoint.trim()} onClick={() => void connect()}>{connecting ? "Connecting…" : t.connect}</button>
           </div>
         ) : (
@@ -269,7 +289,7 @@ export function App() {
           </div>
         )}
         {error && <p className="error-message" role="alert">{t.error}: {error}</p>}
-        <p className="security-note">{recording.outputActive ? (locale === "te" ? "రికార్డింగ్ జరుగుతోంది" : "Recording active") : (locale === "te" ? "రికార్డింగ్ లేదు" : "Recording inactive")}. Password is used only for this connection and is not saved. Keep OBS WebSocket on localhost or a trusted private LAN; never expose port 4455 to the public internet.</p>
+        <p className="security-note">{recording.outputActive ? (locale === "te" ? "రికార్డింగ్ జరుగుతోంది" : "Recording active") : (locale === "te" ? "రికార్డింగ్ లేదు" : "Recording inactive")}. Password is saved only when you opt in; the desktop vault uses OS encryption. Keep OBS WebSocket on localhost or a trusted private LAN; never expose port 4455 to the public internet.</p>
       </section>
 
       <section className="workspace">
