@@ -197,7 +197,11 @@ export function AutonomyPanel(props: Props) {
     setArmed(next);
   }
 
-  function consumeSchedule(id: string) { setItems((current) => current.filter((entry) => entry.id !== id)); if (window.churchOS) void window.churchOS.deleteSchedule(id).catch(() => undefined); }
+  function consumeSchedule(id: string) {
+    setItems((current) => current.filter((entry) => entry.id !== id));
+    // Desktop claims remain in SQLite for crash recovery and operator review.
+    if (!window.churchOS) executed.current.add(id);
+  }
 
   async function addSchedule() {
     const selectedAction: ScheduledAutomation["action"] =
