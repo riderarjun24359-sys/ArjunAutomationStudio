@@ -90,3 +90,6 @@ footer{display:flex;justify-content:space-between;gap:16px;padding:28px 0 38px;c
 .openlp-slide{max-width:100%;padding:8px 10px;border:1px solid #ffffff20;border-radius:7px;color:#aebdb3;font-size:11px;overflow-wrap:anywhere}
 .openlp-slide.active{border-color:#d8edb6;color:#d8edb6}
 @media(max-width:760px){.openlp-connect{grid-template-columns:1fr}}
+
+.remember-secret{display:flex!important;grid-template-columns:auto 1fr!important;align-items:center;gap:9px!important;color:#aebdb3!important;font-size:11px!important;cursor:pointer}
+.remember-secret input{width:15px;height:15px;accent-color:#d8edb6}
