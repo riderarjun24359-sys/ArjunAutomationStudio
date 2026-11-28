@@ -5,7 +5,7 @@ import { OpenLpClient } from "../../apps/church-streaming/src/integrations/openl
 describe("Church Streaming OS network safety", () => {
   it("rejects OBS endpoints outside localhost/private IPv4 networks", async () => {
     const client = new ObsWebSocketClient();
-    await expect(client.connect("ws://8.8.8.8:4455", "password")).rejects.toThrow(/private church network/i);
+    await expect(client.connect("ws://8.8.8.8:4455", "password")).rejects.toThrow(/private church LAN/i);
     expect(client.state).toBe("disconnected");
   });
 
