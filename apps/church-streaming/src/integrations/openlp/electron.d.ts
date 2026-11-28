@@ -3,12 +3,14 @@ import type { ScheduledAutomation, AutomationExecution, ServiceAutomationAction 
 
 export {};
 
-type MediaLibraryItem = { id: string; name: string; category: string; tags: string[]; license: string; attribution: string; size: number; checksum: string; extension: string; importedAt: string };
+type SystemDiagnostics = { generatedAt: string; app: { name: string; diagnosticVersion: number }; system: { platform: string; architecture: string; osRelease: string; cpuCoreCount: number; totalMemoryBytes: number; freeMemoryBytes: number; uptimeSeconds: number }; storage: { available: boolean; totalBytes: number | null; freeBytes: number | null }; network: { detectedInterfaceCount: number; nonLoopbackInterfaceCount: number; internetConnectivityVerified: false; note: string }; privacy: Record<string, boolean> };\ntype MediaLibraryItem = { id: string; name: string; category: string; tags: string[]; license: string; attribution: string; size: number; checksum: string; extension: string; importedAt: string };
 
 declare global {
   interface Window {
     churchOS?: {
       platform: string;
+      getSystemDiagnostics: () => Promise<SystemDiagnostics>;
+      exportSystemDiagnostics: () => Promise<{ saved: boolean }>;
       listMedia: () => Promise<MediaLibraryItem[]>;
       importMedia: (metadata: Partial<Pick<MediaLibraryItem, "name" | "category" | "license" | "attribution">> & { tags?: string[] }) => Promise<Array<MediaLibraryItem & { duplicate: boolean }>>;
       updateMedia: (id: string, metadata: Partial<Pick<MediaLibraryItem, "name" | "category" | "license" | "attribution" | "tags">>) => Promise<MediaLibraryItem>;
