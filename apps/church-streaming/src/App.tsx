@@ -58,10 +58,12 @@ export function App() {
     const [sceneData, streamData, recordData] = await Promise.all([
       client.request<{ scenes: ObsScene[]; currentProgramSceneName: string }>("GetSceneList"),
       client.request<ObsStreamStatus>("GetStreamStatus"),
+      client.request<ObsRecordingStatus>("GetRecordStatus"),
     ]);
     setScenes(sceneData.scenes ?? []);
     setSelectedScene(sceneData.currentProgramSceneName ?? "");
     setStream(streamData);
+    setRecording(recordData);
   }
 
   async function connect() {
