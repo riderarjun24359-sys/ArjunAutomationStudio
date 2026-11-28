@@ -28,7 +28,8 @@ export function App() {
   const [connecting, setConnecting] = useState(false);
   const [scenes, setScenes] = useState<ObsScene[]>([]);
   const [selectedScene, setSelectedScene] = useState("");
-  const [stream, setStream] = useState<ObsStreamStatus>({ outputActive: false });\n  const [recording, setRecording] = useState<ObsRecordingStatus>({ outputActive: false });
+  const [stream, setStream] = useState<ObsStreamStatus>({ outputActive: false });
+  const [recording, setRecording] = useState<ObsRecordingStatus>({ outputActive: false });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [playerInput, setPlayerInput] = useState("");
@@ -84,7 +85,8 @@ export function App() {
     client.disconnect();
     setConnected(false);
     setScenes([]);
-    setStream({ outputActive: false });\n    setRecording({ outputActive: false });
+    setStream({ outputActive: false });
+    setRecording({ outputActive: false });
   }
 
   async function runObsAction(action: () => Promise<unknown>) {
@@ -105,7 +107,16 @@ export function App() {
     await runObsAction(() => client.request("SetCurrentProgramScene", { sceneName: selectedScene }));
   }
 
-  async function toggleRecording() {\n    if (recording.outputActive) {\n      if (!window.confirm(locale === "te" ? "రికార్డింగ్ ఆపాలా?" : "Stop the active recording now?")) return;\n      await runObsAction(() => client.request("StopRecord"));\n    } else {\n      await runObsAction(() => client.request("StartRecord"));\n    }\n  }\n\n  async function toggleStream() {
+  async function toggleRecording() {
+    if (recording.outputActive) {
+      if (!window.confirm(locale === "te" ? "రికార్డింగ్ ఆపాలా?" : "Stop the active recording now?")) return;
+      await runObsAction(() => client.request("StopRecord"));
+    } else {
+      await runObsAction(() => client.request("StartRecord"));
+    }
+  }
+
+  async function toggleStream() {
     if (stream.outputActive) {
       if (!window.confirm(t.confirmStop)) return;
       await runObsAction(() => client.request("StopStream"));
@@ -185,7 +196,8 @@ export function App() {
             </label>
             <button className="secondary-button" disabled={busy || !selectedScene} onClick={() => void switchScene()}>{t.switchScene}</button>
             <button className={stream.outputActive ? "danger-button" : "primary-button"} disabled={busy} onClick={() => void toggleStream()}>{stream.outputActive ? t.stop : t.start}</button>
-            <button className="secondary-button" disabled={busy} onClick={() => void runObsAction(refreshStatus)}>{t.refresh}</button>\n            <button className={recording.outputActive ? "danger-button" : "secondary-button"} disabled={busy} onClick={() => void toggleRecording()}>{recording.outputActive ? (locale === "te" ? "రికార్డింగ్ ఆపు" : "Stop recording") : (locale === "te" ? "రికార్డింగ్ ప్రారంభించు" : "Start recording")}</button>
+            <button className="secondary-button" disabled={busy} onClick={() => void runObsAction(refreshStatus)}>{t.refresh}</button>
+            <button className={recording.outputActive ? "danger-button" : "secondary-button"} disabled={busy} onClick={() => void toggleRecording()}>{recording.outputActive ? (locale === "te" ? "రికార్డింగ్ ఆపు" : "Stop recording") : (locale === "te" ? "రికార్డింగ్ ప్రారంభించు" : "Start recording")}</button>
             <button className="text-button" onClick={disconnect}>{t.disconnect}</button>
           </div>
         )}
