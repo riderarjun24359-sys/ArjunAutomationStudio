@@ -3,6 +3,9 @@ const { contextBridge, ipcRenderer } = require("electron");
 contextBridge.exposeInMainWorld("churchOS", Object.freeze({
   platform: process.platform,
   openLpRequest: (request) => ipcRenderer.invoke("openlp:request", request),
+  listServicePlans: () => ipcRenderer.invoke("service-plans:list"),
+  saveServicePlan: (plan) => ipcRenderer.invoke("service-plans:save", plan),
+  deleteServicePlan: (id) => ipcRenderer.invoke("service-plans:delete", id),
   listSchedules: () => ipcRenderer.invoke("service-store:list-schedules"),
   saveSchedule: (schedule) => ipcRenderer.invoke("service-store:save-schedule", schedule),
   deleteSchedule: (id) => ipcRenderer.invoke("service-store:delete-schedule", id),
