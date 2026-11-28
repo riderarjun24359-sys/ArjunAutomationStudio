@@ -1,3 +1,4 @@
+import type { ServicePlan } from "../../service-planner/service-plan-types";
 import type { ScheduledAutomation, AutomationExecution, ServiceAutomationAction } from "../../automation/automation-engine";
 
 export {};
@@ -6,6 +7,9 @@ declare global {
   interface Window {
     churchOS?: {
       platform: string;
+      listServicePlans: () => Promise<ServicePlan[]>;
+      saveServicePlan: (plan: ServicePlan) => Promise<ServicePlan | undefined>;
+      deleteServicePlan: (id: string) => Promise<boolean>;
       openLpRequest: (request: {
         endpoint: string;
         route: string;
