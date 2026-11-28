@@ -6,7 +6,7 @@ This product coordinates trusted church-production tools; it does not reimplemen
 |---|---|---|---|
 | OBS Studio | OBS WebSocket 5.x | Connection health, scene list/switch, stream and recording state/control, safe diagnostics | Local/private network only; OBS does capture, encoding and transport |
 | Aitum Multistream | OBS plugin workflow | Guided setup, destination checklist, operator documentation and output verification | Aitum owns its output configuration; no unsupported plugin API is assumed |
-| OpenLP | OpenLP Web Remote / supported remote endpoints | Service/slide control after version-specific endpoint verification; setup health check | Must confirm installed OpenLP version and exact API before enabling write controls |
+| OpenLP | OpenLP 3 HTTP API v2 | Connect/system check, authenticated session, service list, live slides, service item selection, slide/item navigation, projection blank/show | Requires OpenLP 3 API v2, Remote Interface enabled, and same trusted LAN; browser CORS/native bridge still needs end-to-end validation |
 | Crater | NDI output to OBS; cast-to-browser view | Guide NDI discovery, projection source setup and browser cast display | Crater NDI is documented as Windows-only; phone remote control is not currently available |
 | Bible Song Pro | OBS custom browser dock + Browser Source | Setup wizard, display URL/dock guidance, operator quick links and scene verification | Keep upstream files and license intact; its BroadcastChannel workflow runs in the OBS browser context |
 | Church website | Public player/embed page | YouTube embed, responsive player, service schedule, fallback message | Public playback URL only; never expose stream keys |
