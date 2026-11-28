@@ -10,7 +10,7 @@ This document separates working capabilities from planned modules. A roadmap ent
 - Schedule persistence on the local device, explicit arm/disarm, execution history, duplicate-run protection, serialized actions, connection checks and operator approval before any scheduled live start.
 - Public YouTube/Facebook player URL preview embeds.
 
-## Autonomous operation roadmap
+## Implemented monitoring\n- OBS `GetStats` polling every five seconds while connected.\n- Local health scoring for active FPS, CPU usage, output dropped-frame ratio, render skipped-frame ratio and average render time.\n- Advisory warning/critical panel; no automatic encoder changes or unattended stream restart.\n\n## Autonomous operation roadmap
 
 ### Service planning and run-of-show
 - Reusable service templates: Sunday worship, prayer, youth, special events, funeral and conference.
