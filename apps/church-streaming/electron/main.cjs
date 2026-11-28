@@ -131,7 +131,7 @@ ipcMain.handle("system:export-diagnostics", async (event) => {
   });
   if (result.canceled || !result.filePath) return { saved: false };
   const fs = require("node:fs");
-  const temporaryPath = result.filePath + ".tmp";
+  const temporaryPath = result.filePath + "." + require("node:crypto").randomUUID() + ".tmp";
   fs.writeFileSync(temporaryPath, JSON.stringify(report, null, 2), { mode: 0o600, flag: "wx" });
   fs.renameSync(temporaryPath, result.filePath);
   return { saved: true };
