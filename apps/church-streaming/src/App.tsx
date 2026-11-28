@@ -6,6 +6,7 @@ import { AutonomyPanel } from "./automation/AutonomyPanel";
 import { ServicePlanner } from "./service-planner/ServicePlanner";
 import { MediaLibraryPanel } from "./media-library/MediaLibraryPanel";
 import { analyzeObsStats, type ObsStatsSnapshot, type StreamHealthReport } from "./monitoring/stream-health";
+import { DiagnosticsPanel } from "./monitoring/DiagnosticsPanel";
 
 const checklistItems = {
   en: ["Camera framing and focus checked", "Mixer audio tested (no clipping or hum)", "Worship slides / sermon visuals ready", "Internet upload speed checked", "OBS scenes and stream destination checked", "Private or unlisted test playback verified"],
@@ -333,6 +334,8 @@ export function App() {
         {health.issues.map((issue) => <p className={health.level === "critical" ? "error-message" : "security-note"} key={issue}>{issue}</p>)}
         <p className="security-note">OBS statistics are sampled locally every 5 seconds. Alerts are advisory; this monitor does not silently change encoder settings or restart a live stream.</p>
       </section>
+
+      <DiagnosticsPanel locale={locale} />
 
       <ServicePlanner locale={locale} scenes={scenes} />
 
