@@ -132,7 +132,7 @@ describe("OBS WebSocket protocol contract", () => {
     await socket.message(0, { rpcVersion: 1, authentication: { salt: "salt", challenge: "challenge" } });
     const identify = socket.sent[0]!;
     expect(identify.op).toBe(1);
-    expect((identify.d as Record<string, unknown>).eventSubscriptions).toBe(68);
+    expect((identify.d as Record<string, unknown>).eventSubscriptions).toBe(84);
     expect((identify.d as Record<string, unknown>).authentication).toEqual(expect.any(String));
     await socket.message(2, { negotiatedRpcVersion: 1 });
     await expect(connecting).resolves.toBeUndefined();
