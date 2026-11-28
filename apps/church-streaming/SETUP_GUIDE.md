@@ -4,7 +4,7 @@ This guide is the first integration playbook. The operator dashboard has a real 
 
 ## 1. Install the local app
 
-Requirements: Node.js 20+, npm, and either a Windows 10/11 64-bit PC or a supported macOS computer (Intel or Apple Silicon). The dashboard itself is cross-platform; connected worship/streaming tools may have OS-specific capabilities.
+Requirements: Node.js 22.12+, npm, and either a Windows 10/11 64-bit PC or a supported macOS computer (Intel or Apple Silicon). The dashboard itself is cross-platform; connected worship/streaming tools may have OS-specific capabilities.
 
 From the repository root:
 
@@ -14,7 +14,7 @@ npm --prefix apps/church-streaming install
 npm run dev:church-streaming
 ```
 
-Open the local Vite address printed by the terminal (normally `http://localhost:5174`). Keep the app local to the production computer for the first release.
+Open the local Vite address printed by the terminal (normally `http://localhost:5174`). To run the native desktop shell in development, use `npm --prefix apps/church-streaming run dev:desktop`.
 
 ### Windows and macOS notes
 
@@ -24,7 +24,7 @@ Open the local Vite address printed by the terminal (normally `http://localhost:
 - OpenLP provides Windows and macOS builds. Follow its macOS installation instructions if Gatekeeper blocks the first launch.
 - Crater runs on Windows 10/11 and macOS 14 Sonoma or later (Intel and Apple Silicon). Crater's NDI output is currently Windows-only. On Mac, use a supported display/capture workflow into OBS instead; do not expect the Crater NDI button to be available.
 - Camera capture devices, audio interfaces and HDMI capture cards must have drivers/support for the chosen OS. Verify the exact model before purchasing hardware.
-- CI checks the dashboard typecheck and production build on both Windows and macOS runners.
+- CI checks typecheck, production build and native installer packaging on Windows and macOS runners. Windows produces an NSIS `.exe`; macOS produces a `.dmg`. CI packages are currently unsigned and are not notarized.
 
 Production build:
 
@@ -76,7 +76,7 @@ Church Streaming OS does not currently edit Aitum's internal destination list th
 5. Enable the required remote authentication for update/control functions.
 6. Test next/previous slide, service item selection, blank/show and alert controls using the OpenLP Web Remote.
 
-OpenLP's Web Remote can control service items, slides, alerts, search and themes. Its HTTP and WebSocket endpoints are versioned and local-network services. The first dashboard release provides the supported setup path; a direct in-dashboard controller must be built and tested against the installed OpenLP version before it is advertised as integrated. Never expose the OpenLP service ports publicly.
+The dashboard includes a direct OpenLP API v2 client and a secure Electron main-process bridge for the API routes used by the panel. It supports system check/login, service/live-item reads, service item selection, slide/item navigation and projection blank/show. Test each action against the installed church OpenLP version before live use. Never expose the OpenLP service ports publicly.
 
 ## 5. Crater — Bible, lyrics, screens and NDI
 
@@ -141,7 +141,7 @@ For one 720p30 stream, start with a conservative bitrate and test upload stabili
 
 - OBS WebSocket: implemented in the local operator app; requires validation on a real OBS installation.
 - Aitum: official OBS dock workflow documented; direct plugin configuration API not assumed.
-- OpenLP: official Web Remote setup documented; in-app remote controller is a later adapter.
+- OpenLP: direct API v2 controller and Electron native bridge implemented; real installed-instance validation remains.
 - Crater: NDI and cast workflows documented; no unsupported control API assumed.
 - Bible Song Pro: OBS dock/browser-source workflow documented; no source code copied into this repository.
 - Church website player: public YouTube embed preview implemented; production website publishing and Facebook embed verification remain to be completed.
@@ -149,7 +149,7 @@ For one 720p30 stream, start with a conservative bitrate and test upload stabili
 ## 10. Release gate
 
 Do not label the product production-ready until:
-- App typecheck and production build pass.
+- Windows `.exe` and macOS `.dmg` packaging jobs pass and the installed app launches on actual computers.
 - OBS authentication, scene switching, stream and recording controls pass against a real OBS install.
 - Aitum multi-output test passes for YouTube and Facebook.
 - OpenLP and Crater projection paths are verified on the church hardware.
