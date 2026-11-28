@@ -280,8 +280,16 @@ export function AutonomyPanel(props: Props) {
     </div>
     <p className="security-note">{t.hint} {props.connected ? "OBS connected." : "Connect OBS before arming."}</p>
     <div className="control-grid">
-      <button className={armed ? "danger-button" : "primary-button"} disabled={!props.connected} onClick={() => void toggleArmed()}>{armed ? t.disarm : t.arm}</button>
+      <button className={armed ? "danger-button" : "primary-button"} disabled={!props.connected || schedulerStatus?.paused === true} onClick={() => void toggleArmed()}>{armed ? t.disarm : t.arm}</button>
+      {window.churchOS && <button className="secondary-button" disabled={!schedulerStatus} onClick={() => void togglePaused()}>{schedulerStatus?.paused ? t.resume : t.pause}</button>}
     </div>
+    {window.churchOS && <section className="tool-grid" aria-label={t.schedulerHealth}>
+      <article><strong>{t.schedulerHealth}</strong><p>{schedulerStatus?.paused ? t.paused : schedulerStatus?.armed ? t.armed : t.safe}</p></article>
+      <article><strong>{t.lastTick}</strong><p>{schedulerStatus?.lastTickAt ? new Date(schedulerStatus.lastTickAt).toLocaleString() : "—"}</p></article>
+      <article><strong>{t.nextDue}</strong><p>{schedulerStatus?.nextDueAt ? new Date(schedulerStatus.nextDueAt).toLocaleString() : "—"}</p></article>
+      <article><strong>{t.tickResult}</strong><p>{schedulerStatus?.lastTickResult ?? "—"}</p></article>
+      <article><strong>{t.pendingCount}</strong><p>{schedulerStatus?.enabledScheduleCount ?? items.length}</p></article>
+    </section>}
     {window.churchOS && controlAudit.length > 0 && <section className="review-queue" aria-label={t.controlAudit}>
       <h3>{t.controlAudit}</h3>
       {controlAudit.slice(0, 5).map((entry) => <p className="security-note" key={entry.id}>
