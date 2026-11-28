@@ -142,7 +142,7 @@ export class ObsWebSocketClient {
             }
             socket.send(JSON.stringify({
               op: 1,
-              d: { rpcVersion: 1, eventSubscriptions: 68, ...(auth ? { authentication: auth } : {}) },
+              d: { rpcVersion: 1, eventSubscriptions: 84, ...(auth ? { authentication: auth } : {}) },
             }));
           } catch (error) {
             this.disconnect();
