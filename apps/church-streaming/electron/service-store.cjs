@@ -105,6 +105,8 @@ class ChurchServiceStore {
         const claimedAt = new Date(nowIso).toISOString();
         const executionId = `auto-${randomBytes(12).toString("hex")}`;
         insert.run(executionId, row.id, claimedAt, claimedAt);
+        this.db.prepare("UPDATE scheduled_automations SET enabled=0, updated_at=? WHERE id=?")
+          .run(claimedAt, row.id);
         claims.push({
           executionId, id: row.id, title: row.title, runAt: row.run_at,
           action: JSON.parse(row.action_json), requiresApproval: row.requires_approval === 1,
