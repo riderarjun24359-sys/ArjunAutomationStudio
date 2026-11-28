@@ -20,6 +20,10 @@ This roadmap distinguishes implemented behavior from planned work. A roadmap ite
 - OS-encrypted credential vault for opt-in OBS/OpenLP passwords.
 - OBS health sampling and advisory health scoring.
 - Public YouTube/Facebook video embed preview.
+- Bilingual service planner with reusable editable worship, prayer, youth, special-event and funeral run-of-show outlines.
+- SQLite-persisted service plans with cue ordering, durations, responsible person, OBS scene references and operator notes.
+- Cumulative timeline, versioned JSON import/export and print-ready operator rundown.
+- Service planner scene references are cues only; they do not trigger OBS/OpenLP actions.
 
 ## Current automation lifecycle
 
@@ -43,11 +47,12 @@ The scheduler does not run after the user explicitly quits the app. It is local 
 - [ ] Operator-visible scheduler health indicator and last tick timestamp.
 
 ### 2. Church service templates and run-of-show
-- Reusable Sunday worship, prayer, youth, special event, funeral and conference templates.
-- Timeline editor with durations, owners, cues, media and slide references.
-- Import/export service plans (JSON/CSV) and printable operator rundown.
-- Pre-service countdown, timed scene cues, lower-third cues and end-of-service wrap-up.
-- Recurring schedules, time-zone-aware scheduling and calendar import/export.
+- [x] Editable starter plans for Sunday worship, prayer meetings, youth services, special events and funerals.
+- [x] Timeline editor with durations, owners, cue types, OBS scene references and operator notes.
+- [x] SQLite persistence, versioned JSON import/export and printable operator rundown.
+- [ ] Conference-specific template and media/slide asset linking.
+- [ ] Pre-service countdown, approved timed scene cues, lower-third cues and end-of-service wrap-up.
+- [ ] Recurring schedules, time-zone-aware scheduling and calendar import/export.
 
 ### 3. Media and worship library
 - Local media library for songs, videos, images and Bible slides.
