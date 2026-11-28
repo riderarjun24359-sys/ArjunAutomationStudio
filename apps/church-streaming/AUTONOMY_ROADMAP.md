@@ -13,6 +13,8 @@ This roadmap distinguishes implemented behavior from planned work. A roadmap ite
 - Execution state tracking: `claimed`, `executing`, `succeeded`, `skipped`, `failed`, and `needs-review`.
 - Startup recovery changes interrupted `claimed`/`executing` work to `needs-review`; it never blindly replays an OBS action after a crash.
 - Scheduler disarms when OBS disconnects. Live start restores the operator window and always requires explicit approval.
+- Operator pause/resume is persisted in SQLite and survives application restarts; resume does not implicitly arm a disarmed scheduler.
+- Operator-visible scheduler health includes armed/paused state, last check timestamp/result, next due schedule and enabled schedule count.
 - Timed-out or uncertain OBS actions are held for operator review, not automatically retried.
 - Bilingual operator review queue shows execution IDs, original due time and uncertainty reason.
 - Review items can be acknowledged after a manual OBS check or safely rescheduled as a new future schedule with a new ID; the original claim remains immutable in the audit trail.
@@ -49,8 +51,9 @@ The scheduler does not run after the user explicitly quits the app. It is local 
 ### 1. Operator review and service control
 - [x] Dedicated bilingual review queue with acknowledge and safe reschedule actions.
 - [x] Execution IDs, original due time and restart/timeout reasons.
-- [ ] Explicit schedule pause/disable and bulk clear controls.
-- [ ] Operator-visible scheduler health indicator and last tick timestamp.
+- [x] Explicit global scheduler pause/resume persisted in SQLite; per-schedule enable/disable remains available through each schedule.
+- [x] Operator-visible scheduler health indicator, last tick timestamp/result, next due time and pending schedule count.
+- [ ] Bulk clear controls with a confirmation and audit record.
 
 ### 2. Church service templates and run-of-show
 - [x] Editable starter plans for Sunday worship, prayer meetings, youth services, special events and funerals.
@@ -72,14 +75,15 @@ The scheduler does not run after the user explicitly quits the app. It is local 
 ### 4. Stream watchdog and preflight
 - [x] Basic local system preflight for OS, CPU, RAM, app-data disk capacity and network interface presence.
 - [x] Privacy-safe local diagnostics JSON export.
-- [ ] Stream health watchdog for dropped frames, bitrate, FPS, encoder overload and reconnect state.
+- [x] Stream health watchdog for dropped frames, bitrate, FPS, encoder overload and reconnect state.
 - Bounded recovery playbooks, operator alerts and safe fallback scenes.
 - [x] Live OBS audio peak meter monitoring with advisory clipping thresholds.
 - [x] OBS reconnect-state visibility and average output bitrate estimate.
 - [x] Advisory watchdog alerts for reconnect, congestion and output frame skips.
 - [x] Preflight checks for OBS connectivity, scene collection, current program scene, audio meter events and output reconnect state.
-- [ ] OpenLP connectivity/service presence in combined preflight.
-- [ ] Disk-space warning thresholds and measured network upload test (must use a real upload measurement, not interface presence).
+- [x] OpenLP connectivity/service presence in combined preflight.
+- [x] Disk-space warning thresholds: warning below 5 GiB and blocked below 1 GiB; unknown capacity is a warning.
+- [ ] Measured network upload test (must use a real upload measurement, not interface presence).
 - Hardware inventory and compatibility profiles for cameras, capture cards, mixers and screens.
 - [ ] Combined OBS/OpenLP/system diagnostics bundle with secrets redacted.
 
