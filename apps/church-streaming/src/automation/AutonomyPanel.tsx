@@ -246,6 +246,6 @@ export function AutonomyPanel(props: Props) {
     </>}
     <h3>{t.log}</h3>
     {logs.map((log, index) => <p className="security-note" key={log.id + index}>{log.status.toUpperCase()} · {new Date(log.executedAt).toLocaleTimeString()} · {log.message}</p>)}
-    <p className="security-note">Safety: automation never runs while disarmed or disconnected. Live start always asks for operator approval. {window.churchOS ? "Schedules and execution history are stored in the local SQLite database on this device." : "Browser preview uses local browser storage; packaged desktop uses its local SQLite database."} No cloud scheduler or background service is implied.</p>
+    <p className="security-note">Safety: automation never runs while disarmed or disconnected. Live start always asks for operator approval. {window.churchOS ? "Schedules and execution history are stored in the local SQLite database on this device." : "Browser preview uses local browser storage; packaged desktop uses its local SQLite database."} The desktop main-process scheduler stops when you explicitly quit the app; no cloud scheduler or post-quit service is implied.</p>
   </section>;
 }
