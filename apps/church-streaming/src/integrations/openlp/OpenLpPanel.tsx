@@ -9,7 +9,7 @@ const copy = {
   },
 };
 
-export function OpenLpPanel({ locale = "en" }: { locale?: Locale }) {
+export function OpenLpPanel({ locale = "en", onReadinessChange }: { locale?: Locale; onReadinessChange?: (status: { connected: boolean; serviceItemCount: number }) => void }) {
   const t = copy[locale];
   const client = useMemo(() => new OpenLpClient(), []);
   const [endpoint, setEndpoint] = useState("http://127.0.0.1:4316");
@@ -23,6 +23,7 @@ export function OpenLpPanel({ locale = "en" }: { locale?: Locale }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   useEffect(() => () => client.disconnect(), [client]);
+  useEffect(() => { onReadinessChange?.({ connected, serviceItemCount: items.length }); }, [connected, items.length, onReadinessChange]);
   useEffect(() => {
     let active = true;
     if (window.churchOS) {
