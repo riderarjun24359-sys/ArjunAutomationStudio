@@ -8,6 +8,9 @@ const require = createRequire(import.meta.url);
 const { ChurchServiceStore } = require("../../apps/church-streaming/electron/service-store.cjs") as {
   ChurchServiceStore: new (databasePath: string) => {
     listSchedules: () => Array<Record<string, unknown>>;
+    listServicePlans: () => Array<Record<string, unknown>>;
+    saveServicePlan: (plan: unknown) => Record<string, unknown> | undefined;
+    deleteServicePlan: (id: string) => boolean;
     saveSchedule: (schedule: unknown) => unknown;
     deleteSchedule: (id: string) => boolean;
     listExecutions: () => Array<Record<string, unknown>>;
@@ -51,6 +54,37 @@ describe("Church local SQLite service store", () => {
     const second = new ChurchServiceStore(path.join(directory, "service.sqlite"));
     expect(second.listSchedules()).toEqual([schedule]);
     second.close();
+  });
+
+  it("persists service run-of-show plans and cue metadata", () => {
+    const store = createStore();
+    const plan = {
+      id: "sunday-service-1", title: "Sunday Worship", category: "sunday-worship",
+      description: "Main Sunday gathering",
+      items: [
+        { id: "welcome", title: "Welcome", kind: "welcome", durationMinutes: 5, owner: "Host", sceneName: "Welcome", notes: "Start walk-in music" },
+        { id: "message", title: "Sermon", kind: "sermon", durationMinutes: 30, owner: "Pastor", sceneName: "Speaker", notes: "Open sermon slides" },
+      ],
+    };
+    expect(store.saveServicePlan(plan)).toMatchObject(plan);
+    expect(store.listServicePlans()).toHaveLength(1);
+    expect(store.listServicePlans()[0]).toMatchObject(plan);
+    expect(store.deleteServicePlan(plan.id)).toBe(true);
+    expect(store.listServicePlans()).toEqual([]);
+    store.close();
+  });
+
+  it("rejects invalid service plan fields, duplicate cue IDs and excessive duration", () => {
+    const store = createStore();
+    const plan = {
+      id: "invalid-plan", title: "Invalid plan", category: "custom", description: "",
+      items: [{ id: "cue-1", title: "Welcome", kind: "welcome", durationMinutes: 5, owner: "", sceneName: "", notes: "" }],
+    };
+    expect(() => store.saveServicePlan({ ...plan, category: "unknown" })).toThrow(/category/i);
+    expect(() => store.saveServicePlan({ ...plan, items: [{ ...plan.items[0], durationMinutes: 0 }] })).toThrow(/duration/i);
+    expect(() => store.saveServicePlan({ ...plan, items: [plan.items[0], plan.items[0]] })).toThrow(/duplicate/i);
+    expect(() => store.saveServicePlan({ ...plan, items: [{ ...plan.items[0], durationMinutes: 600 }, { ...plan.items[0], id: "cue-2", durationMinutes: 121 }] })).toThrow(/12 hours/i);
+    store.close();
   });
 
   it("upserts a schedule and deletes it by validated ID", () => {
