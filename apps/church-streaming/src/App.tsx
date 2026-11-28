@@ -225,7 +225,7 @@ export function App() {
         </div>
       </section>
 
-      <OpenLpPanel />
+      <OpenLpPanel locale={locale} />
 
       <section className="workspace">
         <div className="section-head"><div><p className="eyebrow">CONNECTED WORKFLOW</p><h2>{t.setup}</h2></div></div>
