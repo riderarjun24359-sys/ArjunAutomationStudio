@@ -2,8 +2,10 @@ const { app, BrowserWindow, ipcMain, Menu, Tray, nativeImage } = require("electr
 const path = require("node:path");
 const { isTrustedIpcSender, isTrustedNavigation } = require("./security.cjs");
 const { ChurchServiceStore } = require("./service-store.cjs");
+const { CredentialVault } = require("./credential-vault.cjs");
 const { createSystemTray } = require("./tray.cjs");
 let serviceStore;
+let credentialVault;
 let trayController;
 let mainWindow;
 
@@ -90,6 +92,20 @@ ipcMain.handle("service-store:append-execution", (event, execution) => {
   return serviceStore.appendExecution(execution);
 });
 
+
+ipcMain.handle("credential-vault:save", (event, key, value) => {
+  assertTrustedApp(event);
+  return credentialVault.saveSecret(key, value);
+});
+ipcMain.handle("credential-vault:get", (event, key) => {
+  assertTrustedApp(event);
+  return credentialVault.getSecret(key);
+});
+ipcMain.handle("credential-vault:delete", (event, key) => {
+  assertTrustedApp(event);
+  return credentialVault.deleteSecret(key);
+});
+
 ipcMain.handle("openlp:request", async (event, input) => {
   if (!isTrustedIpcSender(event, process.env.CHURCH_STREAMING_DEV_URL, path.join(__dirname, "..", "dist", "index.html"))) {
     throw new Error("OpenLP request rejected: untrusted application frame.");
@@ -122,6 +138,7 @@ ipcMain.handle("openlp:request", async (event, input) => {
 
 app.whenReady().then(() => {
   serviceStore = new ChurchServiceStore(path.join(app.getPath("userData"), "church-streaming.sqlite"));
+  credentialVault = new CredentialVault(path.join(app.getPath("userData"), "credentials.enc"), require("electron").safeStorage, process.platform);
   trayController = createSystemTray({ app, Menu, Tray, nativeImage, getWindow: () => mainWindow, platform: process.platform });
   createWindow();
   app.on("activate", () => {
