@@ -93,7 +93,6 @@ export function ServicePlanner({ locale, scenes }: Props) {
   const [activeId, setActiveId] = useState("");
   const [draft, setDraft] = useState<ServicePlan | null>(null);
   const [status, setStatus] = useState("");
-  const activePlan = plans.find((plan) => plan.id === activeId) ?? null;
   const timeline = useMemo(() => draft ? getServicePlanTimeline(draft) : [], [draft]);
   const totalMinutes = draft ? getServicePlanDuration(draft) : 0;
 
