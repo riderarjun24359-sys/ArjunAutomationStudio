@@ -106,14 +106,14 @@ Bible Song Pro synchronizes its panel and display through BroadcastChannel in th
 
 1. Start a private/unlisted test stream.
 2. Copy the public YouTube live video URL.
-3. Use the Church Streaming OS player preview to validate the public video embed.
+3. Choose YouTube in the Church Streaming OS player, paste the public live video URL, and validate the embed.
 4. For the church website, publish the YouTube-provided embed for that video/channel in a responsive 16:9 player.
 
 ### Facebook
 
 1. Start a Facebook Live test with the church page.
 2. Confirm the public video can be viewed by the intended audience.
-3. Add the public Facebook Live video or official Facebook video embed to the church website.
+3. Choose Facebook in the Church Streaming OS player and paste the public Facebook Live/video URL to validate the official Facebook video plugin embed. For the church website, use the official platform embed code or this validated public URL.
 4. Keep a YouTube fallback link visible in case one platform is unavailable.
 
 Never put a stream key, OBS password, private control URL or platform login token in the website page.
@@ -144,7 +144,7 @@ For one 720p30 stream, start with a conservative bitrate and test upload stabili
 - OpenLP: direct API v2 controller and Electron native bridge implemented; real installed-instance validation remains.
 - Crater: NDI and cast workflows documented; no unsupported control API assumed.
 - Bible Song Pro: OBS dock/browser-source workflow documented; no source code copied into this repository.
-- Church website player: public YouTube embed preview implemented; production website publishing and Facebook embed verification remain to be completed.
+- Church website player: public YouTube and Facebook video URL embeds implemented; public-video visibility and production website/mobile acceptance remain to be tested.
 
 ## 10. Release gate
 
