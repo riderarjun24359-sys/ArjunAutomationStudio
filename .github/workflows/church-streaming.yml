@@ -47,7 +47,7 @@ jobs:
         run: node --check apps/church-streaming/electron/main.cjs && node --check apps/church-streaming/electron/preload.cjs && node --check apps/church-streaming/electron/service-store.cjs && node --check apps/church-streaming/electron/security.cjs && node --check apps/church-streaming/electron/tray.cjs && node --check apps/church-streaming/electron/credential-vault.cjs && node --check apps/church-streaming/electron/background-scheduler.cjs && node --check apps/church-streaming/electron/media-library.cjs && node --check apps/church-streaming/electron/system-diagnostics.cjs
       - run: npm run typecheck:church-streaming
       - name: Test Church Streaming OS integration safety
-        run: npx vitest run tests/unit/church-streaming-integrations.test.ts tests/unit/church-streaming-automation.test.ts tests/unit/church-streaming-health.test.ts tests/unit/church-streaming-store.test.ts tests/unit/church-streaming-tray.test.ts tests/unit/church-streaming-credentials.test.ts tests/unit/church-streaming-background-scheduler.test.ts
+        run: npx vitest run tests/unit/church-streaming-integrations.test.ts tests/unit/church-streaming-automation.test.ts tests/unit/church-streaming-health.test.ts tests/unit/church-streaming-store.test.ts tests/unit/church-streaming-tray.test.ts tests/unit/church-streaming-credentials.test.ts tests/unit/church-streaming-background-scheduler.test.ts tests/unit/church-streaming-media-library.test.ts tests/unit/church-streaming-diagnostics.test.ts
       - run: npm run build:church-streaming
       - name: Package native desktop app
         run: npm --prefix apps/church-streaming run package:win
