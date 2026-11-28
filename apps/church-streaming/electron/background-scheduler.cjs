@@ -36,6 +36,10 @@ class BackgroundAutomationScheduler {
     this.runtime = { connected: false, streamActive: false, recordingActive: false };
     this.ticking = false;
     this.stopped = true;
+    this.lastTickAt = null;
+    this.lastTickResult = "not-started";
+    this.pauseState = typeof this.store.getSchedulerControl === "function"
+      ? this.store.getSchedulerControl() : { paused: false, updatedAt: null };
   }
 
   start() {
@@ -53,8 +57,34 @@ class BackgroundAutomationScheduler {
   }
 
   setArmed(value) {
-    this.armed = value === true && this.runtime.connected === true && !this.stopped;
+    this.armed = value === true && this.runtime.connected === true && !this.stopped && !this.pauseState.paused;
     return this.armed;
+  }
+
+  setPaused(paused) {
+    if (typeof paused !== "boolean") throw new Error("Scheduler pause state must be boolean.");
+    this.pauseState = typeof this.store.setSchedulerPaused === "function"
+      ? this.store.setSchedulerPaused(paused, this.now().toISOString())
+      : { paused, updatedAt: this.now().toISOString() };
+    return this.getStatus();
+  }
+
+  getStatus() {
+    const schedules = typeof this.store.listSchedules === "function" ? this.store.listSchedules() : [];
+    const next = schedules
+      .filter((item) => item.enabled === true && Number.isFinite(Date.parse(item.runAt)))
+      .sort((a, b) => Date.parse(a.runAt) - Date.parse(b.runAt))[0];
+    return {
+      paused: this.pauseState.paused === true,
+      pauseUpdatedAt: this.pauseState.updatedAt ?? null,
+      armed: this.armed,
+      connected: this.runtime.connected,
+      stopped: this.stopped,
+      lastTickAt: this.lastTickAt,
+      lastTickResult: this.lastTickResult,
+      nextDueAt: next?.runAt ?? null,
+      enabledScheduleCount: schedules.filter((item) => item.enabled === true).length,
+    };
   }
 
   updateRuntime(runtime) {
@@ -69,7 +99,9 @@ class BackgroundAutomationScheduler {
   }
 
   async tick() {
-    if (this.stopped || !this.armed || !this.runtime.connected || this.ticking) return [];
+    if (this.stopped || this.pauseState.paused || !this.armed || !this.runtime.connected || this.ticking) return [];
+    this.lastTickAt = this.now().toISOString();
+    this.lastTickResult = "checking";
     this.ticking = true;
     const outcomes = [];
     try {
@@ -83,6 +115,9 @@ class BackgroundAutomationScheduler {
     } finally {
       this.ticking = false;
     }
+    this.lastTickResult = outcomes.length
+      ? outcomes.map((item) => item.status).join(",")
+      : "no-due-schedules";
     return outcomes;
   }
 
