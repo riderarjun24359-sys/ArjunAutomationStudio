@@ -2,7 +2,7 @@ const { contextBridge, ipcRenderer } = require("electron");
 
 contextBridge.exposeInMainWorld("churchOS", Object.freeze({
   platform: process.platform,
-  openLpRequest: (request) => ipcRenderer.invoke("openlp:request", request),
+  openLpRequest: (request) => ipcRenderer.invoke("openlp:request", request),\n  listMedia: () => ipcRenderer.invoke("media-library:list"),\n  importMedia: (metadata) => ipcRenderer.invoke("media-library:import", metadata),\n  updateMedia: (id, metadata) => ipcRenderer.invoke("media-library:update", id, metadata),\n  removeMedia: (id) => ipcRenderer.invoke("media-library:remove", id),
   listServicePlans: () => ipcRenderer.invoke("service-plans:list"),
   saveServicePlan: (plan) => ipcRenderer.invoke("service-plans:save", plan),
   deleteServicePlan: (id) => ipcRenderer.invoke("service-plans:delete", id),
