@@ -12,6 +12,7 @@ A local-first, bilingual (English/Telugu) operator console for small and growing
 - Service readiness checklist and public YouTube and Facebook video embed preview.
 - Local Worship Media Library: native file-picker import for audio, video, images, PDF and PowerPoint; app-managed local copies; SHA-256 checksums; duplicate-content detection; editable categories, tags, license and attribution metadata; safe removal. Files are hashed as streams rather than loaded fully into memory.\n- Local Worship Media Library: native file-picker import for audio, video, images, PDF and PowerPoint; app-managed local copies; SHA-256 checksums; duplicate-content detection; editable categories, tags, license and attribution metadata; safe removal. Files are hashed as streams rather than loaded fully into memory.
 - OBS health monitor: polls `GetStats` every five seconds and reports FPS, CPU, dropped frames, render skips and threshold alerts. It is advisory only.
+- Combined pre-live readiness now includes OpenLP API connection/service-item presence and real app-data volume free-space readings. Less than 5 GiB is a warning; less than 1 GiB is blocked. These thresholds are conservative local warnings, not guarantees that a recording will fit.
 - Local SQLite persistence for schedules, execution history and crash-safe automation claims.
 - Cross-platform system tray, close-to-tray behavior and explicit Quit.
 - Opt-in OBS/OpenLP password persistence through Electron `safeStorage`; Linux insecure `basic_text` fallback is rejected.
