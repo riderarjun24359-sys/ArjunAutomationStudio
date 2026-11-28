@@ -3,27 +3,27 @@ import { evaluatePreLiveReadiness } from "../../apps/church-streaming/src/monito
 
 describe("pre-live readiness", () => {
   it("blocks when OBS is disconnected and does not pretend scene checks passed", () => {
-    const report = evaluatePreLiveReadiness({ obsConnected: false, sceneCount: 0, selectedScene: "", audioMeterCount: 0, streamReconnecting: false });
+    const report = evaluatePreLiveReadiness({ obsConnected: false, sceneCount: 0, selectedScene: "", audioMeterCount: 0, streamReconnecting: false, openlpConnected: false, openlpServiceItemCount: 0, diskAvailable: false, diskFreeBytes: null });
     expect(report.level).toBe("blocked");
     expect(report.checks.find((check) => check.id === "obs")?.status).toBe("blocked");
     expect(report.checks.find((check) => check.id === "scenes")?.status).toBe("blocked");
   });
 
   it("requires operator attention when audio meters have not reported", () => {
-    const report = evaluatePreLiveReadiness({ obsConnected: true, sceneCount: 3, selectedScene: "Main", audioMeterCount: 0, streamReconnecting: false });
+    const report = evaluatePreLiveReadiness({ obsConnected: true, sceneCount: 3, selectedScene: "Main", audioMeterCount: 0, streamReconnecting: false, openlpConnected: true, openlpServiceItemCount: 4, diskAvailable: true, diskFreeBytes: 8 * 1024 * 1024 * 1024 });
     expect(report.level).toBe("attention");
     expect(report.checks.find((check) => check.id === "scenes")?.status).toBe("pass");
     expect(report.checks.find((check) => check.id === "audio-meters")?.status).toBe("warning");
   });
 
   it("blocks while OBS reports reconnecting output", () => {
-    const report = evaluatePreLiveReadiness({ obsConnected: true, sceneCount: 2, selectedScene: "Worship", audioMeterCount: 2, streamReconnecting: true });
+    const report = evaluatePreLiveReadiness({ obsConnected: true, sceneCount: 2, selectedScene: "Worship", audioMeterCount: 2, streamReconnecting: true, openlpConnected: true, openlpServiceItemCount: 2, diskAvailable: true, diskFreeBytes: 8 * 1024 * 1024 * 1024 });
     expect(report.level).toBe("blocked");
     expect(report.checks.find((check) => check.id === "stream-output")?.status).toBe("blocked");
   });
 
   it("reports ready only when all observable checks pass", () => {
-    const report = evaluatePreLiveReadiness({ obsConnected: true, sceneCount: 4, selectedScene: "Main", audioMeterCount: 3, streamReconnecting: false });
+    const report = evaluatePreLiveReadiness({ obsConnected: true, sceneCount: 4, selectedScene: "Main", audioMeterCount: 3, streamReconnecting: false, openlpConnected: true, openlpServiceItemCount: 5, diskAvailable: true, diskFreeBytes: 12 * 1024 * 1024 * 1024 });
     expect(report.level).toBe("ready");
     expect(report.checks.every((check) => check.status === "pass")).toBe(true);
   });
