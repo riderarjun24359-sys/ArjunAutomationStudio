@@ -17,7 +17,7 @@ const ALLOWED_METHODS = new Set(["GET", "POST"]);
 
 function isPrivateHost(hostname) {
   const host = hostname.toLowerCase().replace(/^\[|\]$/g, "");
-  if (host === "localhost" || host === "::1" || host.endsWith(".local")) return true;
+  if (host === "localhost" || host === "::1") return true;
   const parts = host.split(".");
   if (parts.length !== 4 || parts.some((part) => !/^\d{1,3}$/.test(part))) return false;
   const octets = parts.map(Number);
