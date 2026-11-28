@@ -27,4 +27,25 @@ describe("pre-live readiness", () => {
     expect(report.level).toBe("ready");
     expect(report.checks.every((check) => check.status === "pass")).toBe(true);
   });
+
+  it("warns when OpenLP is offline and service items are absent", () => {
+    const report = evaluatePreLiveReadiness({ obsConnected: true, sceneCount: 2, selectedScene: "Main", audioMeterCount: 2, streamReconnecting: false, openlpConnected: false, openlpServiceItemCount: 0, diskAvailable: true, diskFreeBytes: 8 * 1024 * 1024 * 1024 });
+    expect(report.level).toBe("attention");
+    expect(report.checks.find((check) => check.id === "openlp")?.status).toBe("warning");
+    expect(report.checks.find((check) => check.id === "openlp-service")?.status).toBe("warning");
+  });
+
+  it("blocks critical low disk space and warns below 5 GiB", () => {
+    const base = { obsConnected: true, sceneCount: 2, selectedScene: "Main", audioMeterCount: 2, streamReconnecting: false, openlpConnected: true, openlpServiceItemCount: 2, diskAvailable: true };
+    const critical = evaluatePreLiveReadiness({ ...base, diskFreeBytes: 512 * 1024 * 1024 });
+    expect(critical.checks.find((check) => check.id === "disk-space")?.status).toBe("blocked");
+    const warning = evaluatePreLiveReadiness({ ...base, diskFreeBytes: 3 * 1024 * 1024 * 1024 });
+    expect(warning.checks.find((check) => check.id === "disk-space")?.status).toBe("warning");
+  });
+
+  it("warns instead of guessing when disk capacity cannot be read", () => {
+    const report = evaluatePreLiveReadiness({ obsConnected: true, sceneCount: 2, selectedScene: "Main", audioMeterCount: 2, streamReconnecting: false, openlpConnected: true, openlpServiceItemCount: 2, diskAvailable: false, diskFreeBytes: null });
+    expect(report.checks.find((check) => check.id === "disk-space")?.status).toBe("warning");
+  });
+
 });
