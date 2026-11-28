@@ -116,7 +116,26 @@ ipcMain.handle("service-plans:delete", (event, id) => {
   return serviceStore.deleteServicePlan(id);
 });
 
-ipcMain.handle("media-library:list", (event) => {\n  assertTrustedApp(event);\n  return mediaLibrary.list();\n});\nipcMain.handle("media-library:import", async (event, metadata) => {\n  assertTrustedApp(event);\n  const result = await dialog.showOpenDialog(mainWindow, { properties: ["openFile", "multiSelections"], filters: [{ name: "Media", extensions: ["mp3","wav","m4a","aac","flac","ogg","mp4","mov","mkv","webm","png","jpg","jpeg","webp","gif","pdf","ppt","pptx"] }] });\n  if (result.canceled) return [];\n  return await Promise.all(result.filePaths.map((filePath) => mediaLibrary.importFile(filePath, metadata)));\n});\nipcMain.handle("media-library:update", (event, id, metadata) => {\n  assertTrustedApp(event);\n  return mediaLibrary.update(id, metadata);\n});\nipcMain.handle("media-library:remove", (event, id) => {\n  assertTrustedApp(event);\n  return mediaLibrary.remove(id);\n});\n\nipcMain.handle("service-store:list-schedules", (event) => {
+ipcMain.handle("media-library:list", (event) => {
+  assertTrustedApp(event);
+  return mediaLibrary.list();
+});
+ipcMain.handle("media-library:import", async (event, metadata) => {
+  assertTrustedApp(event);
+  const result = await dialog.showOpenDialog(mainWindow, { properties: ["openFile", "multiSelections"], filters: [{ name: "Media", extensions: ["mp3","wav","m4a","aac","flac","ogg","mp4","mov","mkv","webm","png","jpg","jpeg","webp","gif","pdf","ppt","pptx"] }] });
+  if (result.canceled) return [];
+  return await Promise.all(result.filePaths.map((filePath) => mediaLibrary.importFile(filePath, metadata)));
+});
+ipcMain.handle("media-library:update", (event, id, metadata) => {
+  assertTrustedApp(event);
+  return mediaLibrary.update(id, metadata);
+});
+ipcMain.handle("media-library:remove", (event, id) => {
+  assertTrustedApp(event);
+  return mediaLibrary.remove(id);
+});
+
+ipcMain.handle("service-store:list-schedules", (event) => {
   assertTrustedApp(event);
   return serviceStore.listSchedules();
 });
@@ -224,7 +243,8 @@ ipcMain.handle("openlp:request", async (event, input) => {
 });
 
 app.whenReady().then(() => {
-  serviceStore = new ChurchServiceStore(path.join(app.getPath("userData"), "church-streaming.sqlite"));\n  mediaLibrary = new MediaLibrary(path.join(app.getPath("userData"), "media-library"));
+  serviceStore = new ChurchServiceStore(path.join(app.getPath("userData"), "church-streaming.sqlite"));
+  mediaLibrary = new MediaLibrary(path.join(app.getPath("userData"), "media-library"));
   credentialVault = new CredentialVault(path.join(app.getPath("userData"), "credentials.enc"), require("electron").safeStorage, process.platform);
   trayController = createSystemTray({ app, Menu, Tray, nativeImage, getWindow: () => mainWindow, platform: process.platform });
   backgroundScheduler = new BackgroundAutomationScheduler({
@@ -245,6 +265,7 @@ app.whenReady().then(() => {
 app.on("before-quit", () => {
   if (backgroundScheduler) backgroundScheduler.stop();
   if (trayController) trayController.setQuitting(true);
-  if (serviceStore) serviceStore.close();\n  if (mediaLibrary) mediaLibrary.close();
+  if (serviceStore) serviceStore.close();
+  if (mediaLibrary) mediaLibrary.close();
 });
 app.on("window-all-closed", () => { if (process.platform !== "darwin") app.quit(); });
