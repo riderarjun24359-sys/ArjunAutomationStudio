@@ -22,6 +22,22 @@ export function OpenLpPanel({ locale = "en" }: { locale?: Locale }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   useEffect(() => () => client.disconnect(), [client]);
+  useEffect(() => {
+    if (!connected) return;
+    const timer = window.setInterval(async () => {
+      try {
+        await refresh();
+      } catch (e) {
+        client.disconnect();
+        setConnected(false);
+        setItems([]);
+        setSlides([]);
+        setSelected("");
+        setError(e instanceof Error ? e.message : t.failed);
+      }
+    }, 10000);
+    return () => window.clearInterval(timer);
+  }, [connected, client]);
   async function refresh() {
     const [service, live] = await Promise.all([client.getService(), client.getLiveItems()]);
     setItems(Array.isArray(service) ? service : []);
