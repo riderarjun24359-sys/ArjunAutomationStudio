@@ -106,6 +106,17 @@ export function App() {
   }, [client]);
 
   useEffect(() => {
+    if (!window.churchOS) return;
+    void window.churchOS.updateAutomationRuntime({
+      connected,
+      streamActive: stream.outputActive,
+      recordingActive: recording.outputActive,
+    }).catch((runtimeError) => {
+      setError(runtimeError instanceof Error ? runtimeError.message : "Automation runtime state could not be updated.");
+    });
+  }, [connected, stream.outputActive, recording.outputActive]);
+
+  useEffect(() => {
     if (!connected) { setHealth(analyzeObsStats(null)); return; }
     let active = true;
     const sample = async () => {
