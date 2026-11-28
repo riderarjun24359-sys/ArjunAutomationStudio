@@ -189,6 +189,14 @@ ipcMain.handle("service-store:reschedule-claim", (event, executionId, newSchedul
   return serviceStore.rescheduleClaim(executionId, newScheduleId, runAt);
 });
 
+ipcMain.handle("automation:get-status", (event) => {
+  assertTrustedApp(event);
+  return backgroundScheduler.getStatus();
+});
+ipcMain.handle("automation:set-paused", (event, paused) => {
+  assertTrustedApp(event);
+  return backgroundScheduler.setPaused(paused);
+});
 ipcMain.handle("automation:set-armed", (event, armed) => {
   assertTrustedApp(event);
   if (typeof armed !== "boolean") throw new Error("Invalid automation armed state.");
