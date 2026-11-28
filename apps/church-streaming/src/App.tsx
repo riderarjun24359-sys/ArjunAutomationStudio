@@ -9,6 +9,7 @@ import { analyzeObsStats, estimateAverageBitrateKbps, type ObsStatsSnapshot, typ
 import { DiagnosticsPanel } from "./monitoring/DiagnosticsPanel";
 import { audioPeakStatus, parseObsAudioPeaks, type ObsAudioPeak } from "./monitoring/audio-monitor";
 import { analyzeStreamWatchdog } from "./monitoring/stream-watchdog";
+import { evaluatePreLiveReadiness } from "./monitoring/pre-live-readiness";
 
 const checklistItems = {
   en: ["Camera framing and focus checked", "Mixer audio tested (no clipping or hum)", "Worship slides / sermon visuals ready", "Internet upload speed checked", "OBS scenes and stream destination checked", "Private or unlisted test playback verified"],
@@ -63,6 +64,7 @@ export function App() {
   const [checked, setChecked] = useState<boolean[]>(checklistItems[locale].map(() => false));
   const completed = checked.filter(Boolean).length;
   const watchdog = analyzeStreamWatchdog(stream);
+  const preflight = evaluatePreLiveReadiness({ obsConnected: connected, sceneCount: scenes.length, selectedScene, audioMeterCount: audioPeaks.length, streamReconnecting: Boolean(stream.outputReconnecting) });
 
   useEffect(() => {
     return () => client.disconnect();
@@ -319,6 +321,30 @@ export function App() {
         )}
         {error && <p className="error-message" role="alert">{t.error}: {error}</p>}
         <p className="security-note">{recording.outputActive ? (locale === "te" ? "రికార్డింగ్ జరుగుతోంది" : "Recording active") : (locale === "te" ? "రికార్డింగ్ లేదు" : "Recording inactive")}. Password is saved only when you opt in; the desktop vault uses OS encryption. Keep OBS WebSocket on localhost or a trusted private LAN; never expose port 4455 to the public internet.</p>
+      </section>
+
+      <section className="workspace" aria-live="polite">
+        <div className="section-head">
+          <div><p className="eyebrow">AUTOMATIC PREFLIGHT · OBS</p><h2>{locale === "te" ? "లైవ్‌కు ముందు ఆటోమేటిక్ తనిఖీ" : "Automatic pre-live checks"}</h2><p className="planner-subtitle">{locale === "te" ? "OBS నుంచి నిజంగా అందిన స్థితి మాత్రమే చూపిస్తుంది. ఇది స్ట్రీమ్‌ను ప్రారంభించదు." : "Shows only state actually reported by OBS. It never starts or changes a stream."}</p></div>
+          <span className={preflight.level === "ready" ? "connected-pill" : preflight.level === "blocked" ? "error-message" : "tool-state"}>{preflight.level.toUpperCase()}</span>
+        </div>
+        <div className="checklist">
+          {preflight.checks.map((check) => {
+            const labels: Record<string, [string, string]> = {
+              obs: ["OBS authenticated connection", "OBS కనెక్షన్"],
+              scenes: ["OBS scene collection", "OBS సీన్స్"],
+              "program-scene": ["Current program scene", "ప్రస్తుత ప్రోగ్రామ్ సీన్"],
+              "audio-meters": ["OBS audio input meters", "OBS ఆడియో ఇన్‌పుట్ మీటర్లు"],
+              "stream-output": ["Stream reconnect state", "స్ట్రీమ్ రీకనెక్షన్ స్థితి"],
+            };
+            const label = labels[check.id] ?? [check.id, check.id];
+            return <div className="check-row" key={check.id}>
+              <span className={check.status === "pass" ? "dot good" : check.status === "blocked" ? "dot danger" : "dot muted"} />
+              <span><strong>{locale === "te" ? label[1] : label[0]}</strong><small>{check.status.toUpperCase()} · {check.detail}</small></span>
+            </div>;
+          })}
+        </div>
+        <p className="security-note">{locale === "te" ? "కెమెరా ఫ్రేమింగ్, మైక్‌లో నిజమైన శబ్దం, ఇంటర్నెట్ అప్‌లోడ్ వేగం, YouTube/Facebook గమ్యస్థాన ధృవీకరణ, OpenLP సేవా స్లైడ్స్ — వీటిని ఆపరేటర్ స్వయంగా పరీక్షించాలి. నెట్‌వర్క్ ఇంటర్‌ఫేస్ ఉండటం ఇంటర్నెట్ లేదా అప్‌లోడ్ వేగానికి ఆధారం కాదు." : "Operator must still verify camera framing, real microphone signal, OpenLP service content, internet upload speed and YouTube/Facebook destination credentials. A network interface does not prove internet access or upload speed."}</p>
       </section>
 
       <section className="workspace">
