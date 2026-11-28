@@ -9,7 +9,7 @@ A local-first, bilingual (English/Telugu) operator console for small and growing
 - OpenLP 3 HTTP API v2 connection, optional login, service/live-item reads, service item selection, slide/item navigation and projection blank/show.
 - Electron desktop shell with context isolation, sandboxing, Node integration disabled and a narrowly allow-listed OpenLP IPC bridge.
 - Windows NSIS and macOS DMG packaging configuration; GitHub Actions builds on native Windows and macOS runners.
-- Service readiness checklist and public YouTube video embed preview.
+- Service readiness checklist and public YouTube and Facebook video embed preview.
 
 ## Integration boundaries
 
@@ -17,7 +17,7 @@ A local-first, bilingual (English/Telugu) operator console for small and growing
 - Aitum Multistream destination configuration remains in its official OBS dock. This app does not write stream keys or claim undocumented plugin control.
 - Crater connects to OBS through its documented NDI/display workflows. Crater NDI availability is platform-dependent.
 - Bible Song Pro remains in its supported OBS custom dock and Browser Source workflow; its BroadcastChannel is not shared with this app's separate browser context.
-- The website section previews public YouTube video embeds. Publishing a live player to a church website and Facebook embed validation are not implemented here.
+- The website section embeds public YouTube and Facebook video URLs for preview. Audience-restricted/private videos may not embed; production publishing and mobile acceptance still need a real church-site test.
 
 ## Security
 
