@@ -3,6 +3,7 @@ import { ObsWebSocketClient, type ObsScene, type ObsStreamStatus, type ObsRecord
 import { messages, type Locale } from "./i18n";
 import { OpenLpPanel } from "./integrations/openlp/OpenLpPanel";
 import { AutonomyPanel } from "./automation/AutonomyPanel";
+import { analyzeObsStats, type ObsStatsSnapshot, type StreamHealthReport } from "./monitoring/stream-health";
 
 const checklistItems = {
   en: ["Camera framing and focus checked", "Mixer audio tested (no clipping or hum)", "Worship slides / sermon visuals ready", "Internet upload speed checked", "OBS scenes and stream destination checked", "Private or unlisted test playback verified"],
@@ -46,6 +47,7 @@ export function App() {
   const [selectedScene, setSelectedScene] = useState("");
   const [stream, setStream] = useState<ObsStreamStatus>({ outputActive: false });
   const [recording, setRecording] = useState<ObsRecordingStatus>({ outputActive: false });
+  const [health, setHealth] = useState<StreamHealthReport>(() => analyzeObsStats(null));
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [playerPlatform, setPlayerPlatform] = useState<"youtube" | "facebook">("youtube");
@@ -91,6 +93,22 @@ export function App() {
       }
     });
   }, [client]);
+
+  useEffect(() => {
+    if (!connected) { setHealth(analyzeObsStats(null)); return; }
+    let active = true;
+    const sample = async () => {
+      try {
+        const response = await client.request<ObsStatsSnapshot>("GetStats");
+        if (active) setHealth(analyzeObsStats(response));
+      } catch {
+        if (active) setHealth(analyzeObsStats(null));
+      }
+    };
+    void sample();
+    const timer = window.setInterval(() => { void sample(); }, 5000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, [client, connected]);
 
   async function refreshStatus() {
     const [sceneData, streamData, recordData] = await Promise.all([
@@ -269,6 +287,18 @@ export function App() {
             </label>
           ))}
         </div>
+      </section>
+
+      <section className="workspace" aria-live="polite">
+        <div className="section-head"><div><p className="eyebrow">OBS GETSTATS · 5 SECOND POLLING</p><h2>{locale === "te" ? "లైవ్ స్ట్రీమ్ హెల్త్" : "Live stream health"}</h2></div><span className={health.level === "healthy" ? "connected-pill" : "tool-state"}>{health.level.toUpperCase()} {health.score === null ? "" : `· ${health.score}/100`}</span></div>
+        <div className="tool-grid">
+          <article><strong>{locale === "te" ? "FPS" : "Active FPS"}</strong><p>{health.metrics.fps?.toFixed(1) ?? "—"}</p></article>
+          <article><strong>CPU</strong><p>{health.metrics.cpuPercent?.toFixed(1) ?? "—"}{health.metrics.cpuPercent === undefined ? "" : "%"}</p></article>
+          <article><strong>{locale === "te" ? "Output dropped" : "Output dropped"}</strong><p>{health.metrics.outputDroppedPercent?.toFixed(2) ?? "—"}{health.metrics.outputDroppedPercent === undefined ? "" : "%"}</p></article>
+          <article><strong>{locale === "te" ? "Render skipped" : "Render skipped"}</strong><p>{health.metrics.renderSkippedPercent?.toFixed(2) ?? "—"}{health.metrics.renderSkippedPercent === undefined ? "" : "%"}</p></article>
+        </div>
+        {health.issues.map((issue) => <p className={health.level === "critical" ? "error-message" : "security-note"} key={issue}>{issue}</p>)}
+        <p className="security-note">OBS statistics are sampled locally every 5 seconds. Alerts are advisory; this monitor does not silently change encoder settings or restart a live stream.</p>
       </section>
 
       <AutonomyPanel locale={locale} connected={connected} streamActive={stream.outputActive} recordingActive={recording.outputActive} scenes={scenes} execute={executeAutomation} />
