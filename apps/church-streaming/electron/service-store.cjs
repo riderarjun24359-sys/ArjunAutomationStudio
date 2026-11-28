@@ -65,7 +65,60 @@ class ChurchServiceStore {
       this.db.exec("ALTER TABLE automation_claims ADD COLUMN review_acknowledged_at TEXT");
     }
     this.db.prepare("INSERT OR IGNORE INTO schema_migrations(version, applied_at) VALUES(3, ?)").run(new Date().toISOString());
+    this.db.exec(`
+      CREATE TABLE IF NOT EXISTS service_plans (
+        id TEXT PRIMARY KEY,
+        title TEXT NOT NULL,
+        category TEXT NOT NULL,
+        description TEXT NOT NULL DEFAULT '',
+        items_json TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_service_plans_updated ON service_plans(updated_at DESC);
+    `);
+    this.db.prepare("INSERT OR IGNORE INTO schema_migrations(version, applied_at) VALUES(4, ?)").run(new Date().toISOString());
     this.recoverInterruptedClaims();
+  }
+
+  listServicePlans() {
+    return this.db.prepare("SELECT id,title,category,description,items_json,updated_at FROM service_plans ORDER BY updated_at DESC")
+      .all().map((row) => ({
+        id: row.id, title: row.title, category: row.category, description: row.description,
+        items: JSON.parse(row.items_json), updatedAt: row.updated_at,
+      }));
+  }
+
+  saveServicePlan(raw) {
+    if (!raw || typeof raw !== "object") throw new Error("Service plan must be an object.");
+    if (typeof raw.id !== "string" || !/^[a-zA-Z0-9_-]{1,80}$/.test(raw.id)) throw new Error("Invalid service plan ID.");
+    if (typeof raw.title !== "string" || !raw.title.trim() || raw.title.length > 120) throw new Error("Service plan title is required and must be under 120 characters.");
+    if (typeof raw.category !== "string" || !["sunday-worship","prayer-meeting","youth-service","special-event","funeral","conference","custom"].includes(raw.category)) throw new Error("Invalid service plan category.");
+    if (typeof raw.description !== "string" || raw.description.length > 1000) throw new Error("Invalid service plan description.");
+    if (!Array.isArray(raw.items) || raw.items.length > 100) throw new Error("A service plan can contain up to 100 items.");
+    let totalMinutes = 0;
+    const seen = new Set();
+    for (const item of raw.items) {
+      if (!item || typeof item !== "object" || typeof item.id !== "string" || !/^[a-zA-Z0-9_-]{1,80}$/.test(item.id) || seen.has(item.id)) throw new Error("Invalid or duplicate service item ID.");
+      seen.add(item.id);
+      if (typeof item.title !== "string" || !item.title.trim() || item.title.length > 160) throw new Error("Every service item needs a title under 160 characters.");
+      if (!Number.isInteger(item.durationMinutes) || item.durationMinutes < 1 || item.durationMinutes > 600) throw new Error("Service item duration must be 1–600 minutes.");
+      if (typeof item.owner !== "string" || item.owner.length > 120) throw new Error("Invalid service item owner.");
+      if (!["welcome","worship","prayer","scripture","sermon","offering","announcement","media","transition","closing","custom"].includes(item.kind)) throw new Error("Invalid service cue type.");
+      if (typeof item.sceneName !== "string" || item.sceneName.length > 160 || typeof item.notes !== "string" || item.notes.length > 1000) throw new Error("Invalid service item cue details.");
+      totalMinutes += item.durationMinutes;
+    }
+    if (totalMinutes > 720) throw new Error("A service plan cannot exceed 12 hours.");
+    const now = new Date().toISOString();
+    this.db.prepare(`INSERT INTO service_plans(id,title,category,description,items_json,updated_at)
+      VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET title=excluded.title,category=excluded.category,
+      description=excluded.description,items_json=excluded.items_json,updated_at=excluded.updated_at`)
+      .run(raw.id, raw.title.trim(), raw.category, raw.description, JSON.stringify(raw.items), now);
+    return this.listServicePlans().find((plan) => plan.id === raw.id);
+  }
+
+  deleteServicePlan(id) {
+    if (typeof id !== "string" || !/^[a-zA-Z0-9_-]{1,80}$/.test(id)) throw new Error("Invalid service plan ID.");
+    return Number(this.db.prepare("DELETE FROM service_plans WHERE id=?").run(id).changes) > 0;
   }
 
   listSchedules() {
