@@ -27,6 +27,7 @@ const copy = {
     liveOn: "Start live stream (approval required)", liveOff: "Stop live stream",
     armed: "Armed", safe: "Disarmed", log: "Execution log", delete: "Delete",
     pause: "Pause scheduler", resume: "Resume scheduler", paused: "Paused", schedulerHealth: "Scheduler health",
+    controlAudit: "Scheduler control history", pauseEvent: "Paused", resumeEvent: "Resumed",
     lastTick: "Last check", nextDue: "Next due", tickResult: "Last result", pendingCount: "Pending schedules",
     approval: "A scheduled live start is due. Start streaming now?",
     approvalDenied: "Live start skipped: operator did not approve.",
@@ -43,6 +44,7 @@ const copy = {
     liveOn: "లైవ్ ప్రారంభించు (అనుమతి తప్పనిసరి)", liveOff: "లైవ్ ఆపు",
     armed: "ఆటోమేషన్ ON", safe: "ఆఫ్", log: "పనుల చరిత్ర", delete: "తొలగించు",
     pause: "షెడ్యూలర్ పాజ్ చేయి", resume: "మళ్లీ ప్రారంభించు", paused: "పాజ్‌లో ఉంది", schedulerHealth: "షెడ్యూలర్ స్థితి",
+    controlAudit: "షెడ్యూలర్ నియంత్రణ చరిత్ర", pauseEvent: "పాజ్ చేశారు", resumeEvent: "మళ్లీ ప్రారంభించారు",
     lastTick: "చివరి తనిఖీ", nextDue: "తదుపరి షెడ్యూల్", tickResult: "చివరి ఫలితం", pendingCount: "పెండింగ్ షెడ్యూల్స్",
     approval: "షెడ్యూల్ ప్రకారం లైవ్ ప్రారంభించాలా?", approvalDenied: "ఆపరేటర్ అనుమతి ఇవ్వలేదు; లైవ్ ప్రారంభించలేదు.",
     reviewTitle: "ఆపరేటర్ పరిశీలన", acknowledge: "OBS పరిశీలించిన తర్వాత అంగీకరించు",
@@ -55,6 +57,7 @@ const copy = {
 export function AutonomyPanel(props: Props) {
   const t = copy[props.locale];
   const [armed, setArmed] = useState(false);
+  const [controlAudit, setControlAudit] = useState<Array<{ id: string; paused: boolean; changedAt: string }>>([]);
   const [schedulerStatus, setSchedulerStatus] = useState<{
     paused: boolean; pauseUpdatedAt: string | null; armed: boolean; connected: boolean;
     stopped: boolean; lastTickAt: string | null; lastTickResult: string;
@@ -87,9 +90,13 @@ export function AutonomyPanel(props: Props) {
   useEffect(() => {
     if (!window.churchOS) return;
     let active = true;
-    const refreshStatus = () => window.churchOS?.getAutomationStatus().then((status) => {
+    const refreshStatus = () => window.churchOS && Promise.all([
+      window.churchOS.getAutomationStatus(),
+      window.churchOS.listAutomationControlAudit(),
+    ]).then(([status, audit]) => {
       if (!active) return;
       setSchedulerStatus(status);
+      setControlAudit(audit);
       setArmed(status.armed);
     }).catch(() => undefined);
     void refreshStatus();
@@ -275,6 +282,12 @@ export function AutonomyPanel(props: Props) {
     <div className="control-grid">
       <button className={armed ? "danger-button" : "primary-button"} disabled={!props.connected} onClick={() => void toggleArmed()}>{armed ? t.disarm : t.arm}</button>
     </div>
+    {window.churchOS && controlAudit.length > 0 && <section className="review-queue" aria-label={t.controlAudit}>
+      <h3>{t.controlAudit}</h3>
+      {controlAudit.slice(0, 5).map((entry) => <p className="security-note" key={entry.id}>
+        {entry.paused ? t.pauseEvent : t.resumeEvent} · {new Date(entry.changedAt).toLocaleString()}
+      </p>)}
+    </section>}
     <div className="connect-grid">
       <label>{t.name}<input value={title} onChange={(event) => setTitle(event.target.value)} /></label>
       <label>{t.time}<input type="datetime-local" value={runAt} onChange={(event) => setRunAt(event.target.value)} /></label>
