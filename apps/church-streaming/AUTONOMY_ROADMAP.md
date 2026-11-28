@@ -21,6 +21,7 @@ This roadmap distinguishes implemented behavior from planned work. A roadmap ite
 - OBS health sampling and advisory health scoring.
 - Live per-input OBS audio peak meters with hot/clipping-risk thresholds; advisory only.
 - OBS stream reconnect-state polling and average output bitrate estimate.
+- Advisory stream watchdog for reconnecting, output congestion and skipped-frame ratios; no automatic restart.
 - Privacy-safe local system preflight: OS/architecture, CPU cores, RAM, app-data disk capacity and network-interface presence.
 - Native JSON diagnostics export that omits IP/MAC addresses, host name, credentials, stream keys and media file names.
 - Local media library: import/copy supported audio, video, image, PDF and PowerPoint files; staged SHA-256 hashing, duplicate detection, categories, tags, license/attribution metadata, update and remove.
@@ -75,6 +76,7 @@ The scheduler does not run after the user explicitly quits the app. It is local 
 - Bounded recovery playbooks, operator alerts and safe fallback scenes.
 - [x] Live OBS audio peak meter monitoring with advisory clipping thresholds.
 - [x] OBS reconnect-state visibility and average output bitrate estimate.
+- [x] Advisory watchdog alerts for reconnect, congestion and output frame skips.
 - [ ] Preflight checks for OBS/OpenLP connectivity, scene/source presence, disk-space thresholds and measured network upload.
 - Hardware inventory and compatibility profiles for cameras, capture cards, mixers and screens.
 - [ ] Combined OBS/OpenLP/system diagnostics bundle with secrets redacted.
