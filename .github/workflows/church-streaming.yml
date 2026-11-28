@@ -13,6 +13,7 @@ on:
       - "tests/unit/church-streaming-background-scheduler.test.ts"
       - "tests/unit/church-streaming-media-library.test.ts"
       - "tests/unit/church-streaming-diagnostics.test.ts"
+      - "tests/unit/church-streaming-audio-monitor.test.ts"
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/church-streaming.yml"
