@@ -17,7 +17,7 @@ function bytes(value: number | null) {
   return `${amount.toFixed(index > 1 ? 1 : 0)} ${units[index]}`;
 }
 
-export function DiagnosticsPanel({ locale }: { locale: "en" | "te" }) {
+export function DiagnosticsPanel({ locale, onStorageReadiness }: { locale: "en" | "te"; onStorageReadiness?: (storage: { available: boolean; freeBytes: number | null }) => void }) {
   const te = locale === "te";
   const [report, setReport] = useState<Diagnostics | null>(null);
   const [status, setStatus] = useState("");
@@ -25,7 +25,9 @@ export function DiagnosticsPanel({ locale }: { locale: "en" | "te" }) {
 
   async function refresh() {
     if (!window.churchOS) { setStatus(te ? "పూర్తి డయాగ్నస్టిక్స్ కోసం Desktop app అవసరం." : "Install the desktop app to access system diagnostics."); return; }
-    setReport(await window.churchOS.getSystemDiagnostics());
+    const next = await window.churchOS.getSystemDiagnostics();
+    setReport(next);
+    onStorageReadiness?.({ available: next.storage.available, freeBytes: next.storage.freeBytes });
   }
   useEffect(() => { void refresh().catch((error) => setStatus(error instanceof Error ? error.message : "Diagnostics unavailable.")); }, []);
 
