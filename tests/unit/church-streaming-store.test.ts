@@ -12,6 +12,11 @@ const { ChurchServiceStore } = require("../../apps/church-streaming/electron/ser
     deleteSchedule: (id: string) => boolean;
     listExecutions: () => Array<Record<string, unknown>>;
     appendExecution: (execution: unknown) => unknown;
+    claimDueSchedules: (nowIso?: string, limit?: number) => Array<Record<string, unknown>>;
+    markClaimExecuting: (executionId: string, updatedAt?: string) => boolean;
+    completeClaim: (executionId: string, status: string, message: string, updatedAt?: string) => Record<string, unknown>;
+    recoverInterruptedClaims: () => number;
+    listAutomationClaims: () => Array<Record<string, unknown>>;
     close: () => void;
   };
 };
@@ -71,6 +76,52 @@ describe("Church local SQLite service store", () => {
     expect(store.listExecutions()).toHaveLength(1);
     expect(store.listExecutions()[0]).toMatchObject({ status: "completed", message: "Scene changed" });
     expect(() => store.appendExecution({ id: "exec-2", status: "running", message: "bad" })).toThrow(/invalid/i);
+    store.close();
+  });
+
+  it("atomically claims a due schedule once and records terminal state", () => {
+    const store = createStore();
+    store.saveSchedule(schedule);
+    const now = "2026-12-02T10:00:00.000Z";
+    const claims = store.claimDueSchedules(now, 5);
+    expect(claims).toHaveLength(1);
+    expect(claims[0]).toMatchObject({ id: schedule.id, title: schedule.title, action: schedule.action });
+    expect(claims[0]?.executionId).toMatch(/^auto-[a-f0-9]{24}$/);
+    expect(store.claimDueSchedules(now, 5)).toEqual([]);
+    const executionId = String(claims[0]?.executionId);
+    store.markClaimExecuting(executionId, now);
+    expect(store.completeClaim(executionId, "succeeded", "OBS scene changed", now)).toMatchObject({
+      executionId, scheduleId: schedule.id, status: "succeeded", message: "OBS scene changed",
+    });
+    expect(store.listSchedules()[0]?.enabled).toBe(false);
+    expect(store.claimDueSchedules(now, 5)).toEqual([]);
+    store.close();
+  });
+
+  it("moves interrupted claims to needs-review on database restart instead of replaying", () => {
+    const first = createStore();
+    first.saveSchedule(schedule);
+    const claim = first.claimDueSchedules("2026-12-02T10:00:00.000Z")[0]!;
+    first.markClaimExecuting(String(claim.executionId), "2026-12-02T10:00:01.000Z");
+    const directory = directories[0]!;
+    first.close();
+    const recovered = new ChurchServiceStore(path.join(directory, "service.sqlite"));
+    expect(recovered.listAutomationClaims()[0]).toMatchObject({
+      executionId: claim.executionId, status: "needs-review",
+    });
+    expect(recovered.claimDueSchedules("2026-12-03T10:00:00.000Z")).toEqual([]);
+    recovered.close();
+  });
+
+  it("rejects invalid claim transitions and completion states", () => {
+    const store = createStore();
+    store.saveSchedule(schedule);
+    const claim = store.claimDueSchedules("2026-12-02T10:00:00.000Z")[0]!;
+    const executionId = String(claim.executionId);
+    expect(() => store.markClaimExecuting("not-an-id")).toThrow(/execution ID/i);
+    expect(() => store.completeClaim(executionId, "running", "bad")).toThrow(/completion/i);
+    store.completeClaim(executionId, "skipped", "OBS disconnected");
+    expect(() => store.markClaimExecuting(executionId)).toThrow(/no longer executable/i);
     store.close();
   });
 });
