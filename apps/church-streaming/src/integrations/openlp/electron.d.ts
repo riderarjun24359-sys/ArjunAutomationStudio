@@ -3,10 +3,10 @@ import type { ScheduledAutomation, AutomationExecution, ServiceAutomationAction 
 
 export {};
 
-declare global {
+type MediaLibraryItem = { id: string; name: string; category: string; tags: string[]; license: string; attribution: string; size: number; checksum: string; extension: string; importedAt: string };\n\ndeclare global {
   interface Window {
     churchOS?: {
-      platform: string;
+      platform: string;\n      listMedia: () => Promise<MediaLibraryItem[]>;\n      importMedia: (metadata: Partial<Pick<MediaLibraryItem, "name" | "category" | "license" | "attribution">> & { tags?: string[] }) => Promise<Array<MediaLibraryItem & { duplicate: boolean }>>;\n      updateMedia: (id: string, metadata: Partial<Pick<MediaLibraryItem, "name" | "category" | "license" | "attribution" | "tags">>) => Promise<MediaLibraryItem>;\n      removeMedia: (id: string) => Promise<boolean>;
       listServicePlans: () => Promise<ServicePlan[]>;
       saveServicePlan: (plan: ServicePlan) => Promise<ServicePlan | undefined>;
       deleteServicePlan: (id: string) => Promise<boolean>;
