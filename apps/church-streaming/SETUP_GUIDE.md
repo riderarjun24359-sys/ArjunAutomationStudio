@@ -4,7 +4,7 @@ This guide is the first integration playbook. The operator dashboard has a real 
 
 ## 1. Install the local app
 
-Requirements: Node.js 20+, npm, and the church production computer.
+Requirements: Node.js 20+, npm, and either a Windows 10/11 64-bit PC or a supported macOS computer (Intel or Apple Silicon). The dashboard itself is cross-platform; connected worship/streaming tools may have OS-specific capabilities.
 
 From the repository root:
 
@@ -15,6 +15,16 @@ npm run dev:church-streaming
 ```
 
 Open the local Vite address printed by the terminal (normally `http://localhost:5174`). Keep the app local to the production computer for the first release.
+
+### Windows and macOS notes
+
+- The dashboard is a browser-based local app and uses the same setup commands on Windows and macOS.
+- OBS Studio and its WebSocket control are available on both platforms. On macOS, allow OBS and the browser/local app through macOS privacy prompts where required; grant camera and microphone permissions to OBS.
+- Aitum Multistream provides Windows and macOS builds; install the build matching the computer and OBS version.
+- OpenLP provides Windows and macOS builds. Follow its macOS installation instructions if Gatekeeper blocks the first launch.
+- Crater runs on Windows 10/11 and macOS 14 Sonoma or later (Intel and Apple Silicon). Crater's NDI output is currently Windows-only. On Mac, use a supported display/capture workflow into OBS instead; do not expect the Crater NDI button to be available.
+- Camera capture devices, audio interfaces and HDMI capture cards must have drivers/support for the chosen OS. Verify the exact model before purchasing hardware.
+- CI checks the dashboard typecheck and production build on both Windows and macOS runners.
 
 Production build:
 
