@@ -19,6 +19,9 @@ This roadmap distinguishes implemented behavior from planned work. A roadmap ite
 - Cross-platform system tray with close-to-tray, restore/focus, explicit Quit and macOS Dock reactivation.
 - OS-encrypted credential vault for opt-in OBS/OpenLP passwords.
 - OBS health sampling and advisory health scoring.
+- Privacy-safe local system preflight: OS/architecture, CPU cores, RAM, app-data disk capacity and network-interface presence.
+- Native JSON diagnostics export that omits IP/MAC addresses, host name, credentials, stream keys and media file names.
+- Local media library: import/copy supported audio, video, image, PDF and PowerPoint files; staged SHA-256 hashing, duplicate detection, categories, tags, license/attribution metadata, update and remove.
 - Public YouTube/Facebook video embed preview.
 - Bilingual service planner with reusable editable worship, prayer, youth, special-event and funeral run-of-show outlines.
 - SQLite-persisted service plans with cue ordering, durations, responsible person, OBS scene references and operator notes.
@@ -55,18 +58,22 @@ The scheduler does not run after the user explicitly quits the app. It is local 
 - [ ] Recurring schedules, time-zone-aware scheduling and calendar import/export.
 
 ### 3. Media and worship library
-- Local media library for songs, videos, images and Bible slides.
-- Tags, licensing/attribution fields, checksums and offline availability.
+- [x] Local media library for songs, videos, images and Bible slides (local import and app-managed copies).
+- [x] Tags, licensing/attribution fields, SHA-256 checksums and duplicate detection.
+- [ ] Media preview/playback, cross-device sync and service cue linking.
+- [ ] Offline availability checks, backup/restore and media validation.
 - OpenLP service import/export and slide cue linking.
 - Asset preflight for missing files, unsupported codecs, aspect ratio and media duration.
 - Lower thirds, speaker names, scripture overlays and announcement graphics.
 
 ### 4. Stream watchdog and preflight
-- Stream health watchdog for dropped frames, bitrate, FPS, encoder overload and reconnect state.
+- [x] Basic local system preflight for OS, CPU, RAM, app-data disk capacity and network interface presence.
+- [x] Privacy-safe local diagnostics JSON export.
+- [ ] Stream health watchdog for dropped frames, bitrate, FPS, encoder overload and reconnect state.
 - Bounded recovery playbooks, operator alerts and safe fallback scenes.
-- Preflight checks for OBS/OpenLP connectivity, scene/source presence, disk space, audio peaks and network upload.
+- [ ] Preflight checks for OBS/OpenLP connectivity, scene/source presence, disk-space thresholds, audio peaks and measured network upload.
 - Hardware inventory and compatibility profiles for cameras, capture cards, mixers and screens.
-- Local diagnostics bundle with secrets redacted.
+- [ ] Combined OBS/OpenLP/system diagnostics bundle with secrets redacted.
 
 ### 5. AI assistance (human-approved)
 - Draft run-of-show from a supplied service outline.
