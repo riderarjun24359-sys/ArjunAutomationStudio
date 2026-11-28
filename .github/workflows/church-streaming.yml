@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "apps/church-streaming/**"
+      - "tests/unit/church-streaming-integrations.test.ts"
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/church-streaming.yml"
@@ -35,6 +36,8 @@ jobs:
       - run: npm ci
       - run: npm --prefix apps/church-streaming install
       - run: npm run typecheck:church-streaming
+      - name: Test Church Streaming OS integration safety
+        run: npx vitest run tests/unit/church-streaming-integrations.test.ts
       - run: npm run build:church-streaming
       - name: Package native desktop app
         run: npm --prefix apps/church-streaming run package:win
