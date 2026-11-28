@@ -20,6 +20,8 @@ contextBridge.exposeInMainWorld("churchOS", Object.freeze({
   listAutomationClaims: () => ipcRenderer.invoke("service-store:list-automation-claims"),
   acknowledgeAutomationClaim: (executionId) => ipcRenderer.invoke("service-store:acknowledge-claim", executionId),
   rescheduleAutomationClaim: (executionId, newScheduleId, runAt) => ipcRenderer.invoke("service-store:reschedule-claim", executionId, newScheduleId, runAt),
+  getAutomationStatus: () => ipcRenderer.invoke("automation:get-status"),
+  setAutomationPaused: (paused) => ipcRenderer.invoke("automation:set-paused", paused),
   setAutomationArmed: (armed) => ipcRenderer.invoke("automation:set-armed", armed),
   updateAutomationRuntime: (runtime) => ipcRenderer.invoke("automation:update-runtime", runtime),
   onAutomationExecute: (callback) => {
