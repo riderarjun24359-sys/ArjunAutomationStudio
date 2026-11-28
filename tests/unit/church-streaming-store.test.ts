@@ -100,6 +100,20 @@ describe("Church local SQLite service store", () => {
     store.close();
   });
 
+  it("prevents two independent SQLite connections from claiming the same due schedule", () => {
+    const first = createStore();
+    const databasePath = path.join(directories[0]!, "service.sqlite");
+    const second = new ChurchServiceStore(databasePath);
+    first.saveSchedule(schedule);
+    const now = "2026-12-02T10:00:00.000Z";
+    const firstClaims = first.claimDueSchedules(now, 1);
+    const secondClaims = second.claimDueSchedules(now, 1);
+    expect(firstClaims).toHaveLength(1);
+    expect(secondClaims).toEqual([]);
+    first.close();
+    second.close();
+  });
+
   it("moves interrupted claims to needs-review on database restart instead of replaying", () => {
     const first = createStore();
     first.saveSchedule(schedule);
