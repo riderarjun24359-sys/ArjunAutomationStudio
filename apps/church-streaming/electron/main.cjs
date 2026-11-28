@@ -4,10 +4,13 @@ const { isTrustedIpcSender, isTrustedNavigation } = require("./security.cjs");
 const { ChurchServiceStore } = require("./service-store.cjs");
 const { CredentialVault } = require("./credential-vault.cjs");
 const { createSystemTray } = require("./tray.cjs");
+const { BackgroundAutomationScheduler } = require("./background-scheduler.cjs");
 let serviceStore;
 let credentialVault;
 let trayController;
+let backgroundScheduler;
 let mainWindow;
+const pendingAutomationExecutions = new Map();
 
 const ALLOWED_PATHS = new Set([
   "/api/v2/core/system",
@@ -21,12 +24,13 @@ const ALLOWED_PATHS = new Set([
   "/api/v2/core/display",
 ]);
 const ALLOWED_METHODS = new Set(["GET", "POST"]);
+const AUTOMATION_RESULT_STATUSES = new Set(["succeeded", "skipped", "needs-review"]);
 
 function isPrivateHost(hostname) {
-  const host = hostname.toLowerCase().replace(/^\[|\]$/g, "");
+  const host = hostname.toLowerCase().replace(/^\\[|\\]$/g, "");
   if (host === "localhost" || host === "::1") return true;
   const parts = host.split(".");
-  if (parts.length !== 4 || parts.some((part) => !/^\d{1,3}$/.test(part))) return false;
+  if (parts.length !== 4 || parts.some((part) => !/^\\d{1,3}$/.test(part))) return false;
   const octets = parts.map(Number);
   if (octets.some((octet) => !Number.isInteger(octet) || octet < 0 || octet > 255)) return false;
   return octets[0] === 10 || octets[0] === 127
@@ -72,6 +76,31 @@ function assertTrustedApp(event) {
   }
 }
 
+function dispatchAutomation(claim) {
+  if (!mainWindow || mainWindow.isDestroyed() || mainWindow.webContents.isDestroyed()) {
+    return Promise.reject(new Error("Operator window is unavailable; automation requires review."));
+  }
+  if (claim.requiresApproval && trayController) trayController.showWindow();
+  return new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => {
+      pendingAutomationExecutions.delete(claim.executionId);
+      reject(new Error("Operator response timed out; verify OBS state before retrying."));
+    }, 35_000);
+    if (typeof timeout.unref === "function") timeout.unref();
+    pendingAutomationExecutions.set(claim.executionId, {
+      resolve: (value) => { clearTimeout(timeout); pendingAutomationExecutions.delete(claim.executionId); resolve(value); },
+      reject: (error) => { clearTimeout(timeout); pendingAutomationExecutions.delete(claim.executionId); reject(error); },
+    });
+    mainWindow.webContents.send("automation:execute", {
+      executionId: claim.executionId,
+      scheduleId: claim.id,
+      title: claim.title,
+      action: claim.action,
+      requiresApproval: claim.requiresApproval,
+    });
+  });
+}
+
 ipcMain.handle("service-store:list-schedules", (event) => {
   assertTrustedApp(event);
   return serviceStore.listSchedules();
@@ -92,7 +121,41 @@ ipcMain.handle("service-store:append-execution", (event, execution) => {
   assertTrustedApp(event);
   return serviceStore.appendExecution(execution);
 });
+ipcMain.handle("service-store:list-automation-claims", (event) => {
+  assertTrustedApp(event);
+  return serviceStore.listAutomationClaims();
+});
 
+ipcMain.handle("automation:set-armed", (event, armed) => {
+  assertTrustedApp(event);
+  if (typeof armed !== "boolean") throw new Error("Invalid automation armed state.");
+  return backgroundScheduler.setArmed(armed);
+});
+ipcMain.handle("automation:update-runtime", (event, runtime) => {
+  assertTrustedApp(event);
+  if (!runtime || typeof runtime !== "object"
+    || typeof runtime.connected !== "boolean"
+    || typeof runtime.streamActive !== "boolean"
+    || typeof runtime.recordingActive !== "boolean") {
+    throw new Error("Invalid OBS runtime state.");
+  }
+  return backgroundScheduler.updateRuntime(runtime);
+});
+ipcMain.on("automation:execution-result", (event, result) => {
+  try {
+    assertTrustedApp(event);
+    if (!result || typeof result !== "object"
+      || typeof result.executionId !== "string"
+      || !/^auto-[a-f0-9]{24}$/.test(result.executionId)
+      || !AUTOMATION_RESULT_STATUSES.has(result.status)
+      || typeof result.message !== "string"
+      || result.message.length > 1000) return;
+    const pending = pendingAutomationExecutions.get(result.executionId);
+    if (pending) pending.resolve({ status: result.status, message: result.message });
+  } catch {
+    // Untrusted senders are ignored; no privileged action is taken.
+  }
+});
 
 ipcMain.handle("credential-vault:save", (event, key, value) => {
   assertTrustedApp(event);
@@ -141,6 +204,12 @@ app.whenReady().then(() => {
   serviceStore = new ChurchServiceStore(path.join(app.getPath("userData"), "church-streaming.sqlite"));
   credentialVault = new CredentialVault(path.join(app.getPath("userData"), "credentials.enc"), require("electron").safeStorage, process.platform);
   trayController = createSystemTray({ app, Menu, Tray, nativeImage, getWindow: () => mainWindow, platform: process.platform });
+  backgroundScheduler = new BackgroundAutomationScheduler({
+    store: serviceStore,
+    dispatch: dispatchAutomation,
+    onError: (error) => console.error("Church automation scheduler:", error),
+  });
+  backgroundScheduler.start();
   createWindow();
   app.on("activate", () => {
     if (!mainWindow || mainWindow.isDestroyed()) createWindow();
@@ -151,6 +220,7 @@ app.whenReady().then(() => {
   app.quit();
 });
 app.on("before-quit", () => {
+  if (backgroundScheduler) backgroundScheduler.stop();
   if (trayController) trayController.setQuitting(true);
   if (serviceStore) serviceStore.close();
 });
