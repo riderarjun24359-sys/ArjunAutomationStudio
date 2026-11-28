@@ -22,6 +22,8 @@ const { ChurchServiceStore } = require("../../apps/church-streaming/electron/ser
     listAutomationClaims: () => Array<Record<string, unknown>>;
     acknowledgeClaim: (executionId: string, acknowledgedAt?: string) => Record<string, unknown>;
     rescheduleClaim: (executionId: string, newScheduleId: string, runAt: string, createdAt?: string) => Record<string, unknown> | undefined;
+    getSchedulerControl: () => { paused: boolean; updatedAt: string | null };
+    setSchedulerPaused: (paused: boolean, updatedAt?: string) => { paused: boolean; updatedAt: string | null };
     close: () => void;
   };
 };
@@ -53,6 +55,21 @@ describe("Church local SQLite service store", () => {
     first.close();
     const second = new ChurchServiceStore(path.join(directory, "service.sqlite"));
     expect(second.listSchedules()).toEqual([schedule]);
+    second.close();
+  });
+
+  it("persists scheduler pause state across app restarts and validates changes", () => {
+    const first = createStore();
+    expect(first.getSchedulerControl().paused).toBe(false);
+    expect(first.setSchedulerPaused(true, "2026-11-29T10:00:00.000Z")).toEqual({
+      paused: true, updatedAt: "2026-11-29T10:00:00.000Z",
+    });
+    const directory = directories[0]!;
+    first.close();
+    const second = new ChurchServiceStore(path.join(directory, "service.sqlite"));
+    expect(second.getSchedulerControl()).toEqual({ paused: true, updatedAt: "2026-11-29T10:00:00.000Z" });
+    expect(second.setSchedulerPaused(false, "2026-11-29T10:05:00.000Z").paused).toBe(false);
+    expect(() => second.setSchedulerPaused("yes" as unknown as boolean)).toThrow(/boolean/i);
     second.close();
   });
 
