@@ -73,3 +73,9 @@ This document separates working capabilities from planned modules. A roadmap ent
 - Never claim camera/mixer/plugin support without model/version-specific verification.
 - When automation loses OBS connectivity, disarm execution and require operator recovery.
 - Keep a manual OBS/OpenLP fallback available throughout a service.
+
+
+## Recently implemented desktop foundations
+- Cross-platform system tray with close-to-tray, restore/focus, explicit Quit, and macOS Dock reactivation.
+- OS-encrypted credential vault for OBS/OpenLP passwords and reserved YouTube/Facebook stream-key slots. UI password persistence is opt-in; Linux insecure `basic_text` backend is blocked.
+- Still pending: main-process scheduler with crash-safe execution claims, hardware/real-service acceptance, signed updates, and recovery tests.
