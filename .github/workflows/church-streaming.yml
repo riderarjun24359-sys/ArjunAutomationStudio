@@ -1,0 +1,66 @@
+name: Church Streaming OS
+
+on:
+  pull_request:
+    paths:
+      - "apps/church-streaming/**"
+      - "tests/unit/church-streaming-integrations.test.ts"
+      - "tests/unit/church-streaming-automation.test.ts"
+      - "tests/unit/church-streaming-health.test.ts"
+      - "tests/unit/church-streaming-store.test.ts"
+      - "tests/unit/church-streaming-tray.test.ts"
+      - "tests/unit/church-streaming-credentials.test.ts"
+      - "tests/unit/church-streaming-background-scheduler.test.ts"
+      - "tests/unit/church-streaming-media-library.test.ts"
+      - "tests/unit/church-streaming-diagnostics.test.ts"
+      - "tests/unit/church-streaming-audio-monitor.test.ts"
+      - "tests/unit/church-streaming-stream-watchdog.test.ts"
+      - "tests/unit/church-streaming-pre-live-readiness.test.ts"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/church-streaming.yml"
+  push:
+    branches: [master, main]
+    paths:
+      - "apps/church-streaming/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/church-streaming.yml"
+
+concurrency:
+  group: church-streaming-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm --prefix apps/church-streaming install
+      - name: Check Electron main-process syntax
+        run: node --check apps/church-streaming/electron/main.cjs && node --check apps/church-streaming/electron/preload.cjs && node --check apps/church-streaming/electron/service-store.cjs && node --check apps/church-streaming/electron/security.cjs && node --check apps/church-streaming/electron/tray.cjs && node --check apps/church-streaming/electron/credential-vault.cjs && node --check apps/church-streaming/electron/background-scheduler.cjs && node --check apps/church-streaming/electron/media-library.cjs && node --check apps/church-streaming/electron/system-diagnostics.cjs
+      - run: npm run typecheck:church-streaming
+      - name: Test Church Streaming OS integration safety
+        run: npx vitest run tests/unit/church-streaming-integrations.test.ts tests/unit/church-streaming-automation.test.ts tests/unit/church-streaming-health.test.ts tests/unit/church-streaming-store.test.ts tests/unit/church-streaming-tray.test.ts tests/unit/church-streaming-credentials.test.ts tests/unit/church-streaming-background-scheduler.test.ts tests/unit/church-streaming-media-library.test.ts tests/unit/church-streaming-diagnostics.test.ts tests/unit/church-streaming-audio-monitor.test.ts tests/unit/church-streaming-stream-watchdog.test.ts tests/unit/church-streaming-pre-live-readiness.test.ts
+      - run: npm run build:church-streaming
+      - name: Package native desktop app
+        run: npm --prefix apps/church-streaming run package:win
+        if: runner.os == 'Windows'
+      - name: Package native desktop app
+        run: npm --prefix apps/church-streaming run package:mac
+        if: runner.os == 'macOS'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: church-streaming-${{ runner.os }}
+          path: apps/church-streaming/release/*
+          if-no-files-found: error
+          retention-days: 14
