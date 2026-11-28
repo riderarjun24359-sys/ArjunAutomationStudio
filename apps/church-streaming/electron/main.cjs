@@ -101,6 +101,19 @@ function dispatchAutomation(claim) {
   });
 }
 
+ipcMain.handle("service-plans:list", (event) => {
+  assertTrustedApp(event);
+  return serviceStore.listServicePlans();
+});
+ipcMain.handle("service-plans:save", (event, plan) => {
+  assertTrustedApp(event);
+  return serviceStore.saveServicePlan(plan);
+});
+ipcMain.handle("service-plans:delete", (event, id) => {
+  assertTrustedApp(event);
+  return serviceStore.deleteServicePlan(id);
+});
+
 ipcMain.handle("service-store:list-schedules", (event) => {
   assertTrustedApp(event);
   return serviceStore.listSchedules();
