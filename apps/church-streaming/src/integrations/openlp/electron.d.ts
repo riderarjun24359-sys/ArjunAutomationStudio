@@ -45,6 +45,16 @@ declare global {
       }>>;
       acknowledgeAutomationClaim: (executionId: string) => Promise<unknown>;
       rescheduleAutomationClaim: (executionId: string, newScheduleId: string, runAt: string) => Promise<ScheduledAutomation | undefined>;
+      getAutomationStatus: () => Promise<{
+        paused: boolean; pauseUpdatedAt: string | null; armed: boolean; connected: boolean;
+        stopped: boolean; lastTickAt: string | null; lastTickResult: string;
+        nextDueAt: string | null; enabledScheduleCount: number;
+      }>;
+      setAutomationPaused: (paused: boolean) => Promise<{
+        paused: boolean; pauseUpdatedAt: string | null; armed: boolean; connected: boolean;
+        stopped: boolean; lastTickAt: string | null; lastTickResult: string;
+        nextDueAt: string | null; enabledScheduleCount: number;
+      }>;
       setAutomationArmed: (armed: boolean) => Promise<boolean>;
       updateAutomationRuntime: (runtime: {
         connected: boolean;
