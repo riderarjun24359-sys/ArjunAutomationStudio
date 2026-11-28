@@ -5,8 +5,9 @@ on:
     paths:
       - "apps/church-streaming/**"
       - "tests/unit/church-streaming-integrations.test.ts"
-      - "tests/unit/church-streaming-automation.test.ts tests/unit/church-streaming-health.test.ts"
+      - "tests/unit/church-streaming-automation.test.ts"
       - "tests/unit/church-streaming-health.test.ts"
+      - "tests/unit/church-streaming-store.test.ts"
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/church-streaming.yml"
@@ -37,6 +38,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm --prefix apps/church-streaming install
+      - name: Check Electron main-process syntax
+        run: node --check apps/church-streaming/electron/main.cjs && node --check apps/church-streaming/electron/preload.cjs && node --check apps/church-streaming/electron/service-store.cjs && node --check apps/church-streaming/electron/security.cjs
       - run: npm run typecheck:church-streaming
       - name: Test Church Streaming OS integration safety
         run: npx vitest run tests/unit/church-streaming-integrations.test.ts tests/unit/church-streaming-automation.test.ts tests/unit/church-streaming-health.test.ts tests/unit/church-streaming-store.test.ts
