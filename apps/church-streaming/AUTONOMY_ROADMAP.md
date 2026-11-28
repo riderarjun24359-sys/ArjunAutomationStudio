@@ -14,6 +14,8 @@ This roadmap distinguishes implemented behavior from planned work. A roadmap ite
 - Startup recovery changes interrupted `claimed`/`executing` work to `needs-review`; it never blindly replays an OBS action after a crash.
 - Scheduler disarms when OBS disconnects. Live start restores the operator window and always requires explicit approval.
 - Timed-out or uncertain OBS actions are held for operator review, not automatically retried.
+- Bilingual operator review queue shows execution IDs, original due time and uncertainty reason.
+- Review items can be acknowledged after a manual OBS check or safely rescheduled as a new future schedule with a new ID; the original claim remains immutable in the audit trail.
 - Cross-platform system tray with close-to-tray, restore/focus, explicit Quit and macOS Dock reactivation.
 - OS-encrypted credential vault for opt-in OBS/OpenLP passwords.
 - OBS health sampling and advisory health scoring.
@@ -28,17 +30,17 @@ This roadmap distinguishes implemented behavior from planned work. A roadmap ite
 5. The trusted renderer receives a narrowly scoped action request and executes it through the existing authenticated OBS WebSocket client.
 6. A scheduled live start first restores the operator window and asks for explicit approval.
 7. The renderer reports a bounded result. Success, skip or uncertain outcome is persisted against the claim.
-8. On restart, any interrupted claim is marked `needs-review`. The operator must verify OBS state before creating a new schedule or taking corrective action.
+8. On restart, any interrupted claim is marked `needs-review`. The operator must verify OBS state, then acknowledge the item or explicitly create a new future schedule. The old claim is never replayed.
 
 The scheduler does not run after the user explicitly quits the app. It is local to the device, not cloud-hosted. Real hardware and full-service acceptance are still required.
 
 ## Next implementation stages
 
 ### 1. Operator review and service control
-- Add a dedicated review queue with inspect, acknowledge and safely reschedule actions.
-- Show execution IDs, schedule details, timestamps and restart/timeout reasons.
-- Add explicit schedule pause/disable and bulk clear controls.
-- Add an operator-visible scheduler health indicator and last tick timestamp.
+- [x] Dedicated bilingual review queue with acknowledge and safe reschedule actions.
+- [x] Execution IDs, original due time and restart/timeout reasons.
+- [ ] Explicit schedule pause/disable and bulk clear controls.
+- [ ] Operator-visible scheduler health indicator and last tick timestamp.
 
 ### 2. Church service templates and run-of-show
 - Reusable Sunday worship, prayer, youth, special event, funeral and conference templates.
