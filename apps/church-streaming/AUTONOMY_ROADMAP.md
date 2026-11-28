@@ -15,6 +15,7 @@ This roadmap distinguishes implemented behavior from planned work. A roadmap ite
 - Scheduler disarms when OBS disconnects. Live start restores the operator window and always requires explicit approval.
 - Operator pause/resume is persisted in SQLite and survives application restarts; resume does not implicitly arm a disarmed scheduler.
 - Operator-visible scheduler health includes armed/paused state, last check timestamp/result, next due schedule and enabled schedule count.
+- Pause/resume transitions are timestamped in a local SQLite audit history; pause blocks new claims but does not cancel an action already dispatched to OBS.
 - Timed-out or uncertain OBS actions are held for operator review, not automatically retried.
 - Bilingual operator review queue shows execution IDs, original due time and uncertainty reason.
 - Review items can be acknowledged after a manual OBS check or safely rescheduled as a new future schedule with a new ID; the original claim remains immutable in the audit trail.
@@ -53,6 +54,7 @@ The scheduler does not run after the user explicitly quits the app. It is local 
 - [x] Execution IDs, original due time and restart/timeout reasons.
 - [x] Explicit global scheduler pause/resume persisted in SQLite; per-schedule enable/disable remains available through each schedule.
 - [x] Operator-visible scheduler health indicator, last tick timestamp/result, next due time and pending schedule count.
+- [x] Timestamped SQLite audit history for scheduler pause/resume changes.
 - [ ] Bulk clear controls with a confirmation and audit record.
 
 ### 2. Church service templates and run-of-show
