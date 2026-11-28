@@ -1,9 +1,11 @@
 const fs = require("node:fs");
 const path = require("node:path");
+const { randomBytes } = require("node:crypto");
 const { DatabaseSync } = require("node:sqlite");
 
 const ACTIONS = new Set(["switch-scene", "start-recording", "stop-recording", "start-stream", "stop-stream"]);
 const STATUSES = new Set(["completed", "skipped", "failed"]);
+const CLAIM_STATUSES = new Set(["succeeded", "skipped", "failed", "needs-review"]);
 
 function validateSchedule(item) {
   if (!item || typeof item !== "object") throw new Error("Schedule must be an object.");
@@ -46,8 +48,19 @@ class ChurchServiceStore {
       );
       CREATE INDEX IF NOT EXISTS idx_automation_executions_time
         ON automation_executions(executed_at DESC);
+      CREATE TABLE IF NOT EXISTS automation_claims (
+        execution_id TEXT PRIMARY KEY,
+        schedule_id TEXT NOT NULL UNIQUE,
+        status TEXT NOT NULL CHECK (status IN ('claimed','executing','succeeded','skipped','failed','needs-review')),
+        claimed_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        message TEXT NOT NULL DEFAULT ''
+      );
+      CREATE INDEX IF NOT EXISTS idx_automation_claims_status ON automation_claims(status, updated_at DESC);
     `);
     this.db.prepare("INSERT OR IGNORE INTO schema_migrations(version, applied_at) VALUES(1, ?)").run(new Date().toISOString());
+    this.db.prepare("INSERT OR IGNORE INTO schema_migrations(version, applied_at) VALUES(2, ?)").run(new Date().toISOString());
+    this.recoverInterruptedClaims();
   }
 
   listSchedules() {
@@ -74,6 +87,71 @@ class ChurchServiceStore {
   deleteSchedule(id) {
     if (typeof id !== "string" || !/^[a-zA-Z0-9_-]{1,80}$/.test(id)) throw new Error("Invalid schedule ID.");
     return Number(this.db.prepare("DELETE FROM scheduled_automations WHERE id = ?").run(id).changes) > 0;
+  }
+
+  claimDueSchedules(nowIso = new Date().toISOString(), limit = 5) {
+    if (typeof nowIso !== "string" || !Number.isFinite(Date.parse(nowIso))) throw new Error("Invalid scheduler timestamp.");
+    if (!Number.isInteger(limit) || limit < 1 || limit > 25) throw new Error("Invalid scheduler claim limit.");
+    const claims = [];
+    this.db.exec("BEGIN IMMEDIATE");
+    try {
+      const due = this.db.prepare(`SELECT s.id, s.title, s.run_at, s.action_json, s.requires_approval
+        FROM scheduled_automations s
+        WHERE s.enabled = 1 AND s.run_at <= ?
+          AND NOT EXISTS (SELECT 1 FROM automation_claims c WHERE c.schedule_id = s.id)
+        ORDER BY s.run_at ASC LIMIT ?`).all(new Date(nowIso).toISOString(), limit);
+      const insert = this.db.prepare("INSERT INTO automation_claims(execution_id,schedule_id,status,claimed_at,updated_at) VALUES(?,?,'claimed',?,?)");
+      for (const row of due) {
+        const claimedAt = new Date(nowIso).toISOString();
+        const executionId = `auto-${randomBytes(12).toString("hex")}`;
+        insert.run(executionId, row.id, claimedAt, claimedAt);
+        claims.push({
+          executionId, id: row.id, title: row.title, runAt: row.run_at,
+          action: JSON.parse(row.action_json), requiresApproval: row.requires_approval === 1,
+        });
+      }
+      this.db.exec("COMMIT");
+      return claims;
+    } catch (error) {
+      this.db.exec("ROLLBACK");
+      throw error;
+    }
+  }
+
+  markClaimExecuting(executionId, updatedAt = new Date().toISOString()) {
+    if (typeof executionId !== "string" || !/^auto-[a-f0-9]{24}$/.test(executionId)) throw new Error("Invalid automation execution ID.");
+    const result = this.db.prepare("UPDATE automation_claims SET status='executing', updated_at=? WHERE execution_id=? AND status='claimed'")
+      .run(new Date(updatedAt).toISOString(), executionId);
+    if (Number(result.changes) !== 1) throw new Error("Automation claim is no longer executable.");
+    return true;
+  }
+
+  completeClaim(executionId, status, message, updatedAt = new Date().toISOString()) {
+    if (typeof executionId !== "string" || !/^auto-[a-f0-9]{24}$/.test(executionId)) throw new Error("Invalid automation execution ID.");
+    if (!CLAIM_STATUSES.has(status) || typeof message !== "string" || message.length > 1000) throw new Error("Invalid automation completion record.");
+    const result = this.db.prepare("UPDATE automation_claims SET status=?, message=?, updated_at=? WHERE execution_id=? AND status IN ('claimed','executing')")
+      .run(status, message, new Date(updatedAt).toISOString(), executionId);
+    if (Number(result.changes) !== 1) throw new Error("Automation claim is already finalized or missing.");
+    this.db.prepare("UPDATE scheduled_automations SET enabled=0, updated_at=? WHERE id=(SELECT schedule_id FROM automation_claims WHERE execution_id=?)")
+      .run(new Date(updatedAt).toISOString(), executionId);
+    return this.listAutomationClaims().find((entry) => entry.executionId === executionId);
+  }
+
+  recoverInterruptedClaims() {
+    const now = new Date().toISOString();
+    const result = this.db.prepare(`UPDATE automation_claims
+      SET status='needs-review', message='App restarted while this action was in progress; verify OBS state before taking further action.', updated_at=?
+      WHERE status IN ('claimed','executing')`).run(now);
+    return Number(result.changes);
+  }
+
+  listAutomationClaims() {
+    return this.db.prepare(`SELECT c.execution_id, c.schedule_id, c.status, c.claimed_at, c.updated_at, c.message, s.title
+      FROM automation_claims c LEFT JOIN scheduled_automations s ON s.id=c.schedule_id
+      ORDER BY c.updated_at DESC LIMIT 100`).all().map((row) => ({
+        executionId: row.execution_id, scheduleId: row.schedule_id, title: row.title ?? row.schedule_id,
+        status: row.status, claimedAt: row.claimed_at, updatedAt: row.updated_at, message: row.message,
+      }));
   }
 
   appendExecution(raw) {
