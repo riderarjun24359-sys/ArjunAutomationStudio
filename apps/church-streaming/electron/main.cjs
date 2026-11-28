@@ -1,5 +1,6 @@
 const { app, BrowserWindow, ipcMain } = require("electron");
 const path = require("node:path");
+const { isTrustedIpcSender } = require("./security.cjs");
 
 const ALLOWED_PATHS = new Set([
   "/api/v2/core/system",
@@ -52,7 +53,10 @@ function createWindow() {
   return window;
 }
 
-ipcMain.handle("openlp:request", async (_event, input) => {
+ipcMain.handle("openlp:request", async (event, input) => {
+  if (!isTrustedIpcSender(event, process.env.CHURCH_STREAMING_DEV_URL)) {
+    throw new Error("OpenLP request rejected: untrusted application frame.");
+  }
   if (!input || typeof input !== "object") throw new Error("Invalid OpenLP request.");
   const { endpoint, route, method = "GET", token, body } = input;
   if (typeof endpoint !== "string" || typeof route !== "string") throw new Error("OpenLP endpoint and route are required.");
