@@ -6,6 +6,7 @@ const { CredentialVault } = require("./credential-vault.cjs");
 const { createSystemTray } = require("./tray.cjs");
 const { BackgroundAutomationScheduler } = require("./background-scheduler.cjs");
 const { MediaLibrary } = require("./media-library.cjs");
+const { collectSystemDiagnostics } = require("./system-diagnostics.cjs");
 let serviceStore;
 let credentialVault;
 let trayController;
@@ -114,6 +115,26 @@ ipcMain.handle("service-plans:save", (event, plan) => {
 ipcMain.handle("service-plans:delete", (event, id) => {
   assertTrustedApp(event);
   return serviceStore.deleteServicePlan(id);
+});
+
+ipcMain.handle("system:diagnostics", (event) => {
+  assertTrustedApp(event);
+  return collectSystemDiagnostics(app.getPath("userData"));
+});
+ipcMain.handle("system:export-diagnostics", async (event) => {
+  assertTrustedApp(event);
+  const report = collectSystemDiagnostics(app.getPath("userData"));
+  const result = await dialog.showSaveDialog(mainWindow, {
+    title: "Export Church Streaming OS diagnostics",
+    defaultPath: `church-streaming-diagnostics-${new Date().toISOString().slice(0, 10)}.json`,
+    filters: [{ name: "JSON diagnostics", extensions: ["json"] }],
+  });
+  if (result.canceled || !result.filePath) return { saved: false };
+  const fs = require("node:fs");
+  const temporaryPath = result.filePath + ".tmp";
+  fs.writeFileSync(temporaryPath, JSON.stringify(report, null, 2), { mode: 0o600, flag: "wx" });
+  fs.renameSync(temporaryPath, result.filePath);
+  return { saved: true };
 });
 
 ipcMain.handle("media-library:list", (event) => {
