@@ -24,6 +24,7 @@ const { ChurchServiceStore } = require("../../apps/church-streaming/electron/ser
     rescheduleClaim: (executionId: string, newScheduleId: string, runAt: string, createdAt?: string) => Record<string, unknown> | undefined;
     getSchedulerControl: () => { paused: boolean; updatedAt: string | null };
     setSchedulerPaused: (paused: boolean, updatedAt?: string) => { paused: boolean; updatedAt: string | null };
+    listSchedulerControlAudit: (limit?: number) => Array<{ id: string; paused: boolean; changedAt: string }>;
     close: () => void;
   };
 };
@@ -68,8 +69,12 @@ describe("Church local SQLite service store", () => {
     first.close();
     const second = new ChurchServiceStore(path.join(directory, "service.sqlite"));
     expect(second.getSchedulerControl()).toEqual({ paused: true, updatedAt: "2026-11-29T10:00:00.000Z" });
+    expect(second.listSchedulerControlAudit()).toHaveLength(1);
+    expect(second.listSchedulerControlAudit()[0]).toMatchObject({ paused: true, changedAt: "2026-11-29T10:00:00.000Z" });
     expect(second.setSchedulerPaused(false, "2026-11-29T10:05:00.000Z").paused).toBe(false);
+    expect(second.listSchedulerControlAudit()).toHaveLength(2);
     expect(() => second.setSchedulerPaused("yes" as unknown as boolean)).toThrow(/boolean/i);
+    expect(() => second.listSchedulerControlAudit(101)).toThrow(/limit/i);
     second.close();
   });
 
