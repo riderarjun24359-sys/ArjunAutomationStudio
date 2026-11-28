@@ -22,7 +22,16 @@ function makeHarness(dispatch: (claim: Record<string, unknown>) => Promise<unkno
     title: "Switch to worship",
     action: { type: "switch-scene", sceneName: "Worship" },
   };
+  let persistedPaused = false;
+  let persistedUpdatedAt: string | null = null;
   const store = {
+    getSchedulerControl: vi.fn(() => ({ paused: persistedPaused, updatedAt: persistedUpdatedAt })),
+    setSchedulerPaused: vi.fn((paused: boolean) => {
+      persistedPaused = paused;
+      persistedUpdatedAt = "2026-11-29T10:00:00.000Z";
+      return { paused, updatedAt: persistedUpdatedAt };
+    }),
+    listSchedules: vi.fn(() => [{ id: "schedule-1", enabled: true, runAt: "2026-11-29T11:00:00.000Z" }]),
     claimDueSchedules: vi.fn(() => { calls.push({ method: "claim", args: [] }); return [claim]; }),
     markClaimExecuting: vi.fn((...args: unknown[]) => calls.push({ method: "executing", args })),
     completeClaim: vi.fn((...args: unknown[]) => calls.push({ method: "complete", args })),
