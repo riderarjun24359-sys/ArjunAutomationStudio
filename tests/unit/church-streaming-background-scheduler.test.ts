@@ -9,6 +9,8 @@ const { BackgroundAutomationScheduler } = require("../../apps/church-streaming/e
     setArmed: (value: boolean) => boolean;
     updateRuntime: (runtime: Record<string, boolean>) => Record<string, boolean>;
     tick: () => Promise<Array<{ executionId: string; status: string }>>;
+    setPaused: (paused: boolean) => Record<string, unknown>;
+    getStatus: () => Record<string, unknown>;
   };
 };
 
@@ -53,6 +55,40 @@ describe("main-process background automation scheduler", () => {
     scheduler.updateRuntime({ connected: false, streamActive: false, recordingActive: false });
     await scheduler.tick();
     expect(store.claimDueSchedules).not.toHaveBeenCalled();
+    scheduler.stop();
+  });
+
+  it("pauses due work durably and resumes only after an explicit re-arm", async () => {
+    const { scheduler, store } = makeHarness(async () => ({ status: "succeeded", message: "ok" }));
+    scheduler.start();
+    scheduler.updateRuntime({ connected: true, streamActive: false, recordingActive: false });
+    expect(scheduler.setArmed(true)).toBe(true);
+    const paused = scheduler.setPaused(true);
+    expect(paused).toMatchObject({ paused: true, armed: true, nextDueAt: "2026-11-29T11:00:00.000Z" });
+    await scheduler.tick();
+    expect(store.claimDueSchedules).not.toHaveBeenCalled();
+    const resumed = scheduler.setPaused(false);
+    expect(resumed).toMatchObject({ paused: false, armed: true });
+    await scheduler.tick();
+    expect(store.claimDueSchedules).toHaveBeenCalledTimes(1);
+    scheduler.stop();
+  });
+
+  it("restores a persisted pause on startup and rejects invalid pause values", () => {
+    const { scheduler, store } = makeHarness(async () => ({ status: "succeeded" }));
+    store.getSchedulerControl.mockReturnValue({ paused: true, updatedAt: "2026-11-29T09:00:00.000Z" });
+    // A newly created scheduler reads the persisted pause before it can be armed.
+    const second = new BackgroundAutomationScheduler({
+      store, dispatch: async () => ({ status: "succeeded" }),
+      setIntervalFn: () => ({ unref: vi.fn() }), clearIntervalFn: vi.fn(),
+      setTimeoutFn: () => ({}), clearTimeoutFn: vi.fn(),
+    });
+    second.start();
+    second.updateRuntime({ connected: true, streamActive: false, recordingActive: false });
+    expect(second.setArmed(true)).toBe(false);
+    expect(second.getStatus()).toMatchObject({ paused: true, armed: false, pauseUpdatedAt: "2026-11-29T09:00:00.000Z" });
+    expect(() => second.setPaused("yes" as unknown as boolean)).toThrow(/boolean/i);
+    second.stop();
     scheduler.stop();
   });
 
