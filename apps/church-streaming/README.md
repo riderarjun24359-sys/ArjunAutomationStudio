@@ -35,7 +35,7 @@ A local-first, bilingual (English/Telugu) operator console for small and growing
 
 ## Main-process automation
 
-The packaged desktop app now runs its scheduler in the Electron main process, not in the React renderer timer. It continues while the app is open in the system tray. Operators can pause/resume it with a persisted SQLite control; the pause survives app restarts. The operator panel reports armed/paused state, last scheduler check, last result, next due schedule and enabled schedule count. Resuming does not arm a previously disarmed scheduler; OBS must be connected and the operator must explicitly arm it.
+The packaged desktop app now runs its scheduler in the Electron main process, not in the React renderer timer. It continues while the app is open in the system tray. Operators can pause/resume it with a persisted SQLite control; the pause survives app restarts. The operator panel reports armed/paused state, last scheduler check, last result, next due schedule and enabled schedule count. Every actual pause/resume state change is recorded in a bounded, timestamped SQLite audit history; repeated requests that do not change state do not create duplicate audit entries. Pausing prevents new claims but does not cancel an OBS action already in progress. Resuming does not arm a previously disarmed scheduler; OBS must be connected and the operator must explicitly arm it.
 
 - Due schedules are claimed transactionally in SQLite before dispatch, preventing duplicate claims.
 - Each claim moves through persisted `claimed`, `executing` and terminal states.
