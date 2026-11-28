@@ -1,6 +1,8 @@
 const { app, BrowserWindow, ipcMain } = require("electron");
 const path = require("node:path");
 const { isTrustedIpcSender, isTrustedNavigation } = require("./security.cjs");
+const { ChurchServiceStore } = require("./service-store.cjs");
+let serviceStore;
 
 const ALLOWED_PATHS = new Set([
   "/api/v2/core/system",
@@ -53,6 +55,33 @@ function createWindow() {
   return window;
 }
 
+function assertTrustedApp(event) {
+  if (!isTrustedIpcSender(event, process.env.CHURCH_STREAMING_DEV_URL, path.join(__dirname, "..", "dist", "index.html"))) {
+    throw new Error("Local service storage rejected: untrusted application frame.");
+  }
+}
+
+ipcMain.handle("service-store:list-schedules", (event) => {
+  assertTrustedApp(event);
+  return serviceStore.listSchedules();
+});
+ipcMain.handle("service-store:save-schedule", (event, schedule) => {
+  assertTrustedApp(event);
+  return serviceStore.saveSchedule(schedule);
+});
+ipcMain.handle("service-store:delete-schedule", (event, id) => {
+  assertTrustedApp(event);
+  return serviceStore.deleteSchedule(id);
+});
+ipcMain.handle("service-store:list-executions", (event) => {
+  assertTrustedApp(event);
+  return serviceStore.listExecutions();
+});
+ipcMain.handle("service-store:append-execution", (event, execution) => {
+  assertTrustedApp(event);
+  return serviceStore.appendExecution(execution);
+});
+
 ipcMain.handle("openlp:request", async (event, input) => {
   if (!isTrustedIpcSender(event, process.env.CHURCH_STREAMING_DEV_URL, path.join(__dirname, "..", "dist", "index.html"))) {
     throw new Error("OpenLP request rejected: untrusted application frame.");
@@ -87,4 +116,4 @@ app.whenReady().then(() => {
   createWindow();
   app.on("activate", () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 });
-app.on("window-all-closed", () => { if (process.platform !== "darwin") app.quit(); });
+app.on("before-quit", () => { if (serviceStore) serviceStore.close(); });\napp.on("window-all-closed", () => { if (process.platform !== "darwin") app.quit(); });
