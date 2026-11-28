@@ -83,6 +83,13 @@ class ChurchServiceStore {
         paused INTEGER NOT NULL CHECK (paused IN (0,1)),
         updated_at TEXT NOT NULL
       );
+      CREATE TABLE IF NOT EXISTS scheduler_control_audit (
+        id TEXT PRIMARY KEY,
+        paused INTEGER NOT NULL CHECK (paused IN (0,1)),
+        changed_at TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_scheduler_control_audit_time
+        ON scheduler_control_audit(changed_at DESC);
       INSERT OR IGNORE INTO scheduler_control(id, paused, updated_at)
         VALUES(1, 0, CURRENT_TIMESTAMP);
     `);
@@ -99,9 +106,27 @@ class ChurchServiceStore {
     if (typeof paused !== "boolean") throw new Error("Scheduler pause state must be boolean.");
     const timestamp = new Date(updatedAt);
     if (!Number.isFinite(timestamp.getTime())) throw new Error("Invalid scheduler control timestamp.");
-    this.db.prepare("UPDATE scheduler_control SET paused=?, updated_at=? WHERE id=1")
-      .run(paused ? 1 : 0, timestamp.toISOString());
+    const current = this.getSchedulerControl();
+    if (current.paused !== paused) {
+      this.db.exec("BEGIN IMMEDIATE");
+      try {
+        this.db.prepare("UPDATE scheduler_control SET paused=?, updated_at=? WHERE id=1")
+          .run(paused ? 1 : 0, timestamp.toISOString());
+        this.db.prepare("INSERT INTO scheduler_control_audit(id, paused, changed_at) VALUES(?,?,?)")
+          .run("schedctl-" + randomBytes(12).toString("hex"), paused ? 1 : 0, timestamp.toISOString());
+        this.db.exec("COMMIT");
+      } catch (error) {
+        this.db.exec("ROLLBACK");
+        throw error;
+      }
+    }
     return this.getSchedulerControl();
+  }
+
+  listSchedulerControlAudit(limit = 50) {
+    if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw new Error("Invalid scheduler audit limit.");
+    return this.db.prepare("SELECT id, paused, changed_at FROM scheduler_control_audit ORDER BY changed_at DESC LIMIT ?")
+      .all(limit).map((row) => ({ id: row.id, paused: row.paused === 1, changedAt: row.changed_at }));
   }
 
   listServicePlans() {
