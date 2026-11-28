@@ -2,14 +2,14 @@
 
 This product coordinates trusted church-production tools; it does not reimplement or silently bundle their full codebases.
 
-| Tool | Integration path | Planned capabilities | Important boundary |
+| Tool | Current integration | Operator capability | Boundary / acceptance status |
 |---|---|---|---|
-| OBS Studio | OBS WebSocket 5.x | Connection health, scene list/switch, stream and recording state/control, safe diagnostics | Local/private network only; OBS does capture, encoding and transport |
-| Aitum Multistream | OBS plugin workflow | Guided setup, destination checklist, operator documentation and output verification | Aitum owns its output configuration; no unsupported plugin API is assumed |
-| OpenLP | OpenLP 3 HTTP API v2 | Connect/system check, authenticated session, service list, live slides, service item selection, slide/item navigation, projection blank/show | Requires OpenLP 3 API v2, Remote Interface enabled, and same trusted LAN; browser CORS/native bridge still needs end-to-end validation |
-| Crater | NDI output to OBS; cast-to-browser view | Guide NDI discovery, projection source setup and browser cast display | Crater NDI is documented as Windows-only; phone remote control is not currently available |
-| Bible Song Pro | OBS custom browser dock + Browser Source | Setup wizard, display URL/dock guidance, operator quick links and scene verification | Keep upstream files and license intact; its BroadcastChannel workflow runs in the OBS browser context |
-| Church website | Public player/embed page | YouTube embed, responsive player, service schedule, fallback message | Public playback URL only; never expose stream keys |
+| OBS Studio | OBS WebSocket 5.x client | Authenticated connect, connection state, scene list/switch, stream and recording state/control | Implemented; requires real OBS validation on Windows and macOS |
+| Aitum Multistream | Official OBS plugin dock | Setup workflow for YouTube + Facebook outputs | Destination management stays in Aitum; no undocumented plugin API or stream-key storage |
+| OpenLP | OpenLP 3 HTTP API v2 + Electron IPC bridge | System check/login, service list, live items, service item selection, slide/item navigation, projection blank/show | Implemented; requires validation against the church's installed OpenLP version |
+| Crater | NDI output to OBS; cast-to-browser view | Documented setup path for projection and stage displays | No direct dashboard control; NDI availability is platform-dependent |
+| Bible Song Pro | OBS custom browser dock + Browser Source | Documented setup path for scripture/lyrics overlay | No cross-context BroadcastChannel bridge; upstream panel remains controller |
+| Church website | Public YouTube embed preview | Preview a public YouTube video/live URL | No website publishing workflow or Facebook embed controller |
 
 ## OBS WebSocket safety model
 
@@ -31,7 +31,7 @@ Crater can output projection to OBS/vMix/NDI receivers over the local network. C
 
 ## OpenLP notes
 
-OpenLP includes a Web Remote for remote service control. Before implementing actions, verify the actual installed version, remote settings, authentication, and endpoint contract. Do not guess API routes or send commands to an arbitrary URL.
+OpenLP's Remote Interface must be enabled. The desktop app uses a narrowly allow-listed native request bridge for the API v2 operations used by the controller. Confirm the installed OpenLP version and test each controller action before live service use.
 
 ## Bible Song Pro notes
 
@@ -39,7 +39,7 @@ Bible Song Pro uses an OBS custom browser dock for the control panel and an OBS 
 
 ## Website player
 
-Use the official YouTube live video/channel embed or another platform-provided public player. Facebook playback is linked/opened through its public live video page unless an officially supported embed URL is configured. Do not embed private dashboard pages or stream keys.
+The app embeds public YouTube video/live URLs using the privacy-enhanced YouTube player domain. Facebook playback and website publishing remain separate manual workflows. Never embed private dashboard pages or expose stream keys.
 
 ## License gate
 
