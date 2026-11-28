@@ -54,6 +54,7 @@ export function AutonomyPanel(props: Props) {
     } catch { return []; }
   });
   const [logs, setLogs] = useState<AutomationExecution[]>([]);
+  const [claims, setClaims] = useState<Array<{ executionId: string; scheduleId: string; title: string; status: string; claimedAt: string; updatedAt: string; message: string }>>([]);
   const executed = useRef(new Set<string>());
   const busy = useRef(false);
 
@@ -64,11 +65,12 @@ export function AutonomyPanel(props: Props) {
   useEffect(() => {
     if (!window.churchOS) return;
     let active = true;
-    void Promise.all([window.churchOS.listSchedules(), window.churchOS.listExecutions()])
-      .then(([savedSchedules, savedExecutions]) => {
+    void Promise.all([window.churchOS.listSchedules(), window.churchOS.listExecutions(), window.churchOS.listAutomationClaims()])
+      .then(([savedSchedules, savedExecutions, savedClaims]) => {
         if (!active) return;
-        setItems(savedSchedules);
+        setItems(savedSchedules.filter((item) => item.enabled));
         setLogs(savedExecutions);
+        setClaims(savedClaims);
       })
       .catch((error) => {
         if (active) setLogs([{ id: "database", status: "failed", message: error instanceof Error ? error.message : "Local database unavailable.", executedAt: new Date().toISOString() }]);
@@ -82,7 +84,7 @@ export function AutonomyPanel(props: Props) {
   }
 
   useEffect(() => {
-    if (!armed || !props.connected) return;
+    if (window.churchOS || !armed || !props.connected) return;
     const timer = window.setInterval(async () => {
       if (busy.current) return;
       const runtime: AutomationRuntime = {
@@ -123,6 +125,78 @@ export function AutonomyPanel(props: Props) {
     return () => window.clearInterval(timer);
   }, [armed, items, props.connected, props.streamActive, props.recordingActive, props.execute, t.approval, t.approvalDenied]);
 
+  useEffect(() => {
+    if (!window.churchOS) return;
+    return window.churchOS.onAutomationExecute(async (payload) => {
+      const runtime: AutomationRuntime = {
+        armed: true,
+        isConnected: props.connected,
+        streamActive: props.streamActive,
+        recordingActive: props.recordingActive,
+      };
+      if (payload.action.type === "start-stream" && payload.requiresApproval) {
+        const approved = window.confirm(t.approval);
+        if (!approved) {
+          window.churchOS?.reportAutomationResult({
+            executionId: payload.executionId, status: "skipped", message: t.approvalDenied,
+          });
+          recordExecution({ id: payload.scheduleId, status: "skipped", message: t.approvalDenied, executedAt: new Date().toISOString() });
+          consumeSchedule(payload.scheduleId);
+          return;
+        }
+      }
+      const scheduled: ScheduledAutomation = {
+        id: payload.scheduleId, title: payload.title, runAt: new Date().toISOString(),
+        action: payload.action, enabled: true, requiresApproval: payload.requiresApproval,
+      };
+      const check = canExecuteAutomation(scheduled, runtime, payload.action.type === "start-stream" && payload.requiresApproval);
+      if (!check.allowed) {
+        const message = check.reason ?? "Safety check blocked this action.";
+        window.churchOS?.reportAutomationResult({ executionId: payload.executionId, status: "skipped", message });
+        recordExecution({ id: payload.scheduleId, status: "skipped", message, executedAt: new Date().toISOString() });
+        consumeSchedule(payload.scheduleId);
+        return;
+      }
+      try {
+        await props.execute(payload.action);
+        window.churchOS?.reportAutomationResult({ executionId: payload.executionId, status: "succeeded", message: payload.title });
+        recordExecution({ id: payload.scheduleId, status: "completed", message: payload.title, executedAt: new Date().toISOString() });
+        consumeSchedule(payload.scheduleId);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "OBS action outcome is uncertain.";
+        window.churchOS?.reportAutomationResult({ executionId: payload.executionId, status: "needs-review", message });
+        recordExecution({ id: payload.scheduleId, status: "failed", message, executedAt: new Date().toISOString() });
+        consumeSchedule(payload.scheduleId);
+      }
+      try {
+        const latestClaims = await window.churchOS?.listAutomationClaims();
+        if (latestClaims) setClaims(latestClaims);
+      } catch { /* The durable claim remains in SQLite; refresh on next launch. */ }
+    });
+  }, [props.connected, props.streamActive, props.recordingActive, props.execute, t.approval, t.approvalDenied]);
+
+  useEffect(() => {
+    if (!props.connected && armed) {
+      setArmed(false);
+      if (window.churchOS) void window.churchOS.setAutomationArmed(false).catch(() => undefined);
+    }
+  }, [props.connected, armed]);
+
+  async function toggleArmed() {
+    const next = !armed;
+    if (window.churchOS) {
+      try {
+        const accepted = await window.churchOS.setAutomationArmed(next);
+        setArmed(accepted);
+        if (next && !accepted) window.alert("Connect OBS before arming automation.");
+      } catch (error) {
+        window.alert(error instanceof Error ? error.message : "Could not change automation state.");
+      }
+      return;
+    }
+    setArmed(next);
+  }
+
   function consumeSchedule(id: string) { setItems((current) => current.filter((entry) => entry.id !== id)); if (window.churchOS) void window.churchOS.deleteSchedule(id).catch(() => undefined); }
 
   async function addSchedule() {
@@ -155,7 +229,7 @@ export function AutonomyPanel(props: Props) {
     </div>
     <p className="security-note">{t.hint} {props.connected ? "OBS connected." : "Connect OBS before arming."}</p>
     <div className="control-grid">
-      <button className={armed ? "danger-button" : "primary-button"} disabled={!props.connected} onClick={() => setArmed((value) => !value)}>{armed ? t.disarm : t.arm}</button>
+      <button className={armed ? "danger-button" : "primary-button"} disabled={!props.connected} onClick={() => void toggleArmed()}>{armed ? t.disarm : t.arm}</button>
     </div>
     <div className="connect-grid">
       <label>{t.name}<input value={title} onChange={(event) => setTitle(event.target.value)} /></label>
@@ -166,6 +240,10 @@ export function AutonomyPanel(props: Props) {
     </div>
     <div className="tool-grid">{items.map((item) => <article key={item.id}><strong>{item.title}</strong><p>{new Date(item.runAt).toLocaleString()}</p><span className="tool-state">{actionOptions.find(([value]) => value === item.action.type)?.[1]}</span><button className="text-button" onClick={() => { setItems((current) => current.filter((entry) => entry.id !== item.id)); if (window.churchOS) void window.churchOS.deleteSchedule(item.id).catch(() => undefined); executed.current.delete(item.id); }}>{t.delete}</button></article>)}</div>
     {!items.length && <p className="security-note">{t.none}</p>}
+    {claims.some((claim) => claim.status === "needs-review") && <>
+      <h3>Needs operator review</h3>
+      {claims.filter((claim) => claim.status === "needs-review").map((claim) => <p className="security-note" key={claim.executionId}>REVIEW · {claim.title} · {claim.message}</p>)}
+    </>}
     <h3>{t.log}</h3>
     {logs.map((log, index) => <p className="security-note" key={log.id + index}>{log.status.toUpperCase()} · {new Date(log.executedAt).toLocaleTimeString()} · {log.message}</p>)}
     <p className="security-note">Safety: automation never runs while disarmed or disconnected. Live start always asks for operator approval. {window.churchOS ? "Schedules and execution history are stored in the local SQLite database on this device." : "Browser preview uses local browser storage; packaged desktop uses its local SQLite database."} No cloud scheduler or background service is implied.</p>
