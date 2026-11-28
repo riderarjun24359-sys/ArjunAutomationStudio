@@ -32,3 +32,15 @@ jobs:
       - run: npm --prefix apps/church-streaming install
       - run: npm run typecheck:church-streaming
       - run: npm run build:church-streaming
+      - name: Package native desktop app
+        run: npm --prefix apps/church-streaming run package:win
+        if: runner.os == 'Windows'
+      - name: Package native desktop app
+        run: npm --prefix apps/church-streaming run package:mac
+        if: runner.os == 'macOS'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: church-streaming-${{ runner.os }}
+          path: apps/church-streaming/release/*
+          if-no-files-found: error
+          retention-days: 14
