@@ -1,8 +1,11 @@
-const { app, BrowserWindow, ipcMain } = require("electron");
+const { app, BrowserWindow, ipcMain, Menu, Tray, nativeImage } = require("electron");
 const path = require("node:path");
 const { isTrustedIpcSender, isTrustedNavigation } = require("./security.cjs");
 const { ChurchServiceStore } = require("./service-store.cjs");
+const { createSystemTray } = require("./tray.cjs");
 let serviceStore;
+let trayController;
+let mainWindow;
 
 const ALLOWED_PATHS = new Set([
   "/api/v2/core/system",
@@ -44,6 +47,11 @@ function createWindow() {
       sandbox: true,
     },
   });
+  mainWindow = window;
+  window.on("close", (event) => {
+    if (trayController) trayController.handleWindowClose(event, window);
+  });
+  window.on("closed", () => { if (mainWindow === window) mainWindow = undefined; });
   const devUrl = process.env.CHURCH_STREAMING_DEV_URL;
   const packagedFilePath = path.join(__dirname, "..", "dist", "index.html");
   if (devUrl) window.loadURL(devUrl);
@@ -114,11 +122,18 @@ ipcMain.handle("openlp:request", async (event, input) => {
 
 app.whenReady().then(() => {
   serviceStore = new ChurchServiceStore(path.join(app.getPath("userData"), "church-streaming.sqlite"));
+  trayController = createSystemTray({ app, Menu, Tray, nativeImage, getWindow: () => mainWindow, platform: process.platform });
   createWindow();
-  app.on("activate", () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
+  app.on("activate", () => {
+    if (!mainWindow || mainWindow.isDestroyed()) createWindow();
+    else trayController.showWindow();
+  });
 }).catch((error) => {
   console.error("Church Streaming OS startup failed:", error);
   app.quit();
 });
-app.on("before-quit", () => { if (serviceStore) serviceStore.close(); });
+app.on("before-quit", () => {
+  if (trayController) trayController.setQuitting(true);
+  if (serviceStore) serviceStore.close();
+});
 app.on("window-all-closed", () => { if (process.platform !== "darwin") app.quit(); });
