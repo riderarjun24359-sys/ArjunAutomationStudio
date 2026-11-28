@@ -20,7 +20,7 @@ type Props = {
 const STORAGE_KEY = "arjun-church-streaming-schedules-v1";
 const copy = {
   en: {
-    title: "Autonomous service runner", hint: "Schedules run locally while this desktop app remains open.",
+    title: "Autonomous service runner", hint: "Schedules run locally while this desktop app remains running in the tray.",
     arm: "Arm automation", disarm: "Disarm", name: "Task name", time: "Run at",
     action: "Action", scene: "OBS scene", add: "Add schedule", none: "No schedules yet.",
     switch: "Switch OBS scene", recordOn: "Start recording", recordOff: "Stop recording",
@@ -30,7 +30,7 @@ const copy = {
     approvalDenied: "Live start skipped: operator did not approve.",
   },
   te: {
-    title: "ఆటోనమస్ సర్వీస్ రన్నర్", hint: "ఈ డెస్క్‌టాప్ యాప్ తెరిచి ఉన్నప్పుడే షెడ్యూల్స్ స్థానికంగా నడుస్తాయి.",
+    title: "ఆటోనమస్ సర్వీస్ రన్నర్", hint: "డెస్క్‌టాప్ యాప్ ట్రేలో నడుస్తున్నంత వరకు షెడ్యూల్స్ స్థానికంగా పనిచేస్తాయి.",
     arm: "ఆటోమేషన్ ప్రారంభించు", disarm: "ఆపు", name: "పని పేరు", time: "సమయం",
     action: "చర్య", scene: "OBS సీన్", add: "షెడ్యూల్ జోడించు", none: "షెడ్యూల్స్ లేవు.",
     switch: "OBS సీన్ మార్చు", recordOn: "రికార్డింగ్ ప్రారంభించు", recordOff: "రికార్డింగ్ ఆపు",
