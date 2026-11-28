@@ -18,6 +18,9 @@ declare global {
       deleteSchedule: (id: string) => Promise<boolean>;
       listExecutions: () => Promise<AutomationExecution[]>;
       appendExecution: (execution: AutomationExecution) => Promise<AutomationExecution[]>;
+      saveSecret: (key: "obs.password" | "openlp.password" | "youtube.stream-key" | "facebook.stream-key", value: string) => Promise<{ saved: true }>;
+      getSecret: (key: "obs.password" | "openlp.password" | "youtube.stream-key" | "facebook.stream-key") => Promise<string | null>;
+      deleteSecret: (key: "obs.password" | "openlp.password" | "youtube.stream-key" | "facebook.stream-key") => Promise<boolean>;
     };
   }
 }
