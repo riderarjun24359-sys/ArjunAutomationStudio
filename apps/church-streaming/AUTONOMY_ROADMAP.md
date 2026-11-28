@@ -77,7 +77,9 @@ The scheduler does not run after the user explicitly quits the app. It is local 
 - [x] Live OBS audio peak meter monitoring with advisory clipping thresholds.
 - [x] OBS reconnect-state visibility and average output bitrate estimate.
 - [x] Advisory watchdog alerts for reconnect, congestion and output frame skips.
-- [ ] Preflight checks for OBS/OpenLP connectivity, scene/source presence, disk-space thresholds and measured network upload.
+- [x] Preflight checks for OBS connectivity, scene collection, current program scene, audio meter events and output reconnect state.
+- [ ] OpenLP connectivity/service presence in combined preflight.
+- [ ] Disk-space warning thresholds and measured network upload test (must use a real upload measurement, not interface presence).
 - Hardware inventory and compatibility profiles for cameras, capture cards, mixers and screens.
 - [ ] Combined OBS/OpenLP/system diagnostics bundle with secrets redacted.
 
