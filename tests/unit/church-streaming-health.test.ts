@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { analyzeObsStats } from "../../apps/church-streaming/src/monitoring/stream-health";
+import { analyzeObsStats, estimateAverageBitrateKbps } from "../../apps/church-streaming/src/monitoring/stream-health";
 
 describe("OBS stream health analysis", () => {
   it("returns unknown until OBS statistics arrive", () => {
@@ -18,5 +18,16 @@ describe("OBS stream health analysis", () => {
   it("does not divide by zero when OBS has no output frames", () => {
     const report = analyzeObsStats({ outputSkippedFrames: 0, outputTotalFrames: 0 });
     expect(report.metrics.outputDroppedPercent).toBeUndefined();
+  });
+});
+
+describe("OBS stream bitrate estimate", () => {
+  it("calculates average output bitrate from bytes and elapsed stream time", () => {
+    expect(estimateAverageBitrateKbps(1_000_000, 10)).toBe(800);
+  });
+  it("returns unavailable for invalid counters or zero duration", () => {
+    expect(estimateAverageBitrateKbps(1000, 0)).toBeUndefined();
+    expect(estimateAverageBitrateKbps(-1, 10)).toBeUndefined();
+    expect(estimateAverageBitrateKbps(undefined, 10)).toBeUndefined();
   });
 });
