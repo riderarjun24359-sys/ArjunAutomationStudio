@@ -1,3 +1,5 @@
+import type { ScheduledAutomation, AutomationExecution } from "../../automation/automation-engine";
+
 export {};
 
 declare global {
@@ -11,6 +13,11 @@ declare global {
         token?: string;
         body?: unknown;
       }) => Promise<unknown>;
+      listSchedules: () => Promise<ScheduledAutomation[]>;
+      saveSchedule: (schedule: ScheduledAutomation) => Promise<ScheduledAutomation>;
+      deleteSchedule: (id: string) => Promise<boolean>;
+      listExecutions: () => Promise<AutomationExecution[]>;
+      appendExecution: (execution: AutomationExecution) => Promise<AutomationExecution[]>;
     };
   }
 }
