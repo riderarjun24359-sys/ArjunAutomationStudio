@@ -26,7 +26,12 @@ declare global {
         claimedAt: string;
         updatedAt: string;
         message: string;
+        acknowledgedAt: string | null;
+        originalRunAt: string | null;
+        action: ServiceAutomationAction | null;
       }>>;
+      acknowledgeAutomationClaim: (executionId: string) => Promise<unknown>;
+      rescheduleAutomationClaim: (executionId: string, newScheduleId: string, runAt: string) => Promise<ScheduledAutomation | undefined>;
       setAutomationArmed: (armed: boolean) => Promise<boolean>;
       updateAutomationRuntime: (runtime: {
         connected: boolean;
