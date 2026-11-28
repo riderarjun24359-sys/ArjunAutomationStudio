@@ -270,7 +270,7 @@ export function App() {
           <div className="connect-grid">
             <label>{t.endpoint}<input value={endpoint} onChange={(event) => setEndpoint(event.target.value)} spellCheck={false} autoComplete="off" /></label>
             <label>{t.password}<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="new-password" /></label>
-            <label className="remember-secret"><input type="checkbox" checked={rememberPassword} onChange={(event) => setRememberPassword(event.target.checked)} />{locale === "te" ? "ఈ పరికరంలో OS సురక్షిత నిల్వలో గుర్తుంచుకో" : "Remember securely on this device (OS credential vault)"}</label>
+            {window.churchOS && <label className="remember-secret"><input type="checkbox" checked={rememberPassword} onChange={(event) => setRememberPassword(event.target.checked)} />{locale === "te" ? "ఈ పరికరంలో OS సురక్షిత నిల్వలో గుర్తుంచుకో" : "Remember securely on this device (OS credential vault)"}</label>}
             <button className="primary-button" disabled={connecting || !endpoint.trim()} onClick={() => void connect()}>{connecting ? "Connecting…" : t.connect}</button>
           </div>
         ) : (
