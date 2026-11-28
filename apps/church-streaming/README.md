@@ -22,6 +22,8 @@ The packaged desktop app now runs its scheduler in the Electron main process, no
 - Due schedules are claimed transactionally in SQLite before dispatch, preventing duplicate claims.
 - Each claim moves through persisted `claimed`, `executing` and terminal states.
 - If the app restarts while a claim is in progress, it becomes `needs-review`; the action is never replayed automatically because OBS may already have received it.
+- The bilingual operator review queue shows the execution ID, original due time and uncertainty reason. Operators can acknowledge after checking OBS or create a new future schedule from the original action. The original claim remains in the audit trail.
+- Rescheduling is restricted to unacknowledged `needs-review` claims, requires an explicit confirmation and a future date/time, and creates a new schedule ID; it never replays the old claim.
 - A lost OBS connection disarms the scheduler.
 - Live-stream start always restores the operator window and requires explicit human approval.
 - A missing operator response or uncertain OBS result becomes `needs-review`, not an automatic retry.
