@@ -39,6 +39,7 @@ export class OpenLpClient {
     const url = new URL(endpoint.trim());
     if (url.protocol !== "http:" && url.protocol !== "https:") throw new Error("OpenLP URL must use HTTP or HTTPS.");
     if (!isPrivateHost(url.hostname)) throw new Error("For safety, connect only to OpenLP on this computer or a private church LAN.");
+    if (url.username || url.password || url.search || url.hash || url.pathname !== "/") throw new Error("Enter only the OpenLP server origin, without credentials, path, query, or fragment.");
     this.disconnect();
     this.base = url.origin;
     try {
