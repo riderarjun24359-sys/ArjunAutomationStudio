@@ -1,20 +1,127 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { ObsWebSocketClient, type ObsScene, type ObsStreamStatus } from "./integrations/obs/obs-websocket";
+import { messages, type Locale } from "./i18n";
 
-const checklistItems = [
-  "Camera framing and focus checked",
-  "Mixer audio tested (no clipping or hum)",
-  "Worship slides / sermon visuals ready",
-  "Internet upload speed checked",
-  "OBS scenes and stream destination checked",
-  "Private or unlisted test playback verified",
-];
+const checklistItems = {
+  en: ["Camera framing and focus checked", "Mixer audio tested (no clipping or hum)", "Worship slides / sermon visuals ready", "Internet upload speed checked", "OBS scenes and stream destination checked", "Private or unlisted test playback verified"],
+  te: ["కెమెరా ఫ్రేమింగ్, ఫోకస్ చెక్ చేయాలి", "మిక్సర్ ఆడియోలో శబ్దం / క్లిప్పింగ్ లేదని చూడాలి", "పాటలు, ప్రసంగ స్లైడ్స్ సిద్ధం చేయాలి", "ఇంటర్నెట్ అప్‌లోడ్ స్పీడ్ చెక్ చేయాలి", "OBS సీన్స్, స్ట్రీమ్ డెస్టినేషన్ చెక్ చేయాలి", "ప్రైవేట్ టెస్ట్ లైవ్ ప్లేబ్యాక్ చూడాలి"],
+};
+
+function youtubeEmbedUrl(value: string): string | null {
+  try {
+    const url = new URL(value);
+    if (!["youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be"].includes(url.hostname)) return null;
+    const id = url.hostname === "youtu.be" ? url.pathname.slice(1) : url.searchParams.get("v") ?? url.pathname.match(/\/(?:live|embed)\/([^/?]+)/)?.[1];
+    return id && /^[a-zA-Z0-9_-]{6,}$/.test(id) ? `https://www.youtube-nocookie.com/embed/${id}` : null;
+  } catch {
+    return null;
+  }
+}
 
 export function App() {
-  const [checked, setChecked] = useState<boolean[]>(checklistItems.map(() => false));
+  const [locale, setLocale] = useState<Locale>("en");
+  const t = messages[locale];
+  const client = useMemo(() => new ObsWebSocketClient(), []);
+  const [endpoint, setEndpoint] = useState("ws://127.0.0.1:4455");
+  const [password, setPassword] = useState("");
+  const [connected, setConnected] = useState(false);
+  const [connecting, setConnecting] = useState(false);
+  const [scenes, setScenes] = useState<ObsScene[]>([]);
+  const [selectedScene, setSelectedScene] = useState("");
+  const [stream, setStream] = useState<ObsStreamStatus>({ outputActive: false });
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [playerInput, setPlayerInput] = useState("");
+  const [playerUrl, setPlayerUrl] = useState("");
+  const [checked, setChecked] = useState<boolean[]>(checklistItems[locale].map(() => false));
   const completed = checked.filter(Boolean).length;
 
-  function toggle(index: number) {
-    setChecked((current) => current.map((value, item) => item === index ? !value : value));
+  useEffect(() => {
+    return () => client.disconnect();
+  }, [client]);
+
+  useEffect(() => {
+    return client.onEvent((message) => {
+      if (message.d.eventType === "StreamStateChanged") {
+        const data = message.d.eventData as { outputActive?: boolean } | undefined;
+        if (typeof data?.outputActive === "boolean") setStream((current) => ({ ...current, outputActive: data.outputActive! }));
+      }
+      if (message.d.eventType === "CurrentProgramSceneChanged") {
+        const data = message.d.eventData as { sceneName?: string } | undefined;
+        if (data?.sceneName) setSelectedScene(data.sceneName);
+      }
+    });
+  }, [client]);
+
+  async function refreshStatus() {
+    const [sceneData, streamData] = await Promise.all([
+      client.request<{ scenes: ObsScene[]; currentProgramSceneName: string }>("GetSceneList"),
+      client.request<ObsStreamStatus>("GetStreamStatus"),
+    ]);
+    setScenes(sceneData.scenes ?? []);
+    setSelectedScene(sceneData.currentProgramSceneName ?? "");
+    setStream(streamData);
+  }
+
+  async function connect() {
+    setError("");
+    setConnecting(true);
+    try {
+      await client.connect(endpoint.trim(), password);
+      setConnected(true);
+      setPassword("");
+      await refreshStatus();
+    } catch (cause) {
+      client.disconnect();
+      setConnected(false);
+      setError(cause instanceof Error ? cause.message : "OBS connection failed.");
+    } finally {
+      setConnecting(false);
+    }
+  }
+
+  function disconnect() {
+    client.disconnect();
+    setConnected(false);
+    setScenes([]);
+    setStream({ outputActive: false });
+  }
+
+  async function runObsAction(action: () => Promise<unknown>) {
+    setBusy(true);
+    setError("");
+    try {
+      await action();
+      await refreshStatus();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "OBS action failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function switchScene() {
+    if (!selectedScene) return;
+    await runObsAction(() => client.request("SetCurrentProgramScene", { sceneName: selectedScene }));
+  }
+
+  async function toggleStream() {
+    if (stream.outputActive) {
+      if (!window.confirm(t.confirmStop)) return;
+      await runObsAction(() => client.request("StopStream"));
+    } else {
+      await runObsAction(() => client.request("StartStream"));
+    }
+  }
+
+  function showPlayer() {
+    const embed = youtubeEmbedUrl(playerInput.trim());
+    if (!embed) {
+      setError(locale === "te" ? "సరైన పబ్లిక్ YouTube లైవ్ వీడియో URL ఇవ్వండి." : "Enter a valid public YouTube live video URL.");
+      return;
+    }
+    setError("");
+    setPlayerUrl(embed);
   }
 
   return (
@@ -24,55 +131,111 @@ export function App() {
           <span className="brand-mark">A</span>
           <span><strong>Arjun</strong><small>CHURCH STREAMING OS</small></span>
         </a>
-        <span className="environment">LOCAL OPERATOR CONSOLE</span>
+        <div className="top-actions">
+          <div className="language-switch" aria-label="Language">
+            <button className={locale === "en" ? "active" : ""} onClick={() => { setLocale("en"); setChecked(checklistItems.en.map(() => false)); }}>EN</button>
+            <button className={locale === "te" ? "active" : ""} onClick={() => { setLocale("te"); setChecked(checklistItems.te.map(() => false)); }}>తెలుగు</button>
+          </div>
+          <span className="environment">LOCAL OPERATOR CONSOLE</span>
+        </div>
       </header>
 
       <section className="intro">
-        <p className="eyebrow">SUNDAY SERVICE · CONTROL ROOM</p>
-        <h1>Make every service<br /><em>ready to reach.</em></h1>
-        <p className="lead">A simple control room for your church livestream. Prepare your service, check your setup, and keep your team in sync.</p>
+        <p className="eyebrow">{t.eyebrow}</p>
+        <h1>{t.titleA}<br /><em>{t.titleB}</em></h1>
+        <p className="lead">{t.lead}</p>
       </section>
 
       <section className="status-grid" aria-label="Connection status">
         <article className="status-card">
-          <div className="status-heading"><span className="dot muted" /> OBS CONNECTION</div>
-          <strong>Not connected</strong>
-          <p>OBS integration is not enabled in this preview.</p>
+          <div className="status-heading"><span className={connected ? "dot good" : "dot muted"} /> {t.obs}</div>
+          <strong>{connected ? t.connected : t.disconnected}</strong>
+          <p>{connected ? endpoint : t.connectHint}</p>
         </article>
         <article className="status-card">
-          <div className="status-heading"><span className="dot muted" /> LIVE STATUS</div>
-          <strong>Not streaming</strong>
-          <p>This screen does not start or stop a public stream.</p>
+          <div className="status-heading"><span className={stream.outputActive ? "dot good" : "dot muted"} /> {t.live}</div>
+          <strong>{stream.outputActive ? t.streaming : t.notStreaming}</strong>
+          <p>{stream.outputActive ? (stream.outputTimecode ?? "OBS reports an active output") : "OBS stream output state"}</p>
         </article>
         <article className="status-card">
-          <div className="status-heading">DESTINATIONS</div>
+          <div className="status-heading">{t.destinations}</div>
           <strong>YouTube + Facebook</strong>
-          <p>Configure destinations securely inside OBS.</p>
+          <p>Aitum Multistream setup is managed in its OBS dock.</p>
         </article>
+      </section>
+
+      <section className="workspace obs-workspace">
+        <div className="section-head">
+          <div><p className="eyebrow">OBS WEBSOCKET 5.x</p><h2>Production controls</h2></div>
+          {connected && <span className="connected-pill">● Connected</span>}
+        </div>
+        {!connected ? (
+          <div className="connect-grid">
+            <label>{t.endpoint}<input value={endpoint} onChange={(event) => setEndpoint(event.target.value)} spellCheck={false} autoComplete="off" /></label>
+            <label>{t.password}<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="new-password" /></label>
+            <button className="primary-button" disabled={connecting || !endpoint.trim()} onClick={() => void connect()}>{connecting ? "Connecting…" : t.connect}</button>
+          </div>
+        ) : (
+          <div className="control-grid">
+            <label>{t.scenes}
+              <select value={selectedScene} onChange={(event) => setSelectedScene(event.target.value)}>
+                <option value="">{t.chooseScene}</option>
+                {scenes.map((scene) => <option key={scene.sceneUuid ?? scene.sceneName} value={scene.sceneName}>{scene.sceneName}</option>)}
+              </select>
+            </label>
+            <button className="secondary-button" disabled={busy || !selectedScene} onClick={() => void switchScene()}>{t.switchScene}</button>
+            <button className={stream.outputActive ? "danger-button" : "primary-button"} disabled={busy} onClick={() => void toggleStream()}>{stream.outputActive ? t.stop : t.start}</button>
+            <button className="secondary-button" disabled={busy} onClick={() => void runObsAction(refreshStatus)}>{t.refresh}</button>
+            <button className="text-button" onClick={disconnect}>{t.disconnect}</button>
+          </div>
+        )}
+        {error && <p className="error-message" role="alert">{t.error}: {error}</p>}
+        <p className="security-note">Password is used only for this connection and is not saved. Keep OBS WebSocket on localhost or a trusted private LAN; never expose port 4455 to the public internet.</p>
       </section>
 
       <section className="workspace">
         <div className="section-head">
-          <div><p className="eyebrow">BEFORE YOU GO LIVE</p><h2>Service readiness</h2></div>
-          <div className="progress"><strong>{completed}/{checklistItems.length}</strong><span>checks complete</span></div>
+          <div><p className="eyebrow">BEFORE YOU GO LIVE</p><h2>{t.readiness}</h2></div>
+          <div className="progress"><strong>{completed}/{checklistItems[locale].length}</strong><span>{t.checks}</span></div>
         </div>
-        <div className="progress-track"><span style={{ width: `${(completed / checklistItems.length) * 100}%` }} /></div>
+        <div className="progress-track"><span style={{ width: `${(completed / checklistItems[locale].length) * 100}%` }} /></div>
         <div className="checklist">
-          {checklistItems.map((item, index) => (
+          {checklistItems[locale].map((item, index) => (
             <label className={checked[index] ? "check-row checked" : "check-row"} key={item}>
-              <input type="checkbox" checked={checked[index]} onChange={() => toggle(index)} />
+              <input type="checkbox" checked={checked[index] ?? false} onChange={() => setChecked((current) => current.map((value, itemIndex) => itemIndex === index ? !value : value))} />
               <span className="custom-check" aria-hidden="true">{checked[index] ? "✓" : ""}</span>
               <span>{item}</span>
             </label>
           ))}
         </div>
-        <div className="notice">
-          <span className="notice-icon">i</span>
-          <p><strong>Preview mode.</strong> Checklist progress is kept only in this browser session. OBS controls, camera capture, recording, and live streaming are not connected yet.</p>
-        </div>
       </section>
 
-      <footer><span>ARJUN AUTOMATION</span><span>Built for churches · Telugu-first support planned</span></footer>
+      <section className="workspace">
+        <div className="section-head"><div><p className="eyebrow">CONNECTED WORKFLOW</p><h2>{t.setup}</h2></div></div>
+        <div className="tool-grid">
+          <article><strong>OBS Studio</strong><p>{t.toolObs}</p><span className={connected ? "tool-state good-text" : "tool-state"}>{connected ? t.connected : "Setup required"}</span></article>
+          <article><strong>Aitum Multistream</strong><p>{t.toolAitum}</p><span className="tool-state">Configure in OBS dock</span></article>
+          <article><strong>OpenLP</strong><p>{t.toolOpenlp}</p><span className="tool-state">Remote API setup required</span></article>
+          <article><strong>Crater</strong><p>{t.toolCrater}</p><span className="tool-state">NDI / display setup required</span></article>
+          <article><strong>Bible Song Pro</strong><p>{t.toolBible}</p><span className="tool-state">OBS dock + browser source</span></article>
+        </div>
+        <p className="security-note">These are integration setup states, not proof that each external application is installed or connected. Their own features remain in their respective apps.</p>
+      </section>
+
+      <section className="workspace">
+        <div className="section-head"><div><p className="eyebrow">PUBLIC PLAYBACK</p><h2>{t.website}</h2></div></div>
+        <p className="player-hint">{t.websiteHint}</p>
+        <div className="player-form">
+          <input value={playerInput} onChange={(event) => setPlayerInput(event.target.value)} placeholder="https://www.youtube.com/watch?v=…" />
+          <button className="primary-button" onClick={showPlayer}>{t.savePlayer}</button>
+        </div>
+        <div className="player-frame">
+          {playerUrl ? <iframe src={playerUrl} title={t.websiteTitle} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen /> : <p>{t.noPlayer}</p>}
+        </div>
+        <p className="security-note">This is a preview of the public YouTube player only. For the live church website, publish the public video ID/embed after a real test stream. Facebook currently opens through its public video page; no private stream credentials are used here.</p>
+      </section>
+
+      <footer><span>{t.footer}</span><span>OBS status is live only while locally connected</span></footer>
     </main>
   );
 }
