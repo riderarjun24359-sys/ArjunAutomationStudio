@@ -67,7 +67,7 @@ class MediaLibrary {
     try {
       const item = { id, name, category, tags, license, attribution, size: stat.size, checksum, extension, storedName, importedAt: new Date().toISOString() };
       this.items.push(item);
-      this.persist();
+      try { this.persist(); } catch (error) { this.items.pop(); throw error; }
       return { ...this.publicItem(item), duplicate: false };
     } catch (error) {
       fs.rmSync(destination, { force: true });
