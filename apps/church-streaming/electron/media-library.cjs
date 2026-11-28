@@ -23,6 +23,7 @@ class MediaLibrary {
     this.manifestPath = path.join(this.root, "library.json");
     fs.mkdirSync(this.mediaDirectory, { recursive: true });
     this.items = this.readManifest();
+    this.importQueue = Promise.resolve();
   }
 
   readManifest() {
@@ -44,7 +45,14 @@ class MediaLibrary {
     }));
   }
 
-  async importFile(sourcePath, metadata = {}) {
+  importFile(sourcePath, metadata = {}) {
+    const operation = () => this.importFileUnlocked(sourcePath, metadata);
+    const result = this.importQueue.then(operation, operation);
+    this.importQueue = result.then(() => undefined, () => undefined);
+    return result;
+  }
+
+  async importFileUnlocked(sourcePath, metadata = {}) {
     const source = path.resolve(sourcePath);
     const sourceStat = fs.statSync(source);
     if (!sourceStat.isFile() || sourceStat.size <= 0 || sourceStat.size > MAX_FILE_BYTES) throw new Error("File is empty or exceeds the 2 GB limit.");
