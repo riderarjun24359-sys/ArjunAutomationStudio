@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ObsWebSocketClient, type ObsScene, type ObsStreamStatus, type ObsRecordingStatus } from "./integrations/obs/obs-websocket";
 import { messages, type Locale } from "./i18n";
 import { OpenLpPanel } from "./integrations/openlp/OpenLpPanel";
+import { AutonomyPanel } from "./automation/AutonomyPanel";
 
 const checklistItems = {
   en: ["Camera framing and focus checked", "Mixer audio tested (no clipping or hum)", "Worship slides / sermon visuals ready", "Internet upload speed checked", "OBS scenes and stream destination checked", "Private or unlisted test playback verified"],
@@ -141,6 +142,15 @@ export function App() {
     }
   }
 
+  const executeAutomation = useCallback(async (action: import("./automation/automation-engine").ServiceAutomationAction) => {
+    if (action.type === "switch-scene") await client.request("SetCurrentProgramScene", { sceneName: action.sceneName });
+    else if (action.type === "start-recording") await client.request("StartRecord");
+    else if (action.type === "stop-recording") await client.request("StopRecord");
+    else if (action.type === "start-stream") await client.request("StartStream");
+    else if (action.type === "stop-stream") await client.request("StopStream");
+    await refreshStatus();
+  }, [client]);
+
   async function switchScene() {
     if (!selectedScene) return;
     await runObsAction(() => client.request("SetCurrentProgramScene", { sceneName: selectedScene }));
@@ -260,6 +270,8 @@ export function App() {
           ))}
         </div>
       </section>
+
+      <AutonomyPanel locale={locale} connected={connected} streamActive={stream.outputActive} recordingActive={recording.outputActive} scenes={scenes} execute={executeAutomation} />
 
       <OpenLpPanel locale={locale} />
 
