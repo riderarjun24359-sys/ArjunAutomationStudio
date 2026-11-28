@@ -78,23 +78,23 @@ export function AutonomyPanel(props: Props) {
           if (item.action.type === "start-stream") {
             const approved = window.confirm(t.approval);
             if (!approved) {
-              setLogs((current) => [{ id: item.id, status: "skipped", message: t.approvalDenied, executedAt: new Date().toISOString() }, ...current].slice(0, 30));
+              setLogs((current) => [{ id: item.id, status: "skipped" as const, message: t.approvalDenied, executedAt: new Date().toISOString() }, ...current].slice(0, 30));
               consumeSchedule(item.id);
               continue;
             }
           }
           const check = canExecuteAutomation(item, runtime, item.action.type === "start-stream");
           if (!check.allowed) {
-            setLogs((current) => [{ id: item.id, status: "skipped", message: check.reason ?? "Safety check blocked action.", executedAt: new Date().toISOString() }, ...current].slice(0, 30));
+            setLogs((current) => [{ id: item.id, status: "skipped" as const, message: check.reason ?? "Safety check blocked action.", executedAt: new Date().toISOString() }, ...current].slice(0, 30));
             consumeSchedule(item.id);
             continue;
           }
           try {
             await props.execute(item.action);
-            setLogs((current) => [{ id: item.id, status: "completed", message: item.title, executedAt: new Date().toISOString() }, ...current].slice(0, 30));
+            setLogs((current) => [{ id: item.id, status: "completed" as const, message: item.title, executedAt: new Date().toISOString() }, ...current].slice(0, 30));
             consumeSchedule(item.id);
           } catch (error) {
-            setLogs((current) => [{ id: item.id, status: "failed", message: error instanceof Error ? error.message : "Action failed.", executedAt: new Date().toISOString() }, ...current].slice(0, 30));
+            setLogs((current) => [{ id: item.id, status: "failed" as const, message: error instanceof Error ? error.message : "Action failed.", executedAt: new Date().toISOString() }, ...current].slice(0, 30));
             consumeSchedule(item.id);
           }
         }
