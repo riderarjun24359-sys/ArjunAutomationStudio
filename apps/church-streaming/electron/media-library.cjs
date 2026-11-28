@@ -46,31 +46,39 @@ class MediaLibrary {
 
   async importFile(sourcePath, metadata = {}) {
     const source = path.resolve(sourcePath);
-    const stat = fs.statSync(source);
-    if (!stat.isFile() || stat.size <= 0 || stat.size > MAX_FILE_BYTES) throw new Error("File is empty or exceeds the 2 GB limit.");
+    const sourceStat = fs.statSync(source);
+    if (!sourceStat.isFile() || sourceStat.size <= 0 || sourceStat.size > MAX_FILE_BYTES) throw new Error("File is empty or exceeds the 2 GB limit.");
     const extension = path.extname(source).toLowerCase();
     if (!ALLOWED_EXTENSIONS.has(extension)) throw new Error("This file type is not supported by the media library.");
     if (this.items.length >= MAX_ITEMS) throw new Error("Media library item limit reached.");
-    const bytes = fs.readFileSync(source);
-    const checksum = createHash("sha256").update(bytes).digest("hex");
-    const duplicate = this.items.find((item) => item.checksum === checksum);
-    if (duplicate) return { ...this.publicItem(duplicate), duplicate: true };
     const id = randomUUID();
-    const storedName = id + extension;
-    const destination = path.join(this.mediaDirectory, storedName);
-    const name = safeText(metadata.name ?? path.basename(source, extension), 160, "media name");
-    const category = safeText(metadata.category ?? "uncategorized", 40, "category");
-    const tags = Array.isArray(metadata.tags) ? [...new Set(metadata.tags.map((tag) => safeText(tag, 40, "tag")).filter(Boolean))].slice(0, 30) : [];
-    const license = safeText(metadata.license ?? "unknown", 160, "license");
-    const attribution = safeText(metadata.attribution ?? "", 500, "attribution");
-    await fs.promises.copyFile(source, destination, fs.constants.COPYFILE_EXCL);
+    const stagingPath = path.join(this.mediaDirectory, id + ".part");
+    const destination = path.join(this.mediaDirectory, id + extension);
     try {
-      const item = { id, name, category, tags, license, attribution, size: stat.size, checksum, extension, storedName, importedAt: new Date().toISOString() };
+      await fs.promises.copyFile(source, stagingPath, fs.constants.COPYFILE_EXCL);
+      const storedStat = await fs.promises.stat(stagingPath);
+      if (storedStat.size <= 0 || storedStat.size > MAX_FILE_BYTES) throw new Error("Copied media is empty or exceeds the 2 GB limit.");
+      const hash = createHash("sha256");
+      for await (const chunk of fs.createReadStream(stagingPath)) hash.update(chunk);
+      const checksum = hash.digest("hex");
+      const duplicate = this.items.find((item) => item.checksum === checksum);
+      if (duplicate) {
+        await fs.promises.rm(stagingPath, { force: true });
+        return { ...this.publicItem(duplicate), duplicate: true };
+      }
+      const name = safeText(metadata.name ?? path.basename(source, extension), 160, "media name");
+      const category = safeText(metadata.category ?? "uncategorized", 40, "category");
+      const tags = Array.isArray(metadata.tags) ? [...new Set(metadata.tags.map((tag) => safeText(tag, 40, "tag")).filter(Boolean))].slice(0, 30) : [];
+      const license = safeText(metadata.license ?? "unknown", 160, "license");
+      const attribution = safeText(metadata.attribution ?? "", 500, "attribution");
+      await fs.promises.rename(stagingPath, destination);
+      const item = { id, name, category, tags, license, attribution, size: storedStat.size, checksum, extension, storedName: id + extension, importedAt: new Date().toISOString() };
       this.items.push(item);
       try { this.persist(); } catch (error) { this.items.pop(); throw error; }
       return { ...this.publicItem(item), duplicate: false };
     } catch (error) {
-      fs.rmSync(destination, { force: true });
+      await fs.promises.rm(stagingPath, { force: true }).catch(() => undefined);
+      await fs.promises.rm(destination, { force: true }).catch(() => undefined);
       throw error;
     }
   }
