@@ -1,4 +1,4 @@
-import type { ScheduledAutomation, AutomationExecution } from "../../automation/automation-engine";
+import type { ScheduledAutomation, AutomationExecution, ServiceAutomationAction } from "../../automation/automation-engine";
 
 export {};
 
@@ -18,6 +18,33 @@ declare global {
       deleteSchedule: (id: string) => Promise<boolean>;
       listExecutions: () => Promise<AutomationExecution[]>;
       appendExecution: (execution: AutomationExecution) => Promise<AutomationExecution[]>;
+      listAutomationClaims: () => Promise<Array<{
+        executionId: string;
+        scheduleId: string;
+        title: string;
+        status: "claimed" | "executing" | "succeeded" | "skipped" | "failed" | "needs-review";
+        claimedAt: string;
+        updatedAt: string;
+        message: string;
+      }>>;
+      setAutomationArmed: (armed: boolean) => Promise<boolean>;
+      updateAutomationRuntime: (runtime: {
+        connected: boolean;
+        streamActive: boolean;
+        recordingActive: boolean;
+      }) => Promise<{ connected: boolean; streamActive: boolean; recordingActive: boolean; armed: boolean }>;
+      onAutomationExecute: (callback: (payload: {
+        executionId: string;
+        scheduleId: string;
+        title: string;
+        action: ServiceAutomationAction;
+        requiresApproval: boolean;
+      }) => void) => () => void;
+      reportAutomationResult: (result: {
+        executionId: string;
+        status: "succeeded" | "skipped" | "needs-review";
+        message: string;
+      }) => void;
       saveSecret: (key: "obs.password" | "openlp.password" | "youtube.stream-key" | "facebook.stream-key", value: string) => Promise<{ saved: true }>;
       getSecret: (key: "obs.password" | "openlp.password" | "youtube.stream-key" | "facebook.stream-key") => Promise<string | null>;
       deleteSecret: (key: "obs.password" | "openlp.password" | "youtube.stream-key" | "facebook.stream-key") => Promise<boolean>;
