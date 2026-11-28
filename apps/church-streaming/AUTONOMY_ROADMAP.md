@@ -1,81 +1,94 @@
 # Church Streaming OS — Product Expansion Plan
 
-This document separates working capabilities from planned modules. A roadmap entry is not a claim that an integration is already implemented.
+This roadmap distinguishes implemented behavior from planned work. A roadmap item is not evidence of a working integration.
 
-## Implemented in the current branch
+## Implemented
+
 - OBS WebSocket 5.x authentication, scene switching, stream/record controls and live state events.
 - OpenLP API v2 service/live-slide control through a restricted Electron IPC bridge.
 - English/Telugu operator interface and Windows/macOS desktop packaging.
-- Local guarded automation scheduler for OBS scene changes and stream/record start/stop.
-- Schedule persistence on the local device, explicit arm/disarm, execution history, duplicate-run protection, serialized actions, connection checks and operator approval before any scheduled live start.
-- Public YouTube/Facebook player URL preview embeds.
+- Local SQLite schedule persistence and bounded execution history.
+- Main-process scheduler in Electron, resident while the desktop app remains running in the tray.
+- Transactional due-schedule claims with unique schedule execution IDs; claims are persisted before any OBS side effect.
+- Execution state tracking: `claimed`, `executing`, `succeeded`, `skipped`, `failed`, and `needs-review`.
+- Startup recovery changes interrupted `claimed`/`executing` work to `needs-review`; it never blindly replays an OBS action after a crash.
+- Scheduler disarms when OBS disconnects. Live start restores the operator window and always requires explicit approval.
+- Timed-out or uncertain OBS actions are held for operator review, not automatically retried.
+- Cross-platform system tray with close-to-tray, restore/focus, explicit Quit and macOS Dock reactivation.
+- OS-encrypted credential vault for opt-in OBS/OpenLP passwords.
+- OBS health sampling and advisory health scoring.
+- Public YouTube/Facebook video embed preview.
 
-## Implemented local persistence\n- Electron main process opens a SQLite database under the operating system's app user-data directory.\n- Versioned migration table, scheduled automation records, due-time index, and bounded execution history.\n- Narrow preload IPC operations with sender-frame validation; action types, identifiers, titles, scene names, and live-start approval are validated before persistence.\n- Browser-only preview retains a localStorage fallback; packaged desktop mode uses SQLite.\n- This is local persistence, not cloud sync or a background scheduler.\n\n## Implemented monitoring\n- OBS `GetStats` polling every five seconds while connected.\n- Local health scoring for active FPS, CPU usage, output dropped-frame ratio, render skipped-frame ratio and average render time.\n- Advisory warning/critical panel; no automatic encoder changes or unattended stream restart.\n\n## Autonomous operation roadmap
+## Current automation lifecycle
 
-### Service planning and run-of-show
-- Reusable service templates: Sunday worship, prayer, youth, special events, funeral and conference.
+1. Operator connects OBS and explicitly arms automation.
+2. Renderer reports live OBS connection/stream/recording state to the trusted Electron main process.
+3. Main-process scheduler checks due schedules while the app is running.
+4. SQLite claims due schedules in an immediate transaction before dispatch, preventing a second scheduler tick from claiming the same item.
+5. The trusted renderer receives a narrowly scoped action request and executes it through the existing authenticated OBS WebSocket client.
+6. A scheduled live start first restores the operator window and asks for explicit approval.
+7. The renderer reports a bounded result. Success, skip or uncertain outcome is persisted against the claim.
+8. On restart, any interrupted claim is marked `needs-review`. The operator must verify OBS state before creating a new schedule or taking corrective action.
+
+The scheduler does not run after the user explicitly quits the app. It is local to the device, not cloud-hosted. Real hardware and full-service acceptance are still required.
+
+## Next implementation stages
+
+### 1. Operator review and service control
+- Add a dedicated review queue with inspect, acknowledge and safely reschedule actions.
+- Show execution IDs, schedule details, timestamps and restart/timeout reasons.
+- Add explicit schedule pause/disable and bulk clear controls.
+- Add an operator-visible scheduler health indicator and last tick timestamp.
+
+### 2. Church service templates and run-of-show
+- Reusable Sunday worship, prayer, youth, special event, funeral and conference templates.
 - Timeline editor with durations, owners, cues, media and slide references.
 - Import/export service plans (JSON/CSV) and printable operator rundown.
 - Pre-service countdown, timed scene cues, lower-third cues and end-of-service wrap-up.
-- Recurring weekly schedules, time-zone-aware scheduling and calendar import/export.
+- Recurring schedules, time-zone-aware scheduling and calendar import/export.
 
-### Production automation
-- Rule engine: event/time/connection triggers with conditions, cooldowns and idempotency.
-- OBS scene collections and profile-aware workflows, transition selection and source visibility.
-- Safe recording policy: auto-record on service start, disk-space threshold, duration cap and post-service stop.
-- Audio monitoring and mute/duck workflows where supported by the installed OBS/plugin interfaces.
-- Stream health watchdog: dropped frames, bitrate, FPS, encoder overload and reconnect state.
-- Recovery playbooks with bounded retries, operator alerts and safe fallback scenes.
-- Multi-destination status visibility through documented Aitum interfaces only; never scrape private plugin internals.
-
-### Media and worship operations
-- Media library with tags, licensing/attribution fields, checksums and offline availability.
-- Song/lyrics and Bible reference planning, OpenLP service import/export and slide cue linking.
+### 3. Media and worship library
+- Local media library for songs, videos, images and Bible slides.
+- Tags, licensing/attribution fields, checksums and offline availability.
+- OpenLP service import/export and slide cue linking.
+- Asset preflight for missing files, unsupported codecs, aspect ratio and media duration.
 - Lower thirds, speaker names, scripture overlays and announcement graphics.
-- Asset preflight: missing files, unsupported codecs, aspect ratio and media duration.
-- Stage display and confidence monitor layouts where upstream tools expose supported interfaces.
 
-### AI assistance (human-approved)
+### 4. Stream watchdog and preflight
+- Stream health watchdog for dropped frames, bitrate, FPS, encoder overload and reconnect state.
+- Bounded recovery playbooks, operator alerts and safe fallback scenes.
+- Preflight checks for OBS/OpenLP connectivity, scene/source presence, disk space, audio peaks and network upload.
+- Hardware inventory and compatibility profiles for cameras, capture cards, mixers and screens.
+- Local diagnostics bundle with secrets redacted.
+
+### 5. AI assistance (human-approved)
 - Draft run-of-show from a supplied service outline.
-- Suggest scene/slide cues from the approved schedule and scripture references.
+- Suggest scene/slide cues from approved schedules and scripture references.
 - Generate announcement/lower-third drafts and Telugu/English translations.
 - Summarize service logs and identify recurring technical failures.
 - AI never chooses theology, publishes public content, changes stream destinations or starts a live stream without explicit operator approval.
 
-### Operations and reliability
-- Hardware inventory and compatibility profiles for cameras, capture cards, mixers and screens.
-- Preflight checks for OBS/OpenLP connectivity, scene/source presence, disk space, audio peaks and network upload.
-- Local diagnostics bundle with secrets redacted.
-- Crash recovery, auto-launch option, background tray mode and watchdog service.
+### 6. Reliability and release
+- Crash recovery, optional auto-launch and watchdog behavior with transparent user controls.
 - Signed updates, rollback, migration-safe local database and backup/restore.
 - Role-based operator permissions and audit log before any multi-user/network control.
 - Accessibility, keyboard-first operation, large-screen operator mode and complete Telugu localization.
+- Hardware-in-the-loop tests and a complete rehearsal on actual church equipment.
 
-### Church website and distribution
-- Responsive embed player and service landing page.
-- Scheduled public event metadata and fallback links.
-- Optional church-site plugin/API with short-lived, scoped credentials.
-- Platform integrations only through official supported APIs and documented embed workflows.
+## Integration boundaries
 
-## Required architecture before advanced autonomy
-- Local SQLite database with versioned migrations; secrets stored in OS keychain/credential vault.
-- Background scheduler in Electron main process with explicit lifecycle and crash recovery.
-- Typed event bus and capability registry for OBS/OpenLP/upstream integrations.
-- Permission model: read-only, operator, administrator; explicit approval for destructive/live actions.
-- Observability: structured logs, health states, metrics and redacted support export.
-- Plugin adapter contracts with version/capability detection; unsupported features shown as unavailable, not simulated.
-- Unit, integration, cross-platform packaging, hardware-in-the-loop and full-service rehearsal test layers.
+- Aitum Multistream remains in its official OBS dock; do not assume undocumented plugin APIs.
+- Crater NDI/display workflows remain dependent on Crater's supported platform features.
+- Bible Song Pro remains in its supported OBS dock/Browser Source workflow.
+- YouTube/Facebook embeds are playback previews, not platform OAuth or stream-key management.
+- Unsupported integrations must be shown as unavailable, never simulated.
 
 ## Non-negotiable safety rules
+
 - No unattended live start: always require a human confirmation.
-- Never store stream keys or platform passwords in plain text/localStorage.
+- Never store stream keys or passwords in plain text or browser localStorage.
 - Never expose OBS/OpenLP control endpoints to the public internet.
 - Never claim camera/mixer/plugin support without model/version-specific verification.
-- When automation loses OBS connectivity, disarm execution and require operator recovery.
+- When OBS connectivity is lost, disarm execution and require operator recovery.
 - Keep a manual OBS/OpenLP fallback available throughout a service.
-
-
-## Recently implemented desktop foundations
-- Cross-platform system tray with close-to-tray, restore/focus, explicit Quit, and macOS Dock reactivation.
-- OS-encrypted credential vault for OBS/OpenLP passwords and reserved YouTube/Facebook stream-key slots. UI password persistence is opt-in; Linux insecure `basic_text` backend is blocked.
-- Still pending: main-process scheduler with crash-safe execution claims, hardware/real-service acceptance, signed updates, and recovery tests.
+- A timed-out action is an uncertain outcome, not permission to retry.
