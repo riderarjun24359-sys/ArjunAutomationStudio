@@ -78,23 +78,23 @@ export function AutonomyPanel(props: Props) {
           if (item.action.type === "start-stream") {
             const approved = window.confirm(t.approval);
             if (!approved) {
-              setLogs((current) => [{ id: item.id, status: "skipped" as const, message: t.approvalDenied, executedAt: new Date().toISOString() }, ...current].slice(0, 30));
+              recordExecution({ id: item.id, status: "skipped", message: t.approvalDenied, executedAt: new Date().toISOString() });
               consumeSchedule(item.id);
               continue;
             }
           }
           const check = canExecuteAutomation(item, runtime, item.action.type === "start-stream");
           if (!check.allowed) {
-            setLogs((current) => [{ id: item.id, status: "skipped" as const, message: check.reason ?? "Safety check blocked action.", executedAt: new Date().toISOString() }, ...current].slice(0, 30));
+            recordExecution({ id: item.id, status: "skipped", message: check.reason ?? "Safety check blocked action.", executedAt: new Date().toISOString() });
             consumeSchedule(item.id);
             continue;
           }
           try {
             await props.execute(item.action);
-            setLogs((current) => [{ id: item.id, status: "completed" as const, message: item.title, executedAt: new Date().toISOString() }, ...current].slice(0, 30));
+            recordExecution({ id: item.id, status: "completed", message: item.title, executedAt: new Date().toISOString() });
             consumeSchedule(item.id);
           } catch (error) {
-            setLogs((current) => [{ id: item.id, status: "failed" as const, message: error instanceof Error ? error.message : "Action failed.", executedAt: new Date().toISOString() }, ...current].slice(0, 30));
+            recordExecution({ id: item.id, status: "failed", message: error instanceof Error ? error.message : "Action failed.", executedAt: new Date().toISOString() });
             consumeSchedule(item.id);
           }
         }
@@ -103,9 +103,9 @@ export function AutonomyPanel(props: Props) {
     return () => window.clearInterval(timer);
   }, [armed, items, props.connected, props.streamActive, props.recordingActive, props.execute, t.approval, t.approvalDenied]);
 
-  function consumeSchedule(id: string) { setItems((current) => current.filter((entry) => entry.id !== id)); }
+  function consumeSchedule(id: string) { setItems((current) => current.filter((entry) => entry.id !== id)); if (window.churchOS) void window.churchOS.deleteSchedule(id).catch(() => undefined); }
 
-  function addSchedule() {
+  async function addSchedule() {
     const selectedAction: ScheduledAutomation["action"] =
       action === "switch-scene" ? { type: action, sceneName } : { type: action };
     const item: ScheduledAutomation = {
@@ -114,7 +114,7 @@ export function AutonomyPanel(props: Props) {
     };
     const error = validateAutomation(item);
     if (error) { window.alert(error); return; }
-    setItems((current) => [...current, item].sort((a, b) => Date.parse(a.runAt) - Date.parse(b.runAt)));
+    try { if (window.churchOS) await window.churchOS.saveSchedule(item); }\n    catch (cause) { window.alert(cause instanceof Error ? cause.message : "Could not save schedule to local database."); return; }\n    setItems((current) => [...current, item].sort((a, b) => Date.parse(a.runAt) - Date.parse(b.runAt)));
     setTitle(""); setRunAt("");
   }
 
@@ -138,10 +138,10 @@ export function AutonomyPanel(props: Props) {
       {action === "switch-scene" && <label>{t.scene}<select value={sceneName} onChange={(event) => setSceneName(event.target.value)}>{props.scenes.map((scene) => <option key={scene.sceneName} value={scene.sceneName}>{scene.sceneName}</option>)}</select></label>}
       <button className="secondary-button" disabled={!title.trim() || !runAt || (action === "switch-scene" && !sceneName)} onClick={addSchedule}>{t.add}</button>
     </div>
-    <div className="tool-grid">{items.map((item) => <article key={item.id}><strong>{item.title}</strong><p>{new Date(item.runAt).toLocaleString()}</p><span className="tool-state">{actionOptions.find(([value]) => value === item.action.type)?.[1]}</span><button className="text-button" onClick={() => { setItems((current) => current.filter((entry) => entry.id !== item.id)); executed.current.delete(item.id); }}>{t.delete}</button></article>)}</div>
+    <div className="tool-grid">{items.map((item) => <article key={item.id}><strong>{item.title}</strong><p>{new Date(item.runAt).toLocaleString()}</p><span className="tool-state">{actionOptions.find(([value]) => value === item.action.type)?.[1]}</span><button className="text-button" onClick={() => { setItems((current) => current.filter((entry) => entry.id !== item.id)); if (window.churchOS) void window.churchOS.deleteSchedule(item.id).catch(() => undefined); executed.current.delete(item.id); }}>{t.delete}</button></article>)}</div>
     {!items.length && <p className="security-note">{t.none}</p>}
     <h3>{t.log}</h3>
     {logs.map((log, index) => <p className="security-note" key={log.id + index}>{log.status.toUpperCase()} · {new Date(log.executedAt).toLocaleTimeString()} · {log.message}</p>)}
-    <p className="security-note">Safety: automation never runs while disarmed or disconnected. Live start always asks for operator approval. Schedules are stored on this device only; no cloud scheduler or background service is implied.</p>
+    <p className="security-note">Safety: automation never runs while disarmed or disconnected. Live start always asks for operator approval. {window.churchOS ? "Schedules and execution history are stored in the local SQLite database on this device." : "Browser preview uses local browser storage; packaged desktop uses its local SQLite database."} No cloud scheduler or background service is implied.</p>
   </section>;
 }
