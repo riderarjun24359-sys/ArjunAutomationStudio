@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { ObsWebSocketClient } from "../../apps/church-streaming/src/integrations/obs/obs-websocket";
 import { OpenLpClient } from "../../apps/church-streaming/src/integrations/openlp/openlp-client";
 
@@ -81,5 +81,125 @@ describe("Church Streaming OS desktop IPC security", () => {
   it("rejects malformed or missing IPC sender metadata", () => {
     expect(isTrustedIpcSender(null)).toBe(false);
     expect(isTrustedIpcSender({ sender: {}, senderFrame: { url: "not a url" } })).toBe(false);
+  });
+});
+
+class FakeWebSocket {
+  static OPEN = 1;
+  static CLOSING = 2;
+  static instances: FakeWebSocket[] = [];
+  readyState = FakeWebSocket.OPEN;
+  onmessage: ((event: MessageEvent<string>) => void | Promise<void>) | null = null;
+  onerror: (() => void) | null = null;
+  onclose: (() => void) | null = null;
+  sent: Array<Record<string, unknown>> = [];
+  constructor(public url: string) { FakeWebSocket.instances.push(this); }
+  send(value: string) { this.sent.push(JSON.parse(value) as Record<string, unknown>); }
+  async message(op: number, d: Record<string, unknown> = {}) {
+    await this.onmessage?.({ data: JSON.stringify({ op, d }) } as MessageEvent<string>);
+  }
+  close() { this.readyState = FakeWebSocket.CLOSING; this.onclose?.(); }
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+  FakeWebSocket.instances = [];
+});
+
+describe("OBS WebSocket protocol contract", () => {
+  it("completes authenticated Hello → Identify → Identified and scene switching", async () => {
+    vi.stubGlobal("WebSocket", FakeWebSocket);
+    const client = new ObsWebSocketClient();
+    const connecting = client.connect("ws://127.0.0.1:4455", "church-secret");
+    const socket = FakeWebSocket.instances[0]!;
+    await socket.message(0, { rpcVersion: 1, authentication: { salt: "salt", challenge: "challenge" } });
+    const identify = socket.sent[0]!;
+    expect(identify.op).toBe(1);
+    expect((identify.d as Record<string, unknown>).authentication).toEqual(expect.any(String));
+    await socket.message(2, { negotiatedRpcVersion: 1 });
+    await expect(connecting).resolves.toBeUndefined();
+    expect(client.connected).toBe(true);
+    const request = client.request("SetCurrentProgramScene", { sceneName: "Sermon" });
+    const sent = socket.sent.at(-1)!;
+    expect(sent.op).toBe(6);
+    expect((sent.d as Record<string, unknown>).requestType).toBe("SetCurrentProgramScene");
+    await socket.message(7, { requestId: (sent.d as Record<string, unknown>).requestId, requestStatus: { result: true }, responseData: {} });
+    await expect(request).resolves.toEqual({});
+    client.disconnect();
+  });
+  it("rejects an empty password when OBS requires authentication", async () => {
+    vi.stubGlobal("WebSocket", FakeWebSocket);
+    const client = new ObsWebSocketClient();
+    const connecting = client.connect("ws://127.0.0.1:4455", "");
+    await FakeWebSocket.instances[0]!.message(0, { authentication: { salt: "s", challenge: "c" } });
+    await expect(connecting).rejects.toThrow(/requires a WebSocket password/i);
+    expect(client.connected).toBe(false);
+  });
+  it("rejects OBS request errors and pending requests on disconnect", async () => {
+    vi.stubGlobal("WebSocket", FakeWebSocket);
+    const client = new ObsWebSocketClient();
+    const connecting = client.connect("ws://127.0.0.1:4455", "");
+    const socket = FakeWebSocket.instances[0]!;
+    await socket.message(0, {});
+    await socket.message(2, {});
+    await connecting;
+    const failed = client.request("SetCurrentProgramScene", { sceneName: "Missing" });
+    const failedMessage = socket.sent.at(-1)!;
+    await socket.message(7, { requestId: (failedMessage.d as Record<string, unknown>).requestId, requestStatus: { result: false, comment: "Scene not found" } });
+    await expect(failed).rejects.toThrow("Scene not found");
+    const pending = client.request("GetSceneList");
+    socket.close();
+    await expect(pending).rejects.toThrow(/disconnected|closed/i);
+    expect(client.connected).toBe(false);
+  });
+});
+
+describe("OpenLP API v2 contract", () => {
+  it("logs in, attaches the token and reads services and live slides", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ api_version: 2, login_required: true }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ token: "session-token" }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify([{ id: "1", title: "Sunday Service", selected: true }]), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ slides: [{ title: "John 3:16", selected: true }] }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const client = new OpenLpClient();
+    await expect(client.connect("http://127.0.0.1:4316", "operator", "pass")).resolves.toMatchObject({ api_version: 2 });
+    await expect(client.getService()).resolves.toHaveLength(1);
+    await expect(client.getLiveItems()).resolves.toMatchObject({ slides: [{ title: "John 3:16" }] });
+    expect(fetchMock.mock.calls[1]?.[0]).toBe("http://127.0.0.1:4316/api/v2/core/login");
+    expect(fetchMock.mock.calls[2]?.[1]?.headers).toMatchObject({ Authorization: "session-token" });
+    expect(fetchMock.mock.calls[1]?.[1]?.method).toBe("POST");
+  });
+  it("requires login credentials and clears connection state after failure", async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify({ api_version: 2, login_required: true }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const client = new OpenLpClient();
+    await expect(client.connect("http://127.0.0.1:4316")).rejects.toThrow(/username and password/i);
+    expect(client.connected).toBe(false);
+    expect(client.systemInfo).toBeNull();
+  });
+  it("accepts 204 control responses and rejects invalid slide indexes", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ api_version: 2, login_required: false }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(null, { status: 204 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const client = new OpenLpClient();
+    await client.connect("http://127.0.0.1:4316");
+    await expect(client.nextSlide()).resolves.toBeUndefined();
+    await expect(client.showSlide(-1)).rejects.toThrow(/non-negative integer/i);
+    expect(fetchMock.mock.calls[1]?.[1]?.method).toBe("POST");
+  });
+  it("reports API errors and clears session state on disconnect", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ api_version: 2, login_required: false }), { status: 200 }))
+      .mockResolvedValueOnce(new Response("service unavailable", { status: 503, statusText: "Unavailable" }));
+    vi.stubGlobal("fetch", fetchMock);
+    const client = new OpenLpClient();
+    await client.connect("http://127.0.0.1:4316");
+    await expect(client.getService()).rejects.toThrow(/503/);
+    client.disconnect();
+    expect(client.connected).toBe(false);
+    expect(client.systemInfo).toBeNull();
   });
 });
