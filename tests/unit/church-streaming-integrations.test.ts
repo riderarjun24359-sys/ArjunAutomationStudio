@@ -50,10 +50,10 @@ describe("Church Streaming OS network safety", () => {
 
 describe("Church Streaming OS desktop IPC security", () => {
   const sender = (url: string, isMainFrame = true) => {
-    const mainFrame = { url: "file:///opt/church-streaming/dist/index.html" };
+    const mainFrame = { url };
     return {
       sender: { mainFrame },
-      senderFrame: isMainFrame ? { url, ...mainFrame } : { url },
+      senderFrame: isMainFrame ? mainFrame : { url },
     };
   };
 
