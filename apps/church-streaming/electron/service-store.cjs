@@ -60,6 +60,11 @@ class ChurchServiceStore {
     `);
     this.db.prepare("INSERT OR IGNORE INTO schema_migrations(version, applied_at) VALUES(1, ?)").run(new Date().toISOString());
     this.db.prepare("INSERT OR IGNORE INTO schema_migrations(version, applied_at) VALUES(2, ?)").run(new Date().toISOString());
+    const claimColumns = this.db.prepare("PRAGMA table_info(automation_claims)").all().map((column) => column.name);
+    if (!claimColumns.includes("review_acknowledged_at")) {
+      this.db.exec("ALTER TABLE automation_claims ADD COLUMN review_acknowledged_at TEXT");
+    }
+    this.db.prepare("INSERT OR IGNORE INTO schema_migrations(version, applied_at) VALUES(3, ?)").run(new Date().toISOString());
     this.recoverInterruptedClaims();
   }
 
@@ -147,12 +152,53 @@ class ChurchServiceStore {
     return Number(result.changes);
   }
 
+  acknowledgeClaim(executionId, acknowledgedAt = new Date().toISOString()) {
+    if (typeof executionId !== "string" || !/^auto-[a-f0-9]{24}$/.test(executionId)) throw new Error("Invalid automation execution ID.");
+    const result = this.db.prepare("UPDATE automation_claims SET review_acknowledged_at=?, updated_at=? WHERE execution_id=? AND status='needs-review' AND review_acknowledged_at IS NULL")
+      .run(new Date(acknowledgedAt).toISOString(), new Date(acknowledgedAt).toISOString(), executionId);
+    if (Number(result.changes) !== 1) throw new Error("Review item is already acknowledged or is not awaiting review.");
+    return this.listAutomationClaims().find((entry) => entry.executionId === executionId);
+  }
+
+  rescheduleClaim(executionId, newScheduleId, runAt, createdAt = new Date().toISOString()) {
+    if (typeof executionId !== "string" || !/^auto-[a-f0-9]{24}$/.test(executionId)) throw new Error("Invalid automation execution ID.");
+    if (typeof newScheduleId !== "string" || !/^[a-zA-Z0-9_-]{1,80}$/.test(newScheduleId)) throw new Error("Invalid replacement schedule ID.");
+    if (typeof runAt !== "string" || !Number.isFinite(Date.parse(runAt))) throw new Error("Invalid replacement schedule time.");
+    const normalizedRunAt = new Date(runAt).toISOString();
+    if (Date.parse(normalizedRunAt) <= Date.parse(createdAt)) throw new Error("Choose a future time when rescheduling.");
+    this.db.exec("BEGIN IMMEDIATE");
+    try {
+      const claim = this.db.prepare(`SELECT c.schedule_id, c.status, c.review_acknowledged_at,
+        s.title, s.action_json, s.requires_approval
+        FROM automation_claims c JOIN scheduled_automations s ON s.id=c.schedule_id
+        WHERE c.execution_id=?`).get(executionId);
+      if (!claim || claim.status !== "needs-review" || claim.review_acknowledged_at !== null) {
+        throw new Error("Only an unacknowledged needs-review item can be rescheduled.");
+      }
+      this.db.prepare(`INSERT INTO scheduled_automations(id,title,run_at,action_json,enabled,requires_approval,updated_at)
+        VALUES(?,?,?,?,1,?,?)`).run(
+          newScheduleId, claim.title, normalizedRunAt, claim.action_json, claim.requires_approval, new Date(createdAt).toISOString(),
+        );
+      this.db.prepare("UPDATE automation_claims SET review_acknowledged_at=?, updated_at=?, message=message || ' Follow-up schedule created; verify OBS before it runs.' WHERE execution_id=?")
+        .run(new Date(createdAt).toISOString(), new Date(createdAt).toISOString(), executionId);
+      this.db.exec("COMMIT");
+      return this.listSchedules().find((entry) => entry.id === newScheduleId);
+    } catch (error) {
+      this.db.exec("ROLLBACK");
+      throw error;
+    }
+  }
+
   listAutomationClaims() {
-    return this.db.prepare(`SELECT c.execution_id, c.schedule_id, c.status, c.claimed_at, c.updated_at, c.message, s.title
+    return this.db.prepare(`SELECT c.execution_id, c.schedule_id, c.status, c.claimed_at, c.updated_at, c.message,
+      c.review_acknowledged_at, s.title, s.run_at, s.action_json
       FROM automation_claims c LEFT JOIN scheduled_automations s ON s.id=c.schedule_id
       ORDER BY c.updated_at DESC LIMIT 100`).all().map((row) => ({
         executionId: row.execution_id, scheduleId: row.schedule_id, title: row.title ?? row.schedule_id,
         status: row.status, claimedAt: row.claimed_at, updatedAt: row.updated_at, message: row.message,
+        acknowledgedAt: row.review_acknowledged_at ?? null,
+        originalRunAt: row.run_at ?? null,
+        action: row.action_json ? JSON.parse(row.action_json) : null,
       }));
   }
 
