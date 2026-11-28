@@ -3,6 +3,7 @@ import { ObsWebSocketClient, type ObsScene, type ObsStreamStatus, type ObsRecord
 import { messages, type Locale } from "./i18n";
 import { OpenLpPanel } from "./integrations/openlp/OpenLpPanel";
 import { AutonomyPanel } from "./automation/AutonomyPanel";
+import { ServicePlanner } from "./service-planner/ServicePlanner";
 import { analyzeObsStats, type ObsStatsSnapshot, type StreamHealthReport } from "./monitoring/stream-health";
 
 const checklistItems = {
@@ -331,6 +332,8 @@ export function App() {
         {health.issues.map((issue) => <p className={health.level === "critical" ? "error-message" : "security-note"} key={issue}>{issue}</p>)}
         <p className="security-note">OBS statistics are sampled locally every 5 seconds. Alerts are advisory; this monitor does not silently change encoder settings or restart a live stream.</p>
       </section>
+
+      <ServicePlanner locale={locale} scenes={scenes} />
 
       <AutonomyPanel locale={locale} connected={connected} streamActive={stream.outputActive} recordingActive={recording.outputActive} scenes={scenes} execute={executeAutomation} />
 
