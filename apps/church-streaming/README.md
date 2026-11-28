@@ -9,13 +9,22 @@ A local-first, bilingual (English/Telugu) operator console for small and growing
 - OpenLP 3 HTTP API v2 connection, optional login, service/live-item reads, service item selection, slide/item navigation and projection blank/show.
 - Electron desktop shell with context isolation, sandboxing, Node integration disabled, exact-entrypoint navigation checks and a narrowly allow-listed OpenLP IPC bridge.
 - Windows NSIS and macOS DMG packaging configuration; GitHub Actions builds on native Windows and macOS runners.
-- Service readiness checklist and public YouTube and Facebook video embed preview.\n- Local Worship Media Library: native file-picker import for audio, video, images, PDF and PowerPoint; app-managed local copies; SHA-256 checksums; duplicate-content detection; editable categories, tags, license and attribution metadata; safe removal. Files are hashed as streams rather than loaded fully into memory.
+- Service readiness checklist and public YouTube and Facebook video embed preview.
+- Local Worship Media Library: native file-picker import for audio, video, images, PDF and PowerPoint; app-managed local copies; SHA-256 checksums; duplicate-content detection; editable categories, tags, license and attribution metadata; safe removal. Files are hashed as streams rather than loaded fully into memory.\n- Local Worship Media Library: native file-picker import for audio, video, images, PDF and PowerPoint; app-managed local copies; SHA-256 checksums; duplicate-content detection; editable categories, tags, license and attribution metadata; safe removal. Files are hashed as streams rather than loaded fully into memory.
 - OBS health monitor: polls `GetStats` every five seconds and reports FPS, CPU, dropped frames, render skips and threshold alerts. It is advisory only.
 - Local SQLite persistence for schedules, execution history and crash-safe automation claims.
 - Cross-platform system tray, close-to-tray behavior and explicit Quit.
 - Opt-in OBS/OpenLP password persistence through Electron `safeStorage`; Linux insecure `basic_text` fallback is rejected.
 
-## Worship media library\n\n- Media is copied into the desktop app user-data directory; the original source file is not modified.\n- Supported formats: MP3/WAV/M4A/AAC/FLAC/OGG, MP4/MOV/MKV/WEBM, PNG/JPG/JPEG/WEBP/GIF, PDF/PPT/PPTX.\n- Maximum single-file size is 2 GB. SHA-256 content hashes detect duplicates.\n- License and attribution are operator-entered metadata, not legal verification. Confirm permission before public playback or streaming.\n- The library is local to this device; it does not yet synchronize between Windows and macOS or upload media to a church website.\n\n## Main-process automation
+## Worship media library\n\n- Media is copied into the desktop app user-data directory; the original source file is not modified.\n- Supported formats: MP3/WAV/M4A/AAC/FLAC/OGG, MP4/MOV/MKV/WEBM, PNG/JPG/JPEG/WEBP/GIF, PDF/PPT/PPTX.\n- Maximum single-file size is 2 GB. SHA-256 content hashes detect duplicates.\n- License and attribution are operator-entered metadata, not legal verification. Confirm permission before public playback or streaming.\n- The library is local to this device; it does not yet synchronize between Windows and macOS or upload media to a church website.\n\n## Worship media library
+
+- Media is copied into the desktop app user-data directory; the original source file is not modified.
+- Supported formats: MP3/WAV/M4A/AAC/FLAC/OGG, MP4/MOV/MKV/WEBM, PNG/JPG/JPEG/WEBP/GIF, PDF/PPT/PPTX.
+- Maximum single-file size is 2 GB. SHA-256 content hashes detect duplicates.
+- License and attribution are operator-entered metadata, not legal verification. Confirm permission before public playback or streaming.
+- The library is local to this device; it does not yet synchronize between Windows and macOS or upload media to a church website.
+
+## Main-process automation
 
 The packaged desktop app now runs its scheduler in the Electron main process, not in the React renderer timer. It continues while the app is open in the system tray.
 
